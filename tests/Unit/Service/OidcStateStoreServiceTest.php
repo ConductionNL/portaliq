@@ -23,11 +23,13 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/supplier-portal/spec.md#scenario-every-validation-failure-is-an-identical-generic-error
  */
 class OidcStateStoreServiceTest extends TestCase {
+	use PendingLoginTrait;
+
 
 	public function testCreateThenConsumeReturnsTheStoredPayload(): void {
 		$service = $this->serviceWithStore();
 
-		$created = $service->create(state: 'state-1', nonce: 'nonce-1', codeVerifier: 'verifier-1', org: 'gemeente-x', provider: 'eherkenning', returnTo: '/portal');
+		$created = $this->startLogin($service, state: 'state-1', nonce: 'nonce-1', codeVerifier: 'verifier-1', org: 'gemeente-x', provider: 'eherkenning', returnTo: '/portal');
 		$this->assertTrue($created);
 
 		$consumed = $service->consume(state: 'state-1');
@@ -51,7 +53,7 @@ class OidcStateStoreServiceTest extends TestCase {
 		$store   = [];
 		$service = $this->serviceWithStore(store: $store);
 
-		$this->assertTrue($service->create(state: 'state-p', nonce: 'nonce-p', codeVerifier: 'verifier-p', org: 'gemeente-x', provider: 'digid', returnTo: '/portal', portal: 'portal-a'));
+		$this->assertTrue($this->startLogin($service, state: 'state-p', nonce: 'nonce-p', codeVerifier: 'verifier-p', org: 'gemeente-x', provider: 'digid', returnTo: '/portal', portal: 'portal-a'));
 		$this->assertTrue($service->createBroker(state: 'relay-p', org: 'gemeente-x', provider: 'digid', returnTo: '/portal', portal: 'portal-b'));
 
 		$register   = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/portaliq_register.json'), true);
@@ -111,7 +113,7 @@ class OidcStateStoreServiceTest extends TestCase {
 		$store = [];
 		$service = $this->serviceWithStore(store: $store);
 
-		$this->assertTrue($service->create(state: 'state-s', nonce: 'nonce-s', codeVerifier: 'verifier-s', org: 'gemeente-x', provider: 'digid', returnTo: '/portal', silent: true));
+		$this->assertTrue($this->startLogin($service, state: 'state-s', nonce: 'nonce-s', codeVerifier: 'verifier-s', org: 'gemeente-x', provider: 'digid', returnTo: '/portal', silent: true));
 
 		$row = array_values($store)[0];
 		unset($row['uuid']);
@@ -136,7 +138,7 @@ class OidcStateStoreServiceTest extends TestCase {
 	public function testConsumingTheSameStateTwiceFailsClosedTheSecondTime(): void {
 		$service = $this->serviceWithStore();
 
-		$service->create(state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
+		$this->startLogin($service, state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
 
 		$this->assertNotNull($service->consume(state: 'state-1'));
 		// Replay — the SAME state a second time must fail closed.
@@ -148,7 +150,7 @@ class OidcStateStoreServiceTest extends TestCase {
 		$store = [];
 		$service = $this->serviceWithStore($store);
 
-		$service->create(state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
+		$this->startLogin($service, state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
 		// Backdate expiresAt into the past — simulates a stale round trip.
 		$uuid = array_key_first($store);
 		$store[$uuid]['expiresAt'] = (new DateTimeImmutable())->sub(new DateInterval('PT10M'))->format(DATE_ATOM);
@@ -160,7 +162,7 @@ class OidcStateStoreServiceTest extends TestCase {
 	public function testAnEmptyStateIsRejectedOnBothPaths(): void {
 		$service = $this->serviceWithStore();
 
-		$this->assertFalse($service->create(state: '', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal'));
+		$this->assertFalse($this->startLogin($service, state: '', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal'));
 		$this->assertNull($service->consume(state: ''));
 
 	}//end testAnEmptyStateIsRejectedOnBothPaths()
@@ -172,7 +174,7 @@ class OidcStateStoreServiceTest extends TestCase {
 		$reader = $this->createMock(PortalObjectReader::class);
 		$service = new OidcStateStoreService($writer, $reader);
 
-		$this->assertFalse($service->create(state: 's', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal'));
+		$this->assertFalse($this->startLogin($service, state: 's', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal'));
 
 	}//end testAWriteFailureAtCreateFailsClosed()
 
@@ -250,7 +252,7 @@ class OidcStateStoreServiceTest extends TestCase {
 		foreach (['', 'not a date at all'] as $expiresAt) {
 			$store   = [];
 			$service = $this->serviceWithStore($store);
-			$service->create(state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
+			$this->startLogin($service, state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
 			$store['uuid-1']['expiresAt'] = $expiresAt;
 
 			$this->assertNull($service->consume(state: 'state-1'), 'expiresAt: '.$expiresAt);
@@ -267,7 +269,7 @@ class OidcStateStoreServiceTest extends TestCase {
 	public function testAStateThatCannotBeMarkedUsedIsNotHandedOut(): void {
 		$store   = [];
 		$service = $this->serviceWithStore($store);
-		$service->create(state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
+		$this->startLogin($service, state: 'state-1', nonce: 'n', codeVerifier: 'v', org: 'o', provider: 'digid', returnTo: '/portal');
 		$row = $store['uuid-1'];
 		unset($row['uuid']);
 		$store = ['anonymous' => $row];

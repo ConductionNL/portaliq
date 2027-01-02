@@ -17,6 +17,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * and what a failed read of the answers means.
  */
 class EventRsvpRowsTest extends TestCase {
+	use RsvpAttemptTrait;
+
 	private const OS = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	/**
@@ -97,12 +99,12 @@ class EventRsvpRowsTest extends TestCase {
 			[['id' => 7], '7'],
 		] as [$ids, $uuid]) {
 			$store = $this->store(array_merge($others, [$ids + ['eventRef' => 'e1', 'childRef' => 'c1', 'response' => 'yes']]));
-			$this->assertNull($this->service($store)->attempt('g1', 'e1', 'c1', 'yes'), json_encode($ids));
+			$this->assertNull($this->answerEvent($this->service($store), 'g1', 'e1', 'c1', 'yes'), json_encode($ids));
 			$this->assertSame($uuid, $store->saved[0][1], json_encode($ids));
 		}
 
 		$full = $this->store(array_merge($others, [['id' => 'z', 'eventRef' => 'e1', 'childRef' => 'c2', 'response' => 'yes']]));
-		$this->assertSame(EventRsvpService::REASON_FULL, $this->service($full)->attempt('g1', 'e1', 'c1', 'yes'));
+		$this->assertSame(EventRsvpService::REASON_FULL, $this->answerEvent($this->service($full), 'g1', 'e1', 'c1', 'yes'));
 	}//end testTheEarlierAnswerIsFoundByEveryIdShape()
 
 	/**
@@ -115,7 +117,7 @@ class EventRsvpRowsTest extends TestCase {
 		$logger->expects($this->atLeastOnce())->method('warning')->with('Portaliq: event RSVP count failed', $this->anything());
 		$store = $this->store([], true);
 
-		$this->assertNull($this->service($store, $logger)->attempt('g1', 'e1', 'c1', 'yes'));
+		$this->assertNull($this->answerEvent($this->service($store, $logger), 'g1', 'e1', 'c1', 'yes'));
 		$this->assertNull($store->saved[0][1]);
 	}//end testAFailedReadCountsAsNoAnswers()
 }//end class

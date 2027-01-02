@@ -22,6 +22,7 @@ use OCA\Portaliq\Service\Export\AccountExportArchive;
 use OCA\Portaliq\Tests\Unit\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use ZipArchive;
 
 /**
  * Without a temporary file, or with one the zip library cannot open, the export
@@ -85,4 +86,36 @@ class AccountExportArchiveTest extends TestCase {
 
 		$this->assertDirectoryExists($folder);
 	}//end testAZipThatCannotBeOpenedRefusesTheExport()
+
+	/**
+	 * Each part becomes its own JSON file under a safe, unique name, and the
+	 * index lists every file with its rows counted.
+	 *
+	 * @return void
+	 */
+	public function testEachPartIsAFileAndTheIndexCountsItsRows(): void {
+		$bytes = (new AccountExportArchive())->build(
+			[
+				['app' => 'dossiq', 'collection' => 'cases', 'title' => 'Cases', 'rows' => ['a' => ['id' => 1], 'b' => ['id' => 2]]],
+				['app' => 'dossiq', 'collection' => 'cases', 'title' => 'More cases', 'rows' => []],
+				['app' => '', 'collection' => 'ö/ä', 'title' => 'Odd', 'rows' => [['id' => 3]]],
+			],
+			'2026-12-11T00:00:00Z'
+		);
+
+		$path = (string)tempnam(sys_get_temp_dir(), 'pq-test-');
+		file_put_contents($path, $bytes);
+		$zip = new ZipArchive();
+		$this->assertTrue($zip->open($path));
+		$index = json_decode((string)$zip->getFromName('index.json'), true);
+		$first = json_decode((string)$zip->getFromName('dossiq/cases.json'), true);
+		$zip->close();
+		unlink($path);
+
+		$this->assertSame('2026-12-11T00:00:00Z', $index['generatedAt']);
+		$this->assertSame(['dossiq/cases.json', 'dossiq/cases-2.json', 'app/collection.json'], array_column($index['files'], 'file'));
+		$this->assertSame([2, 0, 1], array_column($index['files'], 'count'));
+		$this->assertSame('More cases', $index['files'][1]['title']);
+		$this->assertSame([['id' => 1], ['id' => 2]], $first);
+	}//end testEachPartIsAFileAndTheIndexCountsItsRows()
 }//end class

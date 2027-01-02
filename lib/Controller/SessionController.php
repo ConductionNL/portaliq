@@ -75,6 +75,7 @@ use OCA\Portaliq\Service\Identity\NextcloudSecondStep;
 use OCA\Portaliq\Service\Identity\NextcloudSignIn;
 use OCA\Portaliq\Service\Identity\OidcLoginRules;
 use OCA\Portaliq\Service\Identity\SignInReturn;
+use OCA\Portaliq\Service\PendingLogin;
 
 /**
  * Public auth-edge endpoints for the portal SPA.
@@ -465,18 +466,19 @@ class SessionController extends Controller {
 		$run->nonce = $this->oidc->generateToken();
 		$run->pkce  = $this->oidc->generatePkce();
 
-		return $this->stateStore->create(
-			state: $run->state,
-			nonce: $run->nonce,
-			codeVerifier: $run->pkce['verifier'],
-			org: $run->org,
-			provider: $run->provider,
-			returnTo: $this->signInReturn()->address(siteReturn: $run->siteReturn, site: $run->site),
-			silent: ($run->prompt === 'none'),
-			// The session the callback mints is bound to this portal
-			// (portal-scoping-and-auth Task 4); only a resolved portal's slug.
-			portal: (string)($run->site['slug'] ?? '')
-		);
+		$login = new PendingLogin();
+		$login->state = $run->state;
+		$login->nonce = $run->nonce;
+		$login->codeVerifier = $run->pkce['verifier'];
+		$login->org = $run->org;
+		$login->provider = $run->provider;
+		$login->returnTo = $this->signInReturn()->address(siteReturn: $run->siteReturn, site: $run->site);
+		$login->silent = ($run->prompt === 'none');
+		// The session the callback mints is bound to this portal
+		// (portal-scoping-and-auth Task 4); only a resolved portal's slug.
+		$login->portal = (string)($run->site['slug'] ?? '');
+
+		return $this->stateStore->create(login: $login);
 	}//end storeStartState()
 
 	/**

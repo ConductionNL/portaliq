@@ -148,7 +148,31 @@ class ObjectAccountService {
 			return 'unavailable';
 		}
 
-		$answer = $this->provisioner->provision(
+		$answer = $this->provisionAccount(ask: $ask, target: ['object' => $object, 'portal' => $portal, 'email' => $email, 'displayName' => $displayName]);
+		if (is_string($answer) === true) {
+			return $this->undo(refusal: $answer, user: $user);
+		}
+
+		$claims  = $this->fields->claims(ask: $ask, object: $object, name: $name);
+		$account = ['loginName' => $email, 'organisationName' => $name];
+
+		return $this->claimAndInvite(answer: $answer, invite: ['user' => $user, 'portal' => $portal, 'claims' => $claims, 'account' => $account]);
+	}//end provisionFor()
+
+	/**
+	 * Provision the portal account for the user the address names.
+	 *
+	 * @param array<string, mixed> $ask    The checked ask.
+	 * @param array<string, mixed> $target The `object` read as the clerk, the published `portal`, the `email` in
+	 *                                     lower case (the user id) and the `displayName`.
+	 *
+	 * @return array{subjectRef: string, status: string, isNew: bool}|string The account, or the provisioner's refusal.
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 */
+	private function provisionAccount(array $ask, array $target): array|string {
+		['object' => $object, 'portal' => $portal, 'email' => $email, 'displayName' => $displayName] = $target;
+		return $this->provisioner->provision(
 			appId: self::APP_ID,
 			uid: $email,
 			portal: $this->text(ask: $ask, key: 'portal'),
@@ -158,18 +182,29 @@ class ObjectAccountService {
 			displayName: $displayName,
 			verifiedEmail: $this->fields->holdsAddress(object: $object, email: $email)
 		);
-		if (is_string($answer) === true) {
-			return $this->undo(refusal: $answer, user: $user);
-		}
+	}//end provisionAccount()
 
-		$this->writeClaims(subjectRef: $answer['subjectRef'], claims: $this->fields->claims(ask: $ask, object: $object, name: $name));
-		$state = $this->invitations->invite(user: $user['user'], portal: $portal);
+	/**
+	 * Write the account's claims and send the invitation.
+	 *
+	 * @param array{subjectRef: string, status: string, isNew: bool} $answer The provisioned account.
+	 * @param array<string, mixed>                                   $invite The `user`, the published `portal`, the `claims` read from the
+	 *                                                                       object and the `account` login and organisation name.
+	 *
+	 * @return array{subjectRef: string, loginName: string, organisationName: string, isNew: bool, status: string, state: string}|string
+	 *         The account, or `mail_not_sent`.
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 */
+	private function claimAndInvite(array $answer, array $invite): array|string {
+		$this->writeClaims(subjectRef: $answer['subjectRef'], claims: $invite['claims']);
+		$state = $this->invitations->invite(user: $invite['user']['user'], portal: $invite['portal']);
 		if ($state === 'mail_not_sent') {
 			return $state;
 		}
 
-		return ['loginName' => $email, 'organisationName' => $name, 'state' => $state] + $answer;
-	}//end provisionFor()
+		return $invite['account'] + ['state' => $state] + $answer;
+	}//end claimAndInvite()
 
 	/**
 	 * A refusal leaves nothing behind: not a user nobody can use.

@@ -76,15 +76,7 @@ class OidcStateStoreService implements OidcStateStoreServiceInterface {
 	/**
 	 * Store one pending OIDC round trip, keyed by `$state`.
 	 *
-	 * @param string $state The OIDC `state` parameter (single-use key).
-	 * @param string $nonce The OIDC `nonce` this request carries.
-	 * @param string $codeVerifier The PKCE code verifier.
-	 * @param string $org The `?org=` slug the login was started for.
-	 * @param string $provider The provider preset.
-	 * @param string $returnTo The SPA path to redirect to once minted.
-	 * @param bool $silent Whether the start asked the broker for no prompt
-	 *                     (signin-session-idle-warning-and-sso D5).
-	 * @param string $portal The slug of the portal the login was started on, or ''.
+	 * @param PendingLogin $login The started login.
 	 *
 	 * @return bool True when the row was written; false on any write failure
 	 *              (the caller — `oidcStart()` — fails the whole request
@@ -93,22 +85,9 @@ class OidcStateStoreService implements OidcStateStoreServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T07
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `silent` is one recorded
-	 * fact of the round trip, stored as-is on the row; the method does the
-	 * same thing either way.
 	 */
-	public function create(
-		string $state,
-		string $nonce,
-		string $codeVerifier,
-		string $org,
-		string $provider,
-		string $returnTo,
-		bool $silent = false,
-		string $portal = '',
-	): bool {
-		if ($state === '') {
+	public function create(PendingLogin $login): bool {
+		if ($login->state === '') {
 			return false;
 		}
 
@@ -120,18 +99,18 @@ class OidcStateStoreService implements OidcStateStoreServiceInterface {
 			subjectRef: '',
 			organisation: '',
 			data: [
-				'state' => $state,
-				'nonce' => $nonce,
-				'codeVerifier' => $codeVerifier,
-				'org' => $org,
-				'provider' => $provider,
-				'returnTo' => $returnTo,
+				'state' => $login->state,
+				'nonce' => $login->nonce,
+				'codeVerifier' => $login->codeVerifier,
+				'org' => $login->org,
+				'provider' => $login->provider,
+				'returnTo' => $login->returnTo,
 				'expiresAt' => $now->add(new DateInterval('PT' . self::TTL_SECONDS . 'S'))->format(DATE_ATOM),
 				'used' => false,
-				'silent' => $silent,
+				'silent' => $login->silent,
 				// The portal the login started on; the session is bound to it
 				// (portal-scoping-and-auth Task 4).
-				'portal' => $portal,
+				'portal' => $login->portal,
 			]
 		);
 

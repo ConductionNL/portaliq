@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Kernel\Contracts;
 
+use OCA\Portaliq\Service\RsvpAnswer;
+
 /**
  * Contract of EventRsvpService.
  *
@@ -49,16 +51,11 @@ interface EventRsvpServiceInterface {
 	 * 1 to the event's maximum, and one that would pass the event's capacity
 	 * is refused. After the deadline every answer is refused.
 	 *
-	 * @param string      $subjectRef The answering person's own subjectRef.
-	 * @param string      $eventId    The event id.
-	 * @param string      $childRef   The child the answer is for.
-	 * @param string      $response   One of `yes`, `no`, `maybe`.
-	 * @param int|null    $seats      The seats asked, when the event asks for seats.
-	 * @param string|null $now        The moment, ISO 8601; defaults to the clock.
+	 * @param RsvpAnswer $answer The person, event, child, response, seats and moment.
 	 *
 	 * @return string|null Null when recorded, else one of the REASON_ constants.
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 	 */
-	public function attempt(string $subjectRef, string $eventId, string $childRef, string $response, ?int $seats = null, ?string $now = null): ?string;
+	public function attempt(RsvpAnswer $answer): ?string;
 }//end interface
