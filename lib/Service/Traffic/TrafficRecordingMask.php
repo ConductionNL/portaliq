@@ -315,24 +315,51 @@ class TrafficRecordingMask {
 
 		$out = [];
 		foreach (self::ATTRIBUTES as $name) {
-			$value = $attributes[$name] ?? null;
-			if (is_string($value) === false && is_numeric($value) === false) {
-				continue;
+			$value = $this->attributeValue(tag: $tag, name: $name, raw: ($attributes[$name] ?? null));
+			if ($value !== null) {
+				$out[$name] = $value;
 			}
-
-			$value = mb_substr((string)$value, 0, self::MAX_ATTRIBUTE);
-			if ($name === 'href' && ($tag !== 'link' || preg_match('/^https?:\/\//i', $value) !== 1)) {
-				continue;
-			}
-
-			if ($name === 'style') {
-				$value = $this->css(value: $value);
-			}
-
-			$out[$name] = $value;
 		}
 
 		return $out;
+	}
+
+	/**
+	 * The kept value of one attribute, or null when it is not kept.
+	 *
+	 * @param string $tag  The element's tag.
+	 * @param string $name The attribute's name.
+	 * @param mixed  $raw  The posted value.
+	 *
+	 * @return string|null The storable value.
+	 */
+	private function attributeValue(string $tag, string $name, mixed $raw): ?string {
+		if (is_string($raw) === false && is_numeric($raw) === false) {
+			return null;
+		}
+
+		$value = mb_substr((string)$raw, 0, self::MAX_ATTRIBUTE);
+		if ($name === 'href' && $this->isStylesheetLink(tag: $tag, value: $value) === false) {
+			return null;
+		}
+
+		if ($name === 'style') {
+			return $this->css(value: $value);
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Whether an `href` is the address of a stylesheet link.
+	 *
+	 * @param string $tag   The element's tag.
+	 * @param string $value The posted address.
+	 *
+	 * @return bool
+	 */
+	private function isStylesheetLink(string $tag, string $value): bool {
+		return $tag === 'link' && preg_match('/^https?:\/\//i', $value) === 1;
 	}
 
 	/**
