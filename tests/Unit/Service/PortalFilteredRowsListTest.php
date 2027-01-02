@@ -28,6 +28,8 @@ use Psr\Log\NullLogger;
  * A list filter on a read by id.
  */
 class PortalFilteredRowsListTest extends TestCase {
+	use OuterRowsTrait;
+
 	/**
 	 * A sent or accepted quote matches `status: [sent, accepted]`; a draft does not.
 	 *
@@ -96,7 +98,7 @@ class PortalFilteredRowsListTest extends TestCase {
 		};
 
 		$rows = new PortalFilteredRows(logger: new NullLogger());
-		$read = $rows->outerRows($objects, 'lesson', 'student', ['s1' => true, 's2' => true], 'scopeField', 10, []);
+		$read = $this->outer($rows, $objects, 'lesson', 'student', ['s1' => true, 's2' => true], 'scopeField', 10, []);
 
 		$this->assertSame([$entity, 'scalar', ['uuid' => 'b']], $read);
 	}//end testEntitiesAreDeduplicatedByTheirSerialisedIds()
