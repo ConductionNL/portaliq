@@ -40,6 +40,13 @@ use ReflectionProperty;
 class TrafficReportControllerTest extends TestCase {
 
 	/**
+	 * The query fields the next export call reads.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $params = [];
+
+	/**
 	 * The controller over a store that answers one record.
 	 *
 	 * @return TrafficReportController The controller.
@@ -52,7 +59,7 @@ class TrafficReportControllerTest extends TestCase {
 			]
 		);
 
-		return new TrafficReportController('portaliq', $this->createMock(IRequest::class), $store, new TrafficExport(), new TrafficReportNumbers());
+		return new TrafficReportController('portaliq', $this->request(), $store, new TrafficExport(), new TrafficReportNumbers());
 	}//end controller()
 
 
@@ -74,7 +81,7 @@ class TrafficReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACsvExportIsADownloadWithTheHeaderAndARow(): void {
-		$response = $this->controller()->export(portal: 'open-tilburg', from: '2026-09-01', to: '2026-09-04', segment: 'desktop', format: 'csv');
+		$response = $this->withParams(controller: $this->controller(), params: ['portal' => 'open-tilburg', 'from' => '2026-09-01', 'to' => '2026-09-04', 'segment' => 'desktop', 'format' => 'csv'])->export();
 
 		$this->assertInstanceOf(DataDisplayResponse::class, $response);
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
@@ -85,10 +92,24 @@ class TrafficReportControllerTest extends TestCase {
 		$this->assertStringStartsWith('portal,date,segment,pageViews', $lines[0]);
 		$this->assertSame('open-tilburg,2026-09-01,desktop,7,,,,,,,,,,,', $lines[1]);
 
-		$json = $this->controller()->export(portal: 'open-tilburg', from: '2026-09-01', to: '2026-09-04', format: 'json');
+		$json = $this->withParams(controller: $this->controller(), params: ['portal' => 'open-tilburg', 'from' => '2026-09-01', 'to' => '2026-09-04', 'format' => 'json'])->export();
 		$this->assertSame('application/json; charset=utf-8', $this->headers($json)['Content-Type']);
 		$this->assertSame(7, json_decode($json->render(), true)[0]['pageViews']);
 	}//end testACsvExportIsADownloadWithTheHeaderAndARow()
+
+	/**
+	 * A query without a format, or with one that is not a string, downloads the CSV.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrNonStringFormatDownloadsTheCsv(): void {
+		$range = ['portal' => 'open-tilburg', 'from' => '2026-09-01', 'to' => '2026-09-04'];
+		foreach ([$range, $range + ['format' => ['json']]] as $params) {
+			$response = $this->withParams(controller: $this->controller(), params: $params)->export();
+			$this->assertInstanceOf(DataDisplayResponse::class, $response);
+			$this->assertSame('text/csv; charset=utf-8', $this->headers($response)['Content-Type']);
+		}
+	}//end testAMissingOrNonStringFormatDownloadsTheCsv()
 
 
 	/**
@@ -103,7 +124,7 @@ class TrafficReportControllerTest extends TestCase {
 			'invalid-format' => ['open-tilburg', '2026-09-01', '2026-09-04', '', 'xlsx'],
 		];
 		foreach ($cases as $reason => [$portal, $from, $to, $segment, $format]) {
-			$response = $this->controller()->export(portal: $portal, from: $from, to: $to, segment: $segment, format: $format);
+			$response = $this->withParams(controller: $this->controller(), params: ['portal' => $portal, 'from' => $from, 'to' => $to, 'segment' => $segment, 'format' => $format])->export();
 			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus(), $reason);
 			$this->assertSame(['error' => $reason], $response->getData());
 		}
@@ -118,13 +139,13 @@ class TrafficReportControllerTest extends TestCase {
 	 */
 	public function testMalformedDaysTheFirstRefusalAndTheCacheHeaderAreAsRecorded(): void {
 		foreach ([['2026-9-01', '2026-09-04'], ['2026-09-01', 'tomorrow']] as [$from, $to]) {
-			$this->assertSame(['error' => 'invalid-range'], $this->controller()->export(portal: 'open-tilburg', from: $from, to: $to)->getData());
+			$this->assertSame(['error' => 'invalid-range'], $this->withParams(controller: $this->controller(), params: ['portal' => 'open-tilburg', 'from' => $from, 'to' => $to])->export()->getData());
 		}
 
-		$this->assertSame(['error' => 'missing-portal'], $this->controller()->export(portal: '', from: 'x', segment: 'bad segment', format: 'xlsx')->getData());
-		$this->assertSame(['error' => 'invalid-segment'], $this->controller()->export(portal: 'open-tilburg', from: '2026-09-01', to: '2026-09-04', segment: 'bad segment', format: 'xlsx')->getData());
+		$this->assertSame(['error' => 'missing-portal'], $this->withParams(controller: $this->controller(), params: ['portal' => '', 'from' => 'x', 'segment' => 'bad segment', 'format' => 'xlsx'])->export()->getData());
+		$this->assertSame(['error' => 'invalid-segment'], $this->withParams(controller: $this->controller(), params: ['portal' => 'open-tilburg', 'from' => '2026-09-01', 'to' => '2026-09-04', 'segment' => 'bad segment', 'format' => 'xlsx'])->export()->getData());
 
-		$served = $this->controller()->export(portal: 'open-tilburg', from: '2026-09-01', to: '2026-09-04');
+		$served = $this->withParams(controller: $this->controller(), params: ['portal' => 'open-tilburg', 'from' => '2026-09-01', 'to' => '2026-09-04'])->export();
 		$this->assertSame('private, no-store', $this->headers($served)['Cache-Control']);
 	}//end testMalformedDaysTheFirstRefusalAndTheCacheHeaderAreAsRecorded()
 
@@ -142,7 +163,7 @@ class TrafficReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPortalSlugWithCapitalsIsNotRefused(): void {
-		$response = $this->controller()->export(portal: 'ConductionNl', from: '2026-09-01', to: '2026-09-04', format: 'json');
+		$response = $this->withParams(controller: $this->controller(), params: ['portal' => 'ConductionNl', 'from' => '2026-09-01', 'to' => '2026-09-04', 'format' => 'json'])->export();
 		$this->assertNotSame(
 			['error' => 'missing-portal'],
 			$response->getData(),
@@ -184,7 +205,7 @@ class TrafficReportControllerTest extends TestCase {
 				];
 			}
 		);
-		$controller = new TrafficReportController('portaliq', $this->createMock(IRequest::class), $store, new TrafficExport(), new TrafficReportNumbers());
+		$controller = new TrafficReportController('portaliq', $this->request(), $store, new TrafficExport(), new TrafficReportNumbers());
 
 		$response = $controller->summary(portal: 'open-tilburg');
 
@@ -247,4 +268,28 @@ class TrafficReportControllerTest extends TestCase {
 		$this->assertEmpty($method->getAttributes(NoAdminRequired::class));
 		$this->assertEmpty($method->getAttributes(NoCSRFRequired::class));
 	}//end testTheSummaryStaysAdminOnly()
+
+	/**
+	 * A request whose query fields are whatever the next export call was given.
+	 *
+	 * @return IRequest
+	 */
+	private function request(): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default));
+		return $request;
+	}//end request()
+
+	/**
+	 * Give the next export call these query fields, as the route's request would.
+	 *
+	 * @param TrafficReportController $controller The controller to call.
+	 * @param array<string, mixed>    $params     The query fields.
+	 *
+	 * @return TrafficReportController The same controller.
+	 */
+	private function withParams(TrafficReportController $controller, array $params): TrafficReportController {
+		$this->params = $params;
+		return $controller;
+	}//end withParams()
 }//end class

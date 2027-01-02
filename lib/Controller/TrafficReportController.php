@@ -87,19 +87,17 @@ class TrafficReportController extends Controller {
 	/**
 	 * Download the daily records.
 	 *
-	 * @param string $portal  The portal slug.
-	 * @param string $from    The first day, YYYY-MM-DD.
-	 * @param string $to      The last day, YYYY-MM-DD.
-	 * @param string $segment The segment id, '' for all sessions.
-	 * @param string $format  `csv` or `json`.
+	 * The query carries `portal` (the portal slug), `from` and `to` (the first and
+	 * last day, YYYY-MM-DD), `segment` (the segment id, '' for all sessions) and
+	 * `format` (`csv`, the default, or `json`); see exportRequest().
 	 *
 	 * @return Response The file, or a 400 with a reason.
 	 *
 	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-the-daily-records-must-be-exportable
 	 */
 	#[NoCSRFRequired]
-	public function export(string $portal = '', string $from = '', string $to = '', string $segment = '', string $format = 'csv'): Response {
-		$export = new RecordsExport(portal: $portal, from: $from, to: $to, segment: $segment, format: $format);
+	public function export(): Response {
+		$export = $this->exportRequest();
 		$reason = $this->refusal(export: $export);
 		if ($reason !== null) {
 			return new JSONResponse(['error' => $reason], Http::STATUS_BAD_REQUEST);
@@ -107,6 +105,30 @@ class TrafficReportController extends Controller {
 
 		return $this->exportFile(export: $export);
 	}//end export()
+
+
+	/**
+	 * The export the request asks for; a missing or non-string field takes its default.
+	 *
+	 * @return RecordsExport
+	 */
+	private function exportRequest(): RecordsExport {
+		$fields = ['portal' => '', 'from' => '', 'to' => '', 'segment' => '', 'format' => 'csv'];
+		foreach ($fields as $key => $default) {
+			$value = $this->request->getParam($key, $default);
+			if (is_string($value) === true) {
+				$fields[$key] = $value;
+			}
+		}
+
+		return new RecordsExport(
+			portal: $fields['portal'],
+			from: $fields['from'],
+			to: $fields['to'],
+			segment: $fields['segment'],
+			format: $fields['format']
+		);
+	}//end exportRequest()
 
 
 	/**
