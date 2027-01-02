@@ -15,6 +15,7 @@ use OCA\Portaliq\Service\Reports\ReportProjection;
 use OCA\Portaliq\Service\Reports\ReportTermsService;
 use OCA\Portaliq\Service\Reports\ReportThreadFacts;
 use OCA\Portaliq\Service\Reports\ReportThreadService;
+use OCA\Portaliq\Service\Reports\RevealDecision;
 use OCA\Portaliq\Service\Reports\RevealService;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -358,7 +359,7 @@ class ReportControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-1'] + $this->storedReport());
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
-		$this->doubles['reveals']->method('decide')->willReturn(['error' => 'not_custodian']);
+		$this->doubles['reveals']->method('decideRequest')->willReturn(['error' => 'not_custodian']);
 
 		$response = $controller->decideReveal(id: 'request-1', allow: true);
 
@@ -371,7 +372,7 @@ class ReportControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-1'] + $this->storedReport());
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
-		$this->doubles['reveals']->method('decide')->willReturn(['error' => 'already_decided']);
+		$this->doubles['reveals']->method('decideRequest')->willReturn(['error' => 'already_decided']);
 
 		$this->assertSame(Http::STATUS_CONFLICT, $controller->decideReveal(id: 'request-1')->getStatus());
 
@@ -380,7 +381,7 @@ class ReportControllerTest extends TestCase {
 	public function testAnUnknownRevealRequestIsNotFound(): void {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(null);
-		$this->doubles['reveals']->expects($this->never())->method('decide');
+		$this->doubles['reveals']->expects($this->never())->method('decideRequest');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->decideReveal(id: 'request-bestaatniet')->getStatus());
 
@@ -394,15 +395,15 @@ class ReportControllerTest extends TestCase {
 	 */
 	public function testADecisionNeedsAUserAndCarriesTheAnswer(): void {
 		$anonymous = $this->controller(user: false);
-		$this->doubles['reveals']->expects($this->never())->method('decide');
+		$this->doubles['reveals']->expects($this->never())->method('decideRequest');
 		$response = $anonymous->decideReveal(id: 'request-1', allow: true, reason: 'x');
 		$this->assertSame([Http::STATUS_UNAUTHORIZED, ['error' => 'not_authenticated']], [$response->getStatus(), $response->getData()]);
 
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-1'] + $this->storedReport());
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
-		$this->doubles['reveals']->expects($this->once())->method('decide')
-			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), true, 'Gegronde reden.')
+		$this->doubles['reveals']->expects($this->once())->method('decideRequest')
+			->with($this->callback(static fn (RevealDecision $decision): bool => $decision->allow === true && $decision->reason === 'Gegronde reden.'))
 			->willReturn(['state' => 'allowed', 'contact' => ['email' => 'a@example.org']]);
 
 		$allowed = $controller->decideReveal(id: 'request-1', allow: true, reason: 'Gegronde reden.');
@@ -551,7 +552,7 @@ class ReportControllerTest extends TestCase {
 			'threads' => $this->double(ReportThreadService::class, ['openByCode', 'messagesForReporter', 'allMessages', 'write', 'acknowledge', 'recordFeedback']),
 			'terms' => $this->double(ReportTermsService::class, ['forReport']),
 			'facts' => $this->double(ReportThreadFacts::class, ['forReport']),
-			'reveals' => $this->double(RevealService::class, ['request', 'decide', 'mayHandle']),
+			'reveals' => $this->double(RevealService::class, ['request', 'decideRequest', 'mayHandle']),
 			'reader' => $this->double(PortalObjectReader::class, ['readObject', 'readObjectAsUser']),
 			'writer' => $this->double(PortalObjectWriter::class, ['createObject', 'updateObject']),
 		];
@@ -623,7 +624,7 @@ class ReportControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObject')->willReturn(['reportRef' => 'report-weg']);
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn(null);
-		$this->doubles['reveals']->expects($this->never())->method('decide');
+		$this->doubles['reveals']->expects($this->never())->method('decideRequest');
 
 		$response = $controller->decideReveal(id: 'request-1', allow: true);
 

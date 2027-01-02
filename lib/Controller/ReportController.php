@@ -56,6 +56,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
+use OCA\Portaliq\Service\Reports\RevealDecision;
 
 /**
  * Files a report, runs its thread, and gates the reveal.
@@ -613,13 +614,15 @@ class ReportController extends Controller {
 			return new JSONResponse(['error' => 'report_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$decided = $this->reveals->decide(
-			request: $request,
-			report: $report,
-			custodian: $user,
-			caseType: $this->declarationFor(report: $report),
-			allow: $allow,
-			reason: $reason
+		$decided = $this->reveals->decideRequest(
+			decision: new RevealDecision(
+				request: $request,
+				report: $report,
+				custodian: $user,
+				caseType: $this->declarationFor(report: $report),
+				allow: $allow,
+				reason: $reason
+			)
 		);
 		return $this->decisionAnswer(decided: $decided);
 	}//end decideReveal()
