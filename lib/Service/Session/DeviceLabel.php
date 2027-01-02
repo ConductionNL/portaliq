@@ -91,12 +91,11 @@ final class DeviceLabel {
 	 * @return string
 	 */
 	private function kindOf(string $userAgent, string $system): string {
-		$androidTablet = ($system === 'Android' && str_contains($userAgent, 'Mobile') === false);
-		if ($system === 'iPadOS' || $androidTablet === true || str_contains($userAgent, 'Tablet') === true) {
+		if ($this->isTablet(userAgent: $userAgent, system: $system) === true) {
 			return 'tablet';
 		}
 
-		if ($system === 'iOS' || $system === 'Android' || str_contains($userAgent, 'Mobile') === true) {
+		if ($this->isPhone(userAgent: $userAgent, system: $system) === true) {
 			return 'phone';
 		}
 
@@ -106,6 +105,35 @@ final class DeviceLabel {
 
 		return '';
 	}//end kindOf()
+
+	/**
+	 * Whether the system or User-Agent says tablet.
+	 *
+	 * @param string $userAgent The User-Agent.
+	 * @param string $system    The system name.
+	 *
+	 * @return bool
+	 */
+	private function isTablet(string $userAgent, string $system): bool {
+		$mobile = str_contains($userAgent, 'Mobile');
+		if ($system === 'Android') {
+			return $mobile === false || str_contains($userAgent, 'Tablet') === true;
+		}
+
+		return $system === 'iPadOS' || str_contains($userAgent, 'Tablet') === true;
+	}//end isTablet()
+
+	/**
+	 * Whether the system or User-Agent says phone.
+	 *
+	 * @param string $userAgent The User-Agent.
+	 * @param string $system    The system name.
+	 *
+	 * @return bool
+	 */
+	private function isPhone(string $userAgent, string $system): bool {
+		return in_array($system, ['iOS', 'Android'], true) === true || str_contains($userAgent, 'Mobile') === true;
+	}//end isPhone()
 
 	/**
 	 * The name of the first needle the User-Agent contains, or ''.
