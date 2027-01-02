@@ -96,20 +96,20 @@ class PlainPublicationSearch {
 			return $block + $this->unavailable();
 		}
 
-		return $block + $this->listing(found: $found, props: $props, request: $request + ['pageSize' => $pageSize, 'locale' => $locale]);
+		return $block + $this->listing(found: $found, request: $request + ['pageSize' => $pageSize, 'locale' => $locale, 'props' => $props]);
 	}//end build()
 
 	/**
 	 * The found publications as rows, with the page links and counts.
 	 *
-	 * @param array{total: int, results: list<array<string, mixed>>} $found   What the search found.
-	 * @param array<string, mixed>                                   $props   The widget's props.
-	 * @param array{route: string, query: string, page: int, address: PlainAddress, pageSize: int, locale: string} $request The request and page size.
+	 * @param array{total: int, results: list<array<string, mixed>>}                                                 $found   What the search found.
+	 * @param array{route: string, query: string, page: int, address: PlainAddress, pageSize: int, locale: string, props: array} $request The request,
+	 *        the page size and the widget's props.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function listing(array $found, array $props, array $request): array {
-		$detailRoute = '/' . trim($this->string(value: $props['detailRoute'] ?? null, fallback: '/publicatie'), '/');
+	private function listing(array $found, array $request): array {
+		$detailRoute = '/' . trim($this->string(value: $request['props']['detailRoute'] ?? null, fallback: '/publicatie'), '/');
 		$total = $found['total'];
 		$pages = max(1, (int)ceil($total / $request['pageSize']));
 		$results = $this->rows(
@@ -120,11 +120,7 @@ class PlainPublicationSearch {
 		$paging = ['total' => $total, 'page' => $request['page'], 'pages' => $pages];
 		$links = $this->pageLinks(at: ['route' => $request['route'], 'query' => $request['query']] + $paging, address: $request['address']);
 
-		return $links + $this->labels(paging: $paging) + [
-			'state' => 'ok',
-			'sentence' => '',
-			'results' => $results,
-		];
+		return $links + $this->labels(paging: $paging) + ['state' => 'ok', 'sentence' => '', 'results' => $results];
 	}//end listing()
 
 	/**
