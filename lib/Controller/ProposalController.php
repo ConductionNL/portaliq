@@ -154,6 +154,26 @@ class ProposalController extends Controller {
 		array $changes = [],
 		string $note = '',
 	): JSONResponse {
+		$colleague = $this->colleagueOn(register: $register, schema: $schema, id: $id);
+		if ($colleague instanceof JSONResponse) {
+			return $colleague;
+		}
+
+		$subject = compact('register', 'schema', 'id');
+
+		return $this->proposeStaffChange(subject: $subject, proposal: ['changes' => $changes, 'proposable' => $colleague['proposable'], 'note' => $note], uid: $colleague['uid']);
+	}//end proposeAsColleague()
+
+	/**
+	 * The signed-in user and the properties they may propose a change on for a record they can see, or the refusal.
+	 *
+	 * @param string $register The register the record lives in.
+	 * @param string $schema   The schema the record lives in.
+	 * @param string $id       The record.
+	 *
+	 * @return array{uid: string, proposable: array<int, string>}|JSONResponse 401 without a user, 403 when the user may not read the record, 403 when nothing is proposable.
+	 */
+	private function colleagueOn(string $register, string $schema, string $id): array|JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -170,27 +190,37 @@ class ProposalController extends Controller {
 			return new JSONResponse(['error' => 'not_proposable'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->respond(
-			statuses: ['property_not_proposable' => Http::STATUS_UNPROCESSABLE_ENTITY],
-			fallback: Http::STATUS_BAD_REQUEST,
-			result: $this->proposals->proposeChange(request: new ChangeProposalRequest(
-				subject: ['register' => $register, 'schema' => $schema, 'id' => $id],
-				changes: $changes,
-				proposable: $proposable,
-				// The snapshot is what the record says now, read as the
-				// widget's context reads it. The accept compares the record
-				// with this snapshot (ProposalService::drift()): an empty
-				// snapshot made every property that had a value read as
-				// drifted, so no colleague's proposal could be accepted.
-				subjectRow: $this->subjectRowOf(
-					proposal: ['subjectRegister' => $register, 'subjectSchema' => $schema, 'subjectId' => $id]
-				),
-				proposedBy: $user->getUID(),
-				channel: 'staff',
-				note: $note
-			))
+		return ['uid' => $user->getUID(), 'proposable' => $proposable];
+	}//end colleagueOn()
+
+	/**
+	 * Queue a colleague's proposed change and answer with the proposal, or the reason it was refused.
+	 *
+	 * @param array{register: string, schema: string, id: string} $subject The record.
+	 * @param array{changes: array<string, mixed>, proposable: array<int, string>, note: string} $proposal The changes, the properties that may change and the note.
+	 * @param string $uid The proposing user.
+	 *
+	 * @return JSONResponse The proposal, 422 or 400.
+	 */
+	private function proposeStaffChange(array $subject, array $proposal, string $uid): JSONResponse {
+		// The snapshot is what the record says now, read as the
+		// widget's context reads it. The accept compares the record
+		// with this snapshot (ProposalService::drift()): an empty
+		// snapshot made every property that had a value read as
+		// drifted, so no colleague's proposal could be accepted.
+		$row     = $this->subjectRowOf(proposal: ['subjectRegister' => $subject['register'], 'subjectSchema' => $subject['schema'], 'subjectId' => $subject['id']]);
+		$request = new ChangeProposalRequest(
+			subject: $subject,
+			changes: $proposal['changes'],
+			proposable: $proposal['proposable'],
+			subjectRow: $row,
+			proposedBy: $uid,
+			channel: 'staff',
+			note: $proposal['note']
 		);
-	}//end proposeAsColleague()
+
+		return $this->respond(statuses: ['property_not_proposable' => Http::STATUS_UNPROCESSABLE_ENTITY], fallback: Http::STATUS_BAD_REQUEST, result: $this->proposals->proposeChange(request: $request));
+	}//end proposeStaffChange()
 
 	/**
 	 * What the queue widget shows this user on one record: whether they may
