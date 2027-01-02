@@ -394,24 +394,33 @@ class PortalEmbedController extends Controller {
 			return new JSONResponse($refusal['body'], $refusal['status']);
 		}
 
-		$answer    = $submitted['answer'];
+		return new JSONResponse($this->registered(answer: $submitted['answer'], confirmationText: (string)($render['settings']['confirmationText'] ?? '')));
+	}//end send()
+
+	/**
+	 * The body answering a registered submission: its confirmation, reference and a link to follow it.
+	 *
+	 * @param array<string, mixed> $answer           What the intake answered.
+	 * @param string               $confirmationText The form's own confirmation text.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function registered(array $answer, string $confirmationText): array {
 		$reference = (string)($answer['reference'] ?? '');
 
-		return new JSONResponse(
-			array_merge(
-				(array)($answer['confirmation'] ?? []),
-				[
-					'reference' => $reference,
-					'receivedAt' => (string)($answer['receivedAt'] ?? ''),
-					'state' => 'registered',
-					'confirmationText' => (string)($render['settings']['confirmationText'] ?? ''),
-					// Something to come back with, on the portal's own page
-					// rather than inside the frame.
-					'followUrl' => $this->urls->linkToRouteAbsolute('portaliq.portalPage.site') . '?reference=' . rawurlencode($reference),
-				]
-			)
+		return array_merge(
+			(array)($answer['confirmation'] ?? []),
+			[
+				'reference' => $reference,
+				'receivedAt' => (string)($answer['receivedAt'] ?? ''),
+				'state' => 'registered',
+				'confirmationText' => $confirmationText,
+				// Something to come back with, on the portal's own page
+				// rather than inside the frame.
+				'followUrl' => $this->urls->linkToRouteAbsolute('portaliq.portalPage.site') . '?reference=' . rawurlencode($reference),
+			]
 		);
-	}//end send()
+	}//end registered()
 
 	/**
 	 * The frame, with this form's own `frame-ancestors`.

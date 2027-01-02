@@ -114,22 +114,36 @@ class PortalAccountAdminController extends Controller {
 			return $user;
 		}
 
+		$ask = compact('audience', 'organisation', 'identityType', 'identityRef', 'email', 'verifiedEmail', 'displayName');
+
+		return $this->provisionedFor(user: $user, ask: $ask);
+	}//end provision()
+
+	/**
+	 * Provision the pending account for an ask and answer with it, or with a refusal.
+	 *
+	 * @param IUser                $user The clerk provisioning it.
+	 * @param array<string, mixed> $ask  The audience, organisation, identity, email, verified flag and display name.
+	 *
+	 * @return JSONResponse The account, or 400 when it was refused.
+	 */
+	private function provisionedFor(IUser $user, array $ask): JSONResponse {
 		$account = $this->accounts->provision(
-			audience: $audience,
-			organisation: $organisation,
-			identityType: $identityType,
-			identityRef: $identityRef,
-			email: $email,
-			verifiedEmail: $verifiedEmail,
+			audience: $ask['audience'],
+			organisation: $ask['organisation'],
+			identityType: $ask['identityType'],
+			identityRef: $ask['identityRef'],
+			email: $ask['email'],
+			verifiedEmail: $ask['verifiedEmail'],
 			provisionedBy: $user->getUID(),
-			displayName: $displayName
+			displayName: $ask['displayName']
 		);
 		if ($account === null) {
 			return new JSONResponse(['error' => 'refused'], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse($account);
-	}//end provision()
+	}//end provisionedFor()
 
 	/**
 	 * Withdraw a pending account, with the reason on the row.
