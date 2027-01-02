@@ -68,28 +68,41 @@ class PortalGreetingCounts {
 		$out  = [];
 		$seen = [];
 		foreach ($counts as $clause) {
-			$wording = $this->wording(value: $clause);
-			if ($wording === []) {
+			$one = $this->clause(clause: $clause, seen: $seen);
+			if ($one === []) {
 				continue;
 			}
 
-			$count = ($clause['count'] ?? '');
-			if (in_array($count, self::COUNTS, true) === false || in_array($count, $seen, true) === true) {
-				continue;
-			}
-
-			$one    = ['count' => $count, ...$wording];
-			$labels = $this->labels(labels: ($clause['labels'] ?? null));
-			if ($labels !== []) {
-				$one['labels'] = $labels;
-			}
-
-			$seen[] = $count;
+			$seen[] = $one['count'];
 			$out[]  = $one;
 		}
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One well-formed clause, or [] when it is unusable or its count was already used.
+	 *
+	 * @param mixed                $clause The clause as the portal wrote it.
+	 * @param array<int, string>   $seen   The counts already taken.
+	 *
+	 * @return array<string, mixed> The clause.
+	 */
+	private function clause(mixed $clause, array $seen): array {
+		$wording = $this->wording(value: $clause);
+		$count   = ($clause['count'] ?? '');
+		if ($wording === [] || in_array($count, self::COUNTS, true) === false || in_array($count, $seen, true) === true) {
+			return [];
+		}
+
+		$one    = ['count' => $count, ...$wording];
+		$labels = $this->labels(labels: ($clause['labels'] ?? null));
+		if ($labels !== []) {
+			$one['labels'] = $labels;
+		}
+
+		return $one;
+	}//end clause()
 
 	/**
 	 * The wording per language: keys are language tags, values `{one, other}`.
