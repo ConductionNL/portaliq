@@ -4372,15 +4372,77 @@
 							"intro": "Wat vraag je aan?",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
 							"preset": {
-								"category": "Sales"
+								"category": "Sales",
+								"requestType": "aanvraag",
+								"title": "Nieuwe omgeving aanvragen"
 							},
-							"initial": {
-								"title": "Aanvraag: "
+							"form": {
+								"steps": [
+									{
+										"id": "organisation",
+										"title": "Je organisatie",
+										"description": "Voor wie is de omgeving en welk pakket past bij je?",
+										"fields": [
+											"organisationName",
+											"package"
+										]
+									},
+									{
+										"id": "users",
+										"title": "Gebruikers en adres",
+										"fields": [
+											"userCount",
+											"requestedAddress"
+										]
+									},
+									{
+										"id": "data",
+										"title": "Waar staan je gegevens",
+										"fields": [
+											"dataLocation",
+											"description"
+										],
+										"note": {
+											"title": "Wat er daarna gebeurt",
+											"items": [
+												"Je aanvraag komt bij Conduction binnen.",
+												"Je krijgt een bevestiging en een voorstel in je ticket.",
+												"Je betaalt pas als de omgeving live staat."
+											]
+										}
+									},
+									{
+										"id": "confirm",
+										"title": "Controleer en verstuur",
+										"review": true
+									}
+								],
+								"fields": {
+									"organisationName": {
+										"label": "Naam van je organisatie"
+									},
+									"package": {
+										"label": "Welk pakket?"
+									},
+									"userCount": {
+										"label": "Hoeveel gebruikers?"
+									},
+									"requestedAddress": {
+										"label": "Gewenst adres",
+										"help": "Het deel voor het platformdomein, bijvoorbeeld noorderwaard."
+									},
+									"dataLocation": {
+										"label": "Waar staan je gegevens?"
+									},
+									"description": {
+										"label": "Wil je nog iets kwijt?"
+									}
+								}
 							},
 							"wording": {
 								"signIn": "Log in om een app of omgeving aan te vragen.",
 								"missing": "Je kunt nu niets aanvragen vanuit het portaal. Mail info@conduction.nl, dan regelen we het.",
-								"sent": "Je aanvraag staat als ticket klaar. Je consultant neemt contact met je op.",
+								"sent": "Je aanvraag staat als ticket klaar. Je consultant neemt contact met je op. Je betaalt pas als de omgeving live staat.",
 								"questions": "Naar je tickets"
 							}
 						}
@@ -4446,15 +4508,77 @@
 							"intro": "What do you ask for?",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
 							"preset": {
-								"category": "Sales"
+								"category": "Sales",
+								"requestType": "aanvraag",
+								"title": "Request for a new environment"
 							},
-							"initial": {
-								"title": "Request: "
+							"form": {
+								"steps": [
+									{
+										"id": "organisation",
+										"title": "Your organisation",
+										"description": "Who is the environment for, and which package fits?",
+										"fields": [
+											"organisationName",
+											"package"
+										]
+									},
+									{
+										"id": "users",
+										"title": "Users and address",
+										"fields": [
+											"userCount",
+											"requestedAddress"
+										]
+									},
+									{
+										"id": "data",
+										"title": "Where your data is stored",
+										"fields": [
+											"dataLocation",
+											"description"
+										],
+										"note": {
+											"title": "What happens next",
+											"items": [
+												"Your request reaches Conduction.",
+												"You get a confirmation and a proposal in your ticket.",
+												"You pay only once the environment is live."
+											]
+										}
+									},
+									{
+										"id": "confirm",
+										"title": "Check and send",
+										"review": true
+									}
+								],
+								"fields": {
+									"organisationName": {
+										"label": "Name of your organisation"
+									},
+									"package": {
+										"label": "Which package?"
+									},
+									"userCount": {
+										"label": "How many users?"
+									},
+									"requestedAddress": {
+										"label": "Address you want",
+										"help": "The part before the platform domain, for example noorderwaard."
+									},
+									"dataLocation": {
+										"label": "Where is your data stored?"
+									},
+									"description": {
+										"label": "Anything else we should know?"
+									}
+								}
 							},
 							"wording": {
 								"signIn": "Log in to ask for an app or environment.",
 								"missing": "You cannot ask for anything from the portal right now. Mail info@conduction.nl and we sort it out.",
-								"sent": "Your request is a ticket now. Your consultant contacts you.",
+								"sent": "Your request is a ticket now. Your consultant contacts you. You pay only once the environment is live.",
 								"questions": "Go to your tickets"
 							}
 						}
