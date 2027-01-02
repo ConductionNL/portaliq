@@ -44,6 +44,8 @@ use OCP\EventDispatcher\Event;
  * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
  */
 class PortalClientWriteEvent extends Event {
+	use CarriesPortalClientFact;
+
 	/**
 	 * The canonical name of this fact, as the spec writes it. Dispatch is
 	 * typed (one dispatch, so a bound rule fires exactly once); this constant
@@ -93,39 +95,6 @@ class PortalClientWriteEvent extends Event {
 	}//end __construct()
 
 	/**
-	 * The register the case lives in.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getRegister(): string {
-		return $this->register;
-	}//end getRegister()
-
-	/**
-	 * The schema the case lives in.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getSchema(): string {
-		return $this->schema;
-	}//end getSchema()
-
-	/**
-	 * The case the write landed on.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getCaseId(): string {
-		return $this->caseId;
-	}//end getCaseId()
-
-	/**
 	 * The act: amendment, document or task answer.
 	 *
 	 * @return string
@@ -147,37 +116,4 @@ class PortalClientWriteEvent extends Event {
 		return $this->fields;
 	}//end getFields()
 
-	/**
-	 * The portal identity that wrote: subjectRef, audience, trust and jti.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getIdentity(): array {
-		return $this->identity;
-	}//end getIdentity()
-
-	/**
-	 * The mandate the write acted under: the declared action that granted it,
-	 * the audience it was granted to and the assurance level it required.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getMandate(): array {
-		return $this->mandate;
-	}//end getMandate()
-
-	/**
-	 * The moment of the write, ISO 8601.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getOccurredAt(): string {
-		return $this->occurredAt;
-	}//end getOccurredAt()
 }//end class

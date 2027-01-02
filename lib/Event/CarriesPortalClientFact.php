@@ -1,0 +1,107 @@
+<?php
+
+/**
+ * Portaliq CarriesPortalClientFact
+ *
+ * The getters the client-fact events share: where the case lives, which case,
+ * who acted under which mandate, and when. The using event declares the
+ * properties as constructor-promoted readonly fields.
+ *
+ * @category Event
+ * @package  OCA\Portaliq\Event
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Event;
+
+/**
+ * The provenance getters of an event about a citizen's act on their own case.
+ *
+ * @property-read string               $register   The register the case lives in.
+ * @property-read string               $schema     The schema the case lives in.
+ * @property-read string               $caseId     The case the fact is about.
+ * @property-read array<string, mixed> $identity   The portal identity that acted.
+ * @property-read array<string, mixed> $mandate    The mandate the act was made under.
+ * @property-read string               $occurredAt The moment of the act, ISO 8601.
+ *
+ * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+ */
+trait CarriesPortalClientFact {
+	/**
+	 * The register the case lives in.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+	 */
+	public function getRegister(): string {
+		return $this->register;
+	}//end getRegister()
+
+	/**
+	 * The schema the case lives in.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+	 */
+	public function getSchema(): string {
+		return $this->schema;
+	}//end getSchema()
+
+	/**
+	 * The case the fact is about.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+	 */
+	public function getCaseId(): string {
+		return $this->caseId;
+	}//end getCaseId()
+
+	/**
+	 * The portal identity that acted.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+	 */
+	public function getIdentity(): array {
+		return $this->identity;
+	}//end getIdentity()
+
+	/**
+	 * The mandate the act was made under.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+	 */
+	public function getMandate(): array {
+		return $this->mandate;
+	}//end getMandate()
+
+	/**
+	 * The moment of the act, ISO 8601.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+	 */
+	public function getOccurredAt(): string {
+		return $this->occurredAt;
+	}//end getOccurredAt()
+}//end trait
