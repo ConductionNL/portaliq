@@ -104,18 +104,18 @@ class PortalJourneyRuns implements PortalJourneyRunsInterface {
 	/**
 	 * Answer a step as the signed-in subject; a writing step commits its writes.
 	 *
-	 * @param string               $journeyId      The journey object's uuid.
-	 * @param string               $subjectRef     The signed-in subject.
-	 * @param string               $stepId         The step answered.
-	 * @param array<string, mixed> $answers        The answers in scope, by field name.
-	 * @param string|null          $draftId        The run's draft the step leaves, or null.
-	 * @param string|null          $idempotencyKey The commit's idempotency key, or null.
+	 * @param array<string, mixed> $run  The run: journeyId (the journey object's uuid), subjectRef (the signed-in
+	 *                                   subject) and draftId (the run's draft the step leaves, or null).
+	 * @param array<string, mixed> $step The step: stepId (the step answered), answers (the answers in scope, by
+	 *                                   field name) and idempotencyKey (the commit's idempotency key, or null).
 	 *
 	 * @return array{status: int, body: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/portal-intake-payment/spec.md#requirement-a-portal-page-runs-a-published-journey-through-a-portal-session-proxy-req-ips-009
 	 */
-	public function answer(string $journeyId, string $subjectRef, string $stepId, array $answers, ?string $draftId, ?string $idempotencyKey): array {
+	public function answer(array $run, array $step): array {
+		['journeyId' => $journeyId, 'subjectRef' => $subjectRef, 'draftId' => $draftId] = $run;
+		['stepId' => $stepId, 'answers' => $answers, 'idempotencyKey' => $idempotencyKey] = $step;
 		$outcome = $this->run(
 			journeyId: $journeyId,
 			subjectRef: $subjectRef,

@@ -133,7 +133,7 @@ class PortalJourneyRunsTest extends TestCase {
 	public function testADraftSaveWithoutAnIdLeavesTheAnswerDraftless(): void {
 		$service = $this->service(writes: [['schema' => 's']], saved: ['id' => '  ']);
 
-		$outcome = $this->runs(service: $service)->answer(journeyId: 'j-1', subjectRef: 'bsn:1', stepId: 'form', answers: ['a' => 1], draftId: null, idempotencyKey: null);
+		$outcome = $this->runs(service: $service)->answer(run: ['journeyId' => 'j-1', 'subjectRef' => 'bsn:1', 'draftId' => null], step: ['stepId' => 'form', 'answers' => ['a' => 1], 'idempotencyKey' => null]);
 
 		$this->assertSame(['status' => 200, 'body' => ['answered' => true]], $outcome);
 		$this->assertSame(['save', 'answer'], array_column($service->calls, 'method'));
