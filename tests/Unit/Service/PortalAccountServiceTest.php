@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * identity never gets a second, colliding subjectRef.
  *
  * @spec openspec/changes/portal-oidc-broker-login/tasks.md#T08
- * @spec openspec/specs/supplier-portal/spec.md#the-subject-reference-is-server-derived-never-client-supplied
+ * @spec openspec/specs/supplier-portal/spec.md#scenario-the-subject-reference-is-server-derived-never-client-supplied
  */
 class PortalAccountServiceTest extends TestCase {
 
