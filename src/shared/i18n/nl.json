@@ -709,5 +709,10 @@
 	"Help": "Hulp",
 	"Menu of {name}": "Menu van {name}",
 	"Support hours": "Bereikbaarheid support",
-	"Support": "Support"
+	"Support": "Support",
+	"This link is not yours, so you cannot answer with it.": "Deze link is niet van jou, dus je kunt er niet mee antwoorden.",
+	"The answer page could not be loaded. Try again later.": "De antwoordpagina kon niet worden geladen. Probeer het later opnieuw.",
+	"This round has closed, so it takes no more answers.": "Deze ronde is gesloten en neemt geen antwoorden meer aan.",
+	"Your answer: {answer}": "Jouw antwoord: {answer}",
+	"Your answer was not saved. Try again.": "Je antwoord is niet opgeslagen. Probeer het opnieuw."
 }

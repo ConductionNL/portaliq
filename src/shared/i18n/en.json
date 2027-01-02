@@ -709,5 +709,10 @@
 	"Help": "Help",
 	"Menu of {name}": "Menu of {name}",
 	"Support hours": "Support hours",
-	"Support": "Support"
+	"Support": "Support",
+	"This link is not yours, so you cannot answer with it.": "This link is not yours, so you cannot answer with it.",
+	"The answer page could not be loaded. Try again later.": "The answer page could not be loaded. Try again later.",
+	"This round has closed, so it takes no more answers.": "This round has closed, so it takes no more answers.",
+	"Your answer: {answer}": "Your answer: {answer}",
+	"Your answer was not saved. Try again.": "Your answer was not saved. Try again."
 }

@@ -709,5 +709,10 @@
 	"Help": "Aide",
 	"Menu of {name}": "Menu de {name}",
 	"Support hours": "Heures du support",
-	"Support": "Support"
+	"Support": "Support",
+	"This link is not yours, so you cannot answer with it.": "Ce lien n'est pas le vôtre, vous ne pouvez donc pas répondre avec.",
+	"The answer page could not be loaded. Try again later.": "La page de réponse n'a pas pu être chargée. Réessayez plus tard.",
+	"This round has closed, so it takes no more answers.": "Ce tour est clos et n'accepte plus de réponses.",
+	"Your answer: {answer}": "Votre réponse : {answer}",
+	"Your answer was not saved. Try again.": "Votre réponse n'a pas été enregistrée. Réessayez."
 }
