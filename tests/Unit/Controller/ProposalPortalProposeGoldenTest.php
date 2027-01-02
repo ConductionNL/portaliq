@@ -24,6 +24,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\ProposalController;
 use OCA\Portaliq\Service\PortalObjectReader;
+use OCA\Portaliq\Service\Proposals\ChangeProposalRequest;
 use OCA\Portaliq\Service\Proposals\ProposalService;
 use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCA\Portaliq\Service\Tasks\PortalCaseAccessGuard;
@@ -66,8 +67,9 @@ class ProposalPortalProposeGoldenTest extends TestCase {
 			return $row;
 		});
 		$proposals = $this->createMock(ProposalService::class);
-		$proposals->method('propose')->willReturnCallback(function (...$arguments): array {
-			$this->calls[] = ['propose' => array_values($arguments)];
+		$proposals->method('proposeChange')->willReturnCallback(function (ChangeProposalRequest $request): array {
+			// The request travels as one object; the golden keeps the seven values it has always recorded.
+			$this->calls[] = ['propose' => [$request->subject, $request->changes, $request->proposable, $request->subjectRow, $request->proposedBy, $request->channel, $request->note]];
 			return ['proposal' => ['state' => 'queued']];
 		});
 

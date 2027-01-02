@@ -10,6 +10,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Proposals;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotImplementedException;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
+use OCA\Portaliq\Service\Proposals\ChangeProposalRequest;
 use OCA\Portaliq\Service\Proposals\ChangeProposalsProvider;
 use OCA\Portaliq\Service\Proposals\ProposalService;
 use OCA\Portaliq\Service\Tasks\PortalCaseAccessGuard;
@@ -87,16 +88,14 @@ class ChangeProposalsProviderTest extends TestCase {
 	public function testAColleagueProposesAsThemselvesNeverAsThePayloadSays(): void {
 		$provider = $this->provider(user: $this->user('colleague-bob'), mayReview: false);
 		$this->proposals->expects($this->once())
-			->method('propose')
-			->with(
-				$this->equalTo(['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']),
-				$this->equalTo([['property' => 'applicantPhone', 'proposedValue' => '0687654321']]),
-				$this->equalTo(['applicantPhone']),
-				$this->equalTo([]),
-				$this->equalTo('colleague-bob'),
-				$this->equalTo('staff'),
-				$this->equalTo('New number')
-			)
+			->method('proposeChange')
+			->with($this->callback(static fn (ChangeProposalRequest $request): bool => $request->subject == ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']
+				&& $request->changes == [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]
+				&& $request->proposable == ['applicantPhone']
+				&& $request->subjectRow == []
+				&& $request->proposedBy === 'colleague-bob'
+				&& $request->channel === 'staff'
+				&& $request->note === 'New number'))
 			->willReturn(['proposal' => ['uuid' => 'p-2', 'state' => 'queued']]);
 
 		$created = $provider->create(new ObjectRef(register: 'dossiq', schema: 'zaak', id: 'zaak-1'), payload: [
@@ -112,7 +111,7 @@ class ChangeProposalsProviderTest extends TestCase {
 
 	public function testAColleagueWhoCannotReadTheRecordIsRefused(): void {
 		$provider = $this->provider(user: $this->user('colleague-bob'), mayReview: false, mayRead: false);
-		$this->proposals->expects($this->never())->method('propose');
+		$this->proposals->expects($this->never())->method('proposeChange');
 
 		$this->expectException(InvalidArgumentException::class);
 		$provider->create(new ObjectRef(register: 'dossiq', schema: 'zaak', id: 'zaak-1'), payload: ['changes' => [['property' => 'applicantPhone']], 'proposable' => ['applicantPhone']]);
@@ -121,7 +120,7 @@ class ChangeProposalsProviderTest extends TestCase {
 
 	public function testARefusedProposalIsABadRequestNamingWhy(): void {
 		$provider = $this->provider(user: $this->user('colleague-bob'));
-		$this->proposals->method('propose')->willReturn(['error' => 'property_not_proposable', 'property' => 'status']);
+		$this->proposals->method('proposeChange')->willReturn(['error' => 'property_not_proposable', 'property' => 'status']);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('property_not_proposable');
@@ -160,7 +159,7 @@ class ChangeProposalsProviderTest extends TestCase {
 	private function provider(?IUser $user, bool $mayReview = true, bool $mayRead = true): ChangeProposalsProvider {
 		$this->proposals = $this->getMockBuilder(ProposalService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['propose', 'forSubject'])
+			->onlyMethods(['proposeChange', 'forSubject'])
 			->getMock();
 
 		$guard = $this->getMockBuilder(PortalCaseAccessGuard::class)
