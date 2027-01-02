@@ -216,7 +216,7 @@ class PortalBlockLayoutForm {
 
 		$out = [];
 		foreach (array_slice($fields, 0, 30, true) as $name => $field) {
-			if ($this->isId(value: $name) === false || is_array($field) === false) {
+			if ($this->isFieldEntry(name: $name, field: $field) === false) {
 				continue;
 			}
 
@@ -228,6 +228,18 @@ class PortalBlockLayoutForm {
 
 		return $out;
 	}//end fields()
+
+	/**
+	 * Whether a stored entry of the field map has an id as name and a field as value.
+	 *
+	 * @param mixed $name  The key as stored.
+	 * @param mixed $field The value as stored.
+	 *
+	 * @return bool
+	 */
+	private function isFieldEntry(mixed $name, mixed $field): bool {
+		return $this->isId(value: $name) === true && is_array($field) === true;
+	}//end isFieldEntry()
 
 	/**
 	 * One field's words, widget and options, each only when known.

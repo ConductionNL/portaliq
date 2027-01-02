@@ -143,7 +143,7 @@ class PortalBlockLayoutFacts {
 
 		$kept = [];
 		foreach ($routes as $kind => $route) {
-			if (is_string($kind) === false || preg_match('/^[a-z][A-Za-z0-9_-]{0,39}$/', $kind) !== 1) {
+			if ($this->isKindName(kind: $kind) === false) {
 				continue;
 			}
 
@@ -155,6 +155,17 @@ class PortalBlockLayoutFacts {
 
 		return array_slice($kept, 0, 10, true);
 	}//end kindRoutes()
+
+	/**
+	 * Whether a key of the route map is a usable kind name.
+	 *
+	 * @param mixed $kind The key as stored.
+	 *
+	 * @return bool
+	 */
+	private function isKindName(mixed $kind): bool {
+		return is_string($kind) === true && preg_match('/^[a-z][A-Za-z0-9_-]{0,39}$/', $kind) === 1;
+	}//end isKindName()
 
 	/**
 	 * Whether a route is a path on this site: it starts with one slash and has no backslash.
