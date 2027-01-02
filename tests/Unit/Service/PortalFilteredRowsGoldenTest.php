@@ -30,6 +30,8 @@ use RuntimeException;
  * The outer query of a via read, as recorded.
  */
 class PortalFilteredRowsGoldenTest extends TestCase {
+	use OuterRowsTrait;
+
 	/**
 	 * An object service that answers pages in turn and records each call.
 	 *
@@ -79,7 +81,7 @@ class PortalFilteredRowsGoldenTest extends TestCase {
 		$forward = self::objects(pages: [[['id' => 'a'], ['id' => 'b']]]);
 		$this->assertSame(
 			[['id' => 'a'], ['id' => 'b']],
-			$rows->outerRows($forward, 'lesson', 'student', ['s1' => true, 's2' => true], 'id', 5, ['status' => 'open', '' => 'x', 3 => 'y', 'student' => 'z'])
+			$this->outer($rows, $forward, 'lesson', 'student', ['s1' => true, 's2' => true], 'id', 5, ['status' => 'open', '' => 'x', 3 => 'y', 'student' => 'z'])
 		);
 		// The ids go in OpenRegister's `ids` selection, not as an `id` filter it ignores.
 		$byId = ['filters' => ['status' => 'open', 'student' => 'z'], 'ids' => ['s1', 's2'], 'limit' => 5, 'offset' => 0];
@@ -92,7 +94,7 @@ class PortalFilteredRowsGoldenTest extends TestCase {
 		$unfiltered = self::objects(pages: [[], [['id' => 'a'], ['id' => 'b']]]);
 		$this->assertSame(
 			expected: [['id' => 'a'], ['id' => 'b']],
-			actual: $rows->outerRows($unfiltered, 'lesson', 'student', ['s1' => true], 'id', 5, ['status' => 'open'])
+			actual: $this->outer($rows, $unfiltered, 'lesson', 'student', ['s1' => true], 'id', 5, ['status' => 'open'])
 		);
 		$this->assertSame(
 			expected: [
@@ -105,7 +107,7 @@ class PortalFilteredRowsGoldenTest extends TestCase {
 		$reverse = self::objects(pages: [[['id' => 'a'], ['uuid' => 'b']], [['id' => 'a'], ['id' => 'c']], [['id' => 'd']]]);
 		$this->assertSame(
 			[['id' => 'a'], ['uuid' => 'b'], ['id' => 'c']],
-			$rows->outerRows($reverse, 'lesson', 'student', ['s1' => true, 's2' => true, 's3' => true], 'scopeField', 3, ['student' => 'wide', 'status' => 'open'])
+			$this->outer($rows, $reverse, 'lesson', 'student', ['s1' => true, 's2' => true, 's3' => true], 'scopeField', 3, ['student' => 'wide', 'status' => 'open'])
 		);
 		$this->assertSame(
 			[
@@ -116,14 +118,14 @@ class PortalFilteredRowsGoldenTest extends TestCase {
 		);
 
 		$noScope = self::objects(pages: [[]]);
-		$this->assertSame([], $rows->outerRows($noScope, 'lesson', '', ['s1' => true], 'scopeField', 3, []));
+		$this->assertSame([], $this->outer($rows, $noScope, 'lesson', '', ['s1' => true], 'scopeField', 3, []));
 		$this->assertSame([['filters' => [], 'limit' => 3, 'offset' => 0]], array_column($noScope->calls, 'config'));
 
 		$noTargets = self::objects(pages: []);
-		$this->assertSame([], $rows->outerRows($noTargets, 'lesson', 'student', [], 'scopeField', 3, []));
+		$this->assertSame([], $this->outer($rows, $noTargets, 'lesson', 'student', [], 'scopeField', 3, []));
 		$this->assertSame([], $noTargets->calls);
 
-		$this->assertSame([], $rows->outerRows(self::objects(pages: []), 'lesson', '', [], 'id', 0, []));
+		$this->assertSame([], $this->outer($rows, self::objects(pages: []), 'lesson', '', [], 'id', 0, []));
 	}//end testTheQueriesAndRowsAreAsRecorded()
 
 	/**
@@ -135,6 +137,6 @@ class PortalFilteredRowsGoldenTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Portaliq: OR read failed', ['schema' => 'lesson', 'reason' => 'down']);
 
-		$this->assertNull((new PortalFilteredRows($logger))->outerRows(self::objects(pages: [], fails: true), 'lesson', '', [], 'id', 3, []));
+		$this->assertNull($this->outer(new PortalFilteredRows($logger), self::objects(pages: [], fails: true), 'lesson', '', [], 'id', 3, []));
 	}//end testAFailedReadIsLoggedAndNull()
 }//end class

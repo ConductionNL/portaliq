@@ -1353,15 +1353,9 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 			return [];
 		}
 
-		$rows = $this->filteredRows->outerRows(
-			objectService: $objectService,
-			schema: $schema,
-			scopeField: $scopeField,
-			targets: $targets,
-			match: $match,
-			limit: $limit,
-			filter: $filter
-		);
+		$query = new OuterRowsQuery(scopeField: $scopeField, targets: $targets, match: $match, limit: $limit, filter: $filter);
+		$query->schema = $schema;
+		$rows = $this->filteredRows->outerRows(objectService: $objectService, query: $query);
 		if ($rows === null) {
 			return [];
 		}
