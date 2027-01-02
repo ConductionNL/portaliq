@@ -1193,7 +1193,7 @@ class SessionControllerTest extends TestCase {
 		// subjectRefOverride MUST be null (the claim mapper said "derive") —
 		// never a value that could have come from a request parameter.
 		$accounts->expects($this->once())->method('findOrCreate')
-			->with('eherkenning', 'kvk-1', 'gemeente-x', 'supplier', null)
+			->with(['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], ['audience' => 'supplier', 'subjectRefOverride' => null, 'verifiedEmail' => ''])
 			->willReturn(['subjectRef' => 'server-derived-subject', 'isNew' => true]);
 
 		$session = $this->createMock(PortalSessionService::class);
@@ -1354,7 +1354,7 @@ class SessionControllerTest extends TestCase {
 
 		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->expects($this->once())->method('findOrCreate')
-			->with('eherkenning', 'kvk-1', 'gemeente-x', 'supplier', null, 'a@example.org')
+			->with(['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], ['audience' => 'supplier', 'subjectRefOverride' => null, 'verifiedEmail' => 'a@example.org'])
 			->willReturn(['subjectRef' => 'sub-9', 'isNew' => false]);
 
 		$session = $this->createMock(PortalSessionService::class);

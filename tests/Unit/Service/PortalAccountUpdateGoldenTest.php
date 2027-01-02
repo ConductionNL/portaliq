@@ -103,8 +103,8 @@ class PortalAccountUpdateGoldenTest extends TestCase {
 			'voidPending' => static fn (PortalAccountService $s): mixed => $s->voidPending('sub-1', 'duplicate', 'clerk-2'),
 			'voidPending no reason' => static fn (PortalAccountService $s): mixed => $s->voidPending('sub-1', ''),
 			'approvePending' => static fn (PortalAccountService $s): mixed => $s->approvePending('sub-1'),
-			'findOrCreate' => static fn (PortalAccountService $s): mixed => $s->findOrCreate('digid', 'ref-1', 'zuid', 'client'),
-			'findOrCreate other type' => static fn (PortalAccountService $s): mixed => $s->findOrCreate('eidas', 'ref-1', 'zuid', 'client'),
+			'findOrCreate' => static fn (PortalAccountService $s): mixed => $s->findOrCreate(['identityType' => 'digid', 'identityRef' => 'ref-1', 'organisation' => 'zuid'], ['audience' => 'client']),
+			'findOrCreate other type' => static fn (PortalAccountService $s): mixed => $s->findOrCreate(['identityType' => 'eidas', 'identityRef' => 'ref-1', 'organisation' => 'zuid'], ['audience' => 'client']),
 		];
 	}
 

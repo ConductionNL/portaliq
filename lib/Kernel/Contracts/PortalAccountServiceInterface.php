@@ -134,15 +134,12 @@ interface PortalAccountServiceInterface {
 	 * session would name an audience no account and no provider answers to.
 	 * Only a NEW account takes the proposed audience.
 	 *
-	 * @param string $identityType One of the register's identityType enum.
-	 * @param string $identityRef The IdP's pseudonymous identity reference.
-	 * @param string $organisation The tenant slug.
-	 * @param string $audience The external audience ("supplier"|"client"|...).
-	 * @param string|null $subjectRefOverride A validated-claim subjectRef for a
-	 *                                        NEW account (null = mint one server-side).
-	 * @param string $verifiedEmail An address the broker itself says it
-	 *                              verified, used only to claim a pending
-	 *                              account (empty = no second pass).
+	 * @param array{identityType: string, identityRef: string, organisation: string} $identity The register's
+	 *        identityType, the IdP's pseudonymous identity reference and the tenant slug.
+	 * @param array{audience: string, subjectRefOverride?: string|null, verifiedEmail?: string} $proposal The external
+	 *        audience ("supplier"|"client"|...), a validated-claim subjectRef for a NEW account (absent or null = mint
+	 *        one server-side) and an address the broker itself says it verified, used only to claim a pending account
+	 *        (absent or empty = no second pass).
 	 *
 	 * @return array{subjectRef: string, isNew: bool, audience: string}|null Null when OpenRegister
 	 *                                                     is unavailable or the
@@ -154,14 +151,7 @@ interface PortalAccountServiceInterface {
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-existing-accounts-audience-wins-over-the-sign-in-routes
 	 */
-	public function findOrCreate(
-		string $identityType,
-		string $identityRef,
-		string $organisation,
-		string $audience,
-		?string $subjectRefOverride = null,
-		string $verifiedEmail = '',
-	): ?array;
+	public function findOrCreate(array $identity, array $proposal): ?array;
 
 	/**
 	 * Provision an account before any login (REQ-PIS-001).

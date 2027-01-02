@@ -94,9 +94,9 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 *
 	 * Looks the account up by `(identityType, identityRef, organisation)`
 	 * first — an existing account's OWN `subjectRef` always wins, regardless
-	 * of `$subjectRefOverride`, so a stable identity never gets a second,
+	 * of the proposal's `subjectRefOverride`, so a stable identity never gets a second,
 	 * colliding subjectRef on a later login. Only a genuinely NEW account
-	 * uses `$subjectRefOverride` (a validated-claim value) when supplied, or
+	 * uses `subjectRefOverride` (a validated-claim value) when supplied, or
 	 * mints a fresh cryptographically random one otherwise.
 	 *
 	 * The same holds for the audience: an existing account's OWN stored
@@ -107,15 +107,12 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * session would name an audience no account and no provider answers to.
 	 * Only a NEW account takes the proposed audience.
 	 *
-	 * @param string $identityType One of the register's identityType enum.
-	 * @param string $identityRef The IdP's pseudonymous identity reference.
-	 * @param string $organisation The tenant slug.
-	 * @param string $audience The external audience ("supplier"|"client"|...).
-	 * @param string|null $subjectRefOverride A validated-claim subjectRef for a
-	 *                                        NEW account (null = mint one server-side).
-	 * @param string $verifiedEmail An address the broker itself says it
-	 *                              verified, used only to claim a pending
-	 *                              account (empty = no second pass).
+	 * @param array{identityType: string, identityRef: string, organisation: string} $identity The register's
+	 *        identityType, the IdP's pseudonymous identity reference and the tenant slug.
+	 * @param array{audience: string, subjectRefOverride?: string|null, verifiedEmail?: string} $proposal The external
+	 *        audience ("supplier"|"client"|...), a validated-claim subjectRef for a NEW account (absent or null = mint
+	 *        one server-side) and an address the broker itself says it verified, used only to claim a pending account
+	 *        (absent or empty = no second pass).
 	 *
 	 * @return array{subjectRef: string, isNew: bool, audience: string}|null Null when OpenRegister
 	 *                                                     is unavailable or the
@@ -127,18 +124,11 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-existing-accounts-audience-wins-over-the-sign-in-routes
 	 */
-	public function findOrCreate(
-		string $identityType,
-		string $identityRef,
-		string $organisation,
-		string $audience,
-		?string $subjectRefOverride = null,
-		string $verifiedEmail = '',
-	): ?array {
-		$run = new AccountLoginRun(identityType: $identityType, identityRef: $identityRef);
-		$run->organisation  = $organisation;
-		$run->audience      = $audience;
-		$run->verifiedEmail = $verifiedEmail;
+	public function findOrCreate(array $identity, array $proposal): ?array {
+		$run = new AccountLoginRun(identityType: $identity['identityType'], identityRef: $identity['identityRef']);
+		$run->organisation  = $identity['organisation'];
+		$run->audience      = $proposal['audience'];
+		$run->verifiedEmail = ($proposal['verifiedEmail'] ?? '');
 		if ($run->isComplete() === false) {
 			return null;
 		}
@@ -148,7 +138,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			return $this->returningAccount(run: $run, existing: $existing);
 		}
 
-		return $this->newAccount(run: $run, subjectRef: ($subjectRefOverride ?? $this->provisioner()->mintSubjectRef()));
+		return $this->newAccount(run: $run, subjectRef: (($proposal['subjectRefOverride'] ?? null) ?? $this->provisioner()->mintSubjectRef()));
 	}//end findOrCreate()
 
 	/**
