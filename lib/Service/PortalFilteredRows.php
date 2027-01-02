@@ -139,24 +139,30 @@ class PortalFilteredRows {
 				continue;
 			}
 
-			// A list is one of its values, as OpenRegister reads a list
-			// filter (`status: [sent, accepted]`: never a draft quote).
-			$actual = $this->valueAt(row: $row, path: $key);
-			if (is_array($expected) === true && array_is_list($expected) === true) {
-				if (in_array($actual, $expected, true) === false) {
-					return false;
-				}
-
-				continue;
-			}
-
-			if ($actual !== $expected) {
+			if ($this->holdsExpected(actual: $this->valueAt(row: $row, path: $key), expected: $expected) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end matchesFilter()
+
+	/**
+	 * Whether a row's value is the expected one; a list is one of its values, as OpenRegister
+	 * reads a list filter (`status: [sent, accepted]`: never a draft quote).
+	 *
+	 * @param mixed $actual   The row's value.
+	 * @param mixed $expected The filter's value.
+	 *
+	 * @return bool
+	 */
+	private function holdsExpected(mixed $actual, mixed $expected): bool {
+		if (is_array($expected) === true && array_is_list($expected) === true) {
+			return in_array($actual, $expected, true);
+		}
+
+		return $actual === $expected;
+	}//end holdsExpected()
 
 	/**
 	 * The OpenRegister filters for one query: the declared filter, with the
