@@ -38,6 +38,51 @@ namespace OCA\Portaliq\Kernel\Contracts;
 interface GuardianAudienceFixtureReaderInterface {
 
 	/**
+	 * The one photo-consent purpose the news and newsletter surfaces use.
+	 */
+	public const PURPOSE_NEWS = 'news';
+
+	/**
+	 * The audience a guardian belongs to: school, groups, children and photo consent.
+	 *
+	 * @param string $subjectRef The guardian's own subjectRef.
+	 *
+	 * @return array{schoolRef: string, groupRefs: array<int, string>, childRefs: array<int, string>, photoConsent: array<string, array<string, bool>>}
+	 */
+	public function resolveAudience(string $subjectRef): array;
+
+	/**
+	 * Whether the guardian reaches a group through one of their children.
+	 *
+	 * @param string $subjectRef The guardian's subjectRef.
+	 * @param string $groupRef   The group.
+	 *
+	 * @return bool
+	 */
+	public function guardianReachesGroup(string $subjectRef, string $groupRef): bool;
+
+	/**
+	 * Whether a guardian's child has photo consent for a purpose.
+	 *
+	 * @param string $subjectRef The guardian's subjectRef.
+	 * @param string $childRef   The child.
+	 * @param string $purpose    The consent purpose.
+	 *
+	 * @return bool
+	 */
+	public function photoConsentGranted(string $subjectRef, string $childRef, string $purpose = self::PURPOSE_NEWS): bool;
+
+	/**
+	 * Whether a child has photo consent for a purpose, whoever the guardian is.
+	 *
+	 * @param string $childRef The child.
+	 * @param string $purpose  The consent purpose.
+	 *
+	 * @return bool
+	 */
+	public function childPhotoConsentGranted(string $childRef, string $purpose = self::PURPOSE_NEWS): bool;
+
+	/**
 	 * Every guardian subjectRef whose audience intersects a target (school OR
 	 * group OR child, any match) — the count/enumeration primitive the
 	 * newsletter preflight, the newsletter send check and the emergency push

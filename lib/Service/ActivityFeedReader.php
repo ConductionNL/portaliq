@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\ActivityFeedReaderInterface;
+use OCA\Portaliq\Kernel\Contracts\GuardianAudienceFixtureReaderInterface;
 
 /**
  * Reads activities for a guardian, scoped to their own audience and children.
@@ -48,12 +49,12 @@ class ActivityFeedReader implements ActivityFeedReaderInterface {
 	 * Constructor.
 	 *
 	 * @param ActivityStore $store The activity rows.
-	 * @param GuardianAudienceFixtureReader $audienceReader The guardian's own audience.
+	 * @param GuardianAudienceFixtureReaderInterface $audienceReader The guardian's own audience.
 	 * @param ActivityPlaces $places The places arithmetic.
 	 */
 	public function __construct(
 		private readonly ActivityStore $store,
-		private readonly GuardianAudienceFixtureReader $audienceReader,
+		private readonly GuardianAudienceFixtureReaderInterface $audienceReader,
 		private readonly ActivityPlaces $places,
 	) {
 	}//end __construct()
@@ -158,7 +159,7 @@ class ActivityFeedReader implements ActivityFeedReaderInterface {
 		return $this->audienceReader->photoConsentGranted(
 			subjectRef: $guardianRef,
 			childRef: $childRef,
-			purpose: GuardianAudienceFixtureReader::PURPOSE_NEWS
+			purpose: GuardianAudienceFixtureReaderInterface::PURPOSE_NEWS
 		);
 	}//end photoConsentGranted()
 
