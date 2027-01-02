@@ -23,6 +23,21 @@ use stdClass;
 class PortalFileWriterTest extends TestCase {
 
 	/**
+	 * The entity OpenRegister's find() answers: an ObjectEntity when OpenRegister is loaded, which its
+	 * FileTarget requires, and a plain object otherwise.
+	 *
+	 * @return object The entity.
+	 */
+	public static function entity(): object {
+		$class = 'OCA\\OpenRegister\\Db\\ObjectEntity';
+		if (class_exists($class) === true) {
+			return new $class();
+		}
+
+		return new stdClass();
+	}//end entity()
+
+	/**
 	 * The tags handed to OpenRegister are the ones the caller asked for, and
 	 * none when it asked for none.
 	 *
@@ -85,7 +100,7 @@ class PortalFileWriterTest extends TestCase {
 			 */
 			public function find(...$args): object {
 				$args = LegacyObjectArgs::flatten(args: $args);
-				return new stdClass();
+				return PortalFileWriterTest::entity();
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
@@ -115,7 +130,7 @@ class PortalFileWriterTest extends TestCase {
 			 * @return object
 			 */
 			public function find(...$args): object {
-				return new stdClass();
+				return PortalFileWriterTest::entity();
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);

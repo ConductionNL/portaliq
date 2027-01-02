@@ -182,7 +182,7 @@ class PortalFileGoldenTest extends TestCase {
 					return 'nope';
 				}
 
-				$entity = new \stdClass();
+				$entity = PortalFileWriterTest::entity();
 				$entity->id = $id;
 				return $entity;
 			}
