@@ -1042,12 +1042,14 @@ class ContributionControllerTest extends TestCase {
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->with(
 			'create',
-			's1',
-			'org-1',
-			'r1',
-			'a',
-			'new-object-id',
-			'session-jti-1'
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('s1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('r1')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('a')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('new-object-id')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('session-jti-1')->evaluate($fact['jti'] ?? '', '', true)
+			),
 		);
 
 		$controller = $this->controller(aggregate: $aggregate, writer: $writer, auditor: $auditor);
@@ -1573,12 +1575,14 @@ class ContributionControllerTest extends TestCase {
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->with(
 			'forward',
-			's1',
-			'org-1',
-			'portaliq',
-			'noFields',
-			'',
-			'session-jti-1'
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('s1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('noFields')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('session-jti-1')->evaluate($fact['jti'] ?? '', '', true)
+			),
 		);
 
 		$controller = $this->controller(aggregate: $aggregate, clientService: $clientService, auditor: $auditor);
@@ -2083,12 +2087,14 @@ class ContributionControllerTest extends TestCase {
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->with(
 			'update',
-			's1',
-			'org-1',
-			'portaliq',
-			'exampleDocument',
-			'd-1',
-			'session-jti-1'
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('s1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('portaliq')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('exampleDocument')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('d-1')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('session-jti-1')->evaluate($fact['jti'] ?? '', '', true)
+			),
 		);
 
 		$controller = $this->controller(aggregate: $aggregate, writer: $writer, auditor: $auditor);

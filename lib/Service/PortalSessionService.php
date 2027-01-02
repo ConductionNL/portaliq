@@ -353,13 +353,15 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	private function recordLogin(array $login): void {
 		$this->auditor->record(
 			verb: 'login',
-			subjectRef: $login['subjectRef'],
-			organisation: $login['organisation'],
-			register: self::SESSION_REGISTER,
-			schema: self::SESSION_SCHEMA,
-			id: $login['jti'],
-			jti: $login['jti'],
-			detail: array_filter(['method' => $login['provider']], static fn (string $way): bool => $way !== '')
+			fact: [
+				'subjectRef' => $login['subjectRef'],
+				'organisation' => $login['organisation'],
+				'register' => self::SESSION_REGISTER,
+				'schema' => self::SESSION_SCHEMA,
+				'id' => $login['jti'],
+				'jti' => $login['jti'],
+				'detail' => array_filter(['method' => $login['provider']], static fn (string $way): bool => $way !== ''),
+			],
 		);
 	}//end recordLogin()
 
@@ -665,12 +667,14 @@ class PortalSessionService implements PortalSessionServiceInterface {
 
 		$this->auditor->record(
 			verb: 'login',
-			subjectRef: $identity['subjectRef'],
-			organisation: $identity['organisation'],
-			register: self::SESSION_REGISTER,
-			schema: self::SESSION_SCHEMA,
-			id: $identity['jti'],
-			jti: $identity['jti']
+			fact: [
+				'subjectRef' => $identity['subjectRef'],
+				'organisation' => $identity['organisation'],
+				'register' => self::SESSION_REGISTER,
+				'schema' => self::SESSION_SCHEMA,
+				'id' => $identity['jti'],
+				'jti' => $identity['jti'],
+			],
 		);
 	}//end storeReferenceSession()
 
@@ -945,12 +949,14 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		// `refresh` is recorded before the old bearer is revoked.
 		$this->auditor->record(
 			verb: 'refresh',
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: self::SESSION_REGISTER,
-			schema: self::SESSION_SCHEMA,
-			id: $issued['jti'],
-			jti: $oldJti
+			fact: [
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+				'register' => self::SESSION_REGISTER,
+				'schema' => self::SESSION_SCHEMA,
+				'id' => $issued['jti'],
+				'jti' => $oldJti,
+			],
 		);
 
 		// A quiet revoke; a failed one never signs the person out.
@@ -1007,12 +1013,14 @@ class PortalSessionService implements PortalSessionServiceInterface {
 
 		$this->auditor->record(
 			verb: 'logout',
-			subjectRef: (string)($row['subjectRef'] ?? ''),
-			organisation: (string)($row['organisation'] ?? ''),
-			register: self::SESSION_REGISTER,
-			schema: self::SESSION_SCHEMA,
-			id: $jti,
-			jti: $jti
+			fact: [
+				'subjectRef' => (string)($row['subjectRef'] ?? ''),
+				'organisation' => (string)($row['organisation'] ?? ''),
+				'register' => self::SESSION_REGISTER,
+				'schema' => self::SESSION_SCHEMA,
+				'id' => $jti,
+				'jti' => $jti,
+			],
 		);
 
 		return true;
@@ -1038,13 +1046,15 @@ class PortalSessionService implements PortalSessionServiceInterface {
 
 		$this->auditor->record(
 			verb: 'admin-revoke',
-			subjectRef: (string)($row['subjectRef'] ?? ''),
-			organisation: (string)($row['organisation'] ?? ''),
-			register: self::SESSION_REGISTER,
-			schema: self::SESSION_SCHEMA,
-			id: $jti,
-			jti: $jti,
-			detail: ['admin' => $admin]
+			fact: [
+				'subjectRef' => (string)($row['subjectRef'] ?? ''),
+				'organisation' => (string)($row['organisation'] ?? ''),
+				'register' => self::SESSION_REGISTER,
+				'schema' => self::SESSION_SCHEMA,
+				'id' => $jti,
+				'jti' => $jti,
+				'detail' => ['admin' => $admin],
+			],
 		);
 
 		return true;

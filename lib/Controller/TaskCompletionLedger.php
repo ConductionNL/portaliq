@@ -138,12 +138,14 @@ class TaskCompletionLedger {
 
 		$this->auditor->record(
 			verb: self::VERB_COMPLETE,
-			subjectRef: (string)($run->subject['subjectRef'] ?? ''),
-			organisation: (string)($run->subject['organisation'] ?? ''),
-			register: self::TASK_REGISTER,
-			schema: self::TASK_SCHEMA,
-			id: $run->taskUuid,
-			jti: (string)($run->subject['jti'] ?? '')
+			fact: [
+				'subjectRef' => (string)($run->subject['subjectRef'] ?? ''),
+				'organisation' => (string)($run->subject['organisation'] ?? ''),
+				'register' => self::TASK_REGISTER,
+				'schema' => self::TASK_SCHEMA,
+				'id' => $run->taskUuid,
+				'jti' => (string)($run->subject['jti'] ?? ''),
+			],
 		);
 
 		$this->receiptCompletion(run: $run, task: $task);

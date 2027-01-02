@@ -145,12 +145,14 @@ class PreviewPage {
 		['portal' => $portal, 'offered' => $offered, 'target' => $target] = $facts;
 		$this->auditor->record(
 			verb: 'preview',
-			subjectRef: $target['editor'],
-			organisation: (string)$subject['organisation'],
-			register: $target['app'],
-			schema: $target['page'],
-			id: $offered['id'],
-			detail: ['account' => $offered['id'], 'portal' => (string)($portal['slug'] ?? '')]
+			fact: [
+				'subjectRef' => $target['editor'],
+				'organisation' => (string)$subject['organisation'],
+				'register' => $target['app'],
+				'schema' => $target['page'],
+				'id' => $offered['id'],
+				'detail' => ['account' => $offered['id'], 'portal' => (string)($portal['slug'] ?? '')],
+			],
 		);
 	}//end record()
 

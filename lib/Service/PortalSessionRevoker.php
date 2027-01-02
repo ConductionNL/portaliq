@@ -139,13 +139,15 @@ class PortalSessionRevoker {
 	private function recordSessionRevoke(SessionRevokeRun $run, array $row): void {
 		$this->auditor->record(
 			verb: 'admin-revoke',
-			subjectRef: (string)($row['subjectRef'] ?? ''),
-			organisation: $run->organisation,
-			register: PortalSessionService::SESSION_REGISTER,
-			schema: PortalSessionService::SESSION_SCHEMA,
-			id: (string)($row['jti'] ?? ''),
-			jti: (string)($row['jti'] ?? ''),
-			detail: ['admin' => $run->admin]
+			fact: [
+				'subjectRef' => (string)($row['subjectRef'] ?? ''),
+				'organisation' => $run->organisation,
+				'register' => PortalSessionService::SESSION_REGISTER,
+				'schema' => PortalSessionService::SESSION_SCHEMA,
+				'id' => (string)($row['jti'] ?? ''),
+				'jti' => (string)($row['jti'] ?? ''),
+				'detail' => ['admin' => $run->admin],
+			],
 		);
 	}//end recordSessionRevoke()
 
@@ -284,12 +286,14 @@ class PortalSessionRevoker {
 
 		$this->auditor->record(
 			verb: 'admin-revoke',
-			subjectRef: $run->admin,
-			organisation: $run->organisation,
-			register: PortalSessionService::SESSION_REGISTER,
-			schema: PortalSessionService::SESSION_SCHEMA,
-			id: '',
-			detail: ['admin' => $run->admin, 'revoked' => (string)$run->revoked, 'complete' => $state]
+			fact: [
+				'subjectRef' => $run->admin,
+				'organisation' => $run->organisation,
+				'register' => PortalSessionService::SESSION_REGISTER,
+				'schema' => PortalSessionService::SESSION_SCHEMA,
+				'id' => '',
+				'detail' => ['admin' => $run->admin, 'revoked' => (string)$run->revoked, 'complete' => $state],
+			],
 		);
 	}//end recordAdminRevoke()
 

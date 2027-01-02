@@ -299,12 +299,14 @@ class GuestActionController extends Controller {
 
 		$this->auditor->record(
 			verb: 'forward',
-			subjectRef: $subject['subjectRef'],
-			organisation: $subject['organisation'],
-			register: $appId,
-			schema: $auditAs,
-			id: '',
-			jti: $subject['jti']
+			fact: [
+				'subjectRef' => $subject['subjectRef'],
+				'organisation' => $subject['organisation'],
+				'register' => $appId,
+				'schema' => $auditAs,
+				'id' => '',
+				'jti' => $subject['jti'],
+			],
 		);
 
 		$response = $this->forwarder->forward(action: $action, subject: $subject, whitelisted: $body);

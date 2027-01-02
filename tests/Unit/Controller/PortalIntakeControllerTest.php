@@ -701,14 +701,16 @@ class PortalIntakeControllerTest extends TestCase {
 			->willReturn(['available' => true, 'kind' => 'person', 'person' => ['name' => 'Sanne de Vries', 'address' => ['postcode' => '1234 AB']]]);
 		$this->deskDoubles['audit']->expects($this->once())->method('record')->with(
 			'desk.lookup',
-			'balie1',
-			'gemeente-x',
-			'brp',
-			'bsn',
-			'',
-			'',
-			\OCA\Portaliq\Kernel\AppIdentity::APP_ID,
-			['employee' => 'balie1', 'kind' => 'bsn', 'value' => '999993653']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('balie1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('gemeente-x')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('brp')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('bsn')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['jti'] ?? '', '', true) &&
+				$this->equalTo(\OCA\Portaliq\Kernel\AppIdentity::APP_ID)->evaluate($fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, '', true) &&
+				$this->equalTo(['employee' => 'balie1', 'kind' => 'bsn', 'value' => '999993653'])->evaluate($fact['detail'] ?? [], '', true)
+			),
 		);
 
 		$form = $controller->form(route: 'aanvragen/verhuizing')->getData();

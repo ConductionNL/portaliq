@@ -406,12 +406,14 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 	private function recordTakeover(array $account, string $waitingId, string $jti): void {
 		$this->auditor->record(
 			verb: self::AUDIT_VERB,
-			subjectRef: (string)$account['subjectRef'],
-			organisation: (string)$account['organisation'],
-			register: self::REGISTER,
-			schema: self::SCHEMA,
-			id: $waitingId,
-			jti: $jti
+			fact: [
+				'subjectRef' => (string)$account['subjectRef'],
+				'organisation' => (string)$account['organisation'],
+				'register' => self::REGISTER,
+				'schema' => self::SCHEMA,
+				'id' => $waitingId,
+				'jti' => $jti,
+			],
 		);
 	}//end recordTakeover()
 

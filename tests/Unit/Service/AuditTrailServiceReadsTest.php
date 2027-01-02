@@ -98,11 +98,13 @@ class AuditTrailServiceReadsTest extends TestCase {
 
 		$this->service(new RuntimeException('no mapper'), $logger)->record(
 			verb: 'download',
-			subjectRef: 's-1',
-			organisation: 'org-1',
-			register: 'reg',
-			schema: 'doc',
-			id: 'd-1'
+			fact: [
+				'subjectRef' => 's-1',
+				'organisation' => 'org-1',
+				'register' => 'reg',
+				'schema' => 'doc',
+				'id' => 'd-1',
+			],
 		);
 	}
 }

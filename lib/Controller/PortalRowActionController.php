@@ -253,12 +253,14 @@ class PortalRowActionController extends Controller implements PortalProtected {
 		$subject = $run->subject;
 		$this->auditor->record(
 			verb: 'forward',
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: $run->authorised['app'],
-			schema: $run->actionId,
-			id: $run->rowId,
-			jti: (string)($subject['jti'] ?? '')
+			fact: [
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+				'register' => $run->authorised['app'],
+				'schema' => $run->actionId,
+				'id' => $run->rowId,
+				'jti' => (string)($subject['jti'] ?? ''),
+			],
 		);
 	}//end recordForward()
 

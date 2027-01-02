@@ -139,15 +139,13 @@ class CitizenWriteRecorderTest extends TestCase {
 		$captured = [];
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->willReturnCallback(
-			function (
-				string $verb,
-				string $subjectRef,
-				string $organisation,
-				string $register,
-				string $schema,
-				string $id,
-				string $jti = '',
-			) use (&$captured): void {
+			function (string $verb, array $fact) use (&$captured): void {
+				$subjectRef = $fact['subjectRef'] ?? '';
+				$organisation = $fact['organisation'] ?? '';
+				$register = $fact['register'] ?? '';
+				$schema = $fact['schema'] ?? '';
+				$id = $fact['id'] ?? '';
+				$jti = $fact['jti'] ?? '';
 				$captured = compact('verb', 'subjectRef', 'organisation', 'register', 'schema', 'id', 'jti');
 			}
 		);
@@ -323,12 +321,14 @@ class CitizenWriteRecorderTest extends TestCase {
 			->method('record')
 			->with(
 				$this->equalTo('update'),
-				$this->equalTo('burger-1'),
-				$this->equalTo('gemeente-x'),
-				$this->equalTo('reg-1'),
-				$this->equalTo('zaak'),
-				$this->equalTo('case-1'),
-				$this->equalTo('jti-1')
+				$this->callback(fn (array $fact): bool =>
+					$this->equalTo('burger-1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+					$this->equalTo('gemeente-x')->evaluate($fact['organisation'] ?? null, '', true) &&
+					$this->equalTo('reg-1')->evaluate($fact['register'] ?? null, '', true) &&
+					$this->equalTo('zaak')->evaluate($fact['schema'] ?? null, '', true) &&
+					$this->equalTo('case-1')->evaluate($fact['id'] ?? null, '', true) &&
+					$this->equalTo('jti-1')->evaluate($fact['jti'] ?? '', '', true)
+				),
 			);
 
 		$this->recorder(auditor: $auditor)->announceWithdrawal(

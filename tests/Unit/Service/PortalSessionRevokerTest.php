@@ -85,14 +85,9 @@ class PortalSessionRevokerTest extends TestCase {
 		$this->writer->expects($this->never())->method('updateObject');
 		$this->auditor->expects($this->once())->method('record')->with(
 			$this->identicalTo('admin-revoke'),
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			$this->callback(static fn (array $d): bool => $d['complete'] === 'no' && $d['revoked'] === '0')
+			$this->callback(fn (array $fact): bool =>
+				$this->callback(static fn (array $d): bool => $d['complete'] === 'no' && $d['revoked'] === '0')->evaluate($fact['detail'] ?? [], '', true)
+			),
 		);
 
 		$this->assertSame(['revoked' => 0, 'failed' => 0, 'complete' => false], $this->revoker->revokeAll('org-1', 'admin'));

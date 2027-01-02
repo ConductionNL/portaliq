@@ -110,14 +110,16 @@ class OnBehalfFillingTest extends TestCase {
 	public function testACompanyLookupIsAuditedAndFillsTheNameAndNumber(): void {
 		$this->audit->expects($this->once())->method('record')->with(
 			OnBehalfFilling::LOOKUP_VERB,
-			'balie1',
-			'org-x',
-			'kvk',
-			'kvk',
-			'',
-			'',
-			\OCA\Portaliq\Kernel\AppIdentity::APP_ID,
-			['employee' => 'balie1', 'kind' => 'kvk', 'value' => '12345678']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('balie1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-x')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('kvk')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('kvk')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['jti'] ?? '', '', true) &&
+				$this->equalTo(\OCA\Portaliq\Kernel\AppIdentity::APP_ID)->evaluate($fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, '', true) &&
+				$this->equalTo(['employee' => 'balie1', 'kind' => 'kvk', 'value' => '12345678'])->evaluate($fact['detail'] ?? [], '', true)
+			),
 		);
 		$this->details->expects($this->once())->method('forKvkNumber')->with('12345678')
 			->willReturn(['available' => true, 'kind' => 'company', 'company' => ['tradeName' => 'Bakkerij de Korenschoof', 'kvkNumber' => '12345678']]);
@@ -159,14 +161,16 @@ class OnBehalfFillingTest extends TestCase {
 	public function testAPersonLookupIsAuditedWithTheEmployeeAndTheBrp(): void {
 		$this->audit->expects($this->once())->method('record')->with(
 			OnBehalfFilling::LOOKUP_VERB,
-			'balie1',
-			'org-x',
-			'brp',
-			'bsn',
-			'',
-			'',
-			\OCA\Portaliq\Kernel\AppIdentity::APP_ID,
-			['employee' => 'balie1', 'kind' => 'bsn', 'value' => '999993653']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('balie1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-x')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('brp')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('bsn')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('')->evaluate($fact['jti'] ?? '', '', true) &&
+				$this->equalTo(\OCA\Portaliq\Kernel\AppIdentity::APP_ID)->evaluate($fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, '', true) &&
+				$this->equalTo(['employee' => 'balie1', 'kind' => 'bsn', 'value' => '999993653'])->evaluate($fact['detail'] ?? [], '', true)
+			),
 		);
 		$this->details->expects($this->once())->method('forBsn')->with('999993653')->willReturn(['available' => false, 'reason' => 'source_unavailable']);
 		$this->details->expects($this->never())->method('forKvkNumber');

@@ -429,12 +429,14 @@ class PortalFieldFileController extends Controller implements PortalProtected {
 
 		$this->auditor->record(
 			verb: 'update',
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			register: $context['register'],
-			schema: $context['schema'],
-			id: $context['id'],
-			jti: (string)($subject['jti'] ?? '')
+			fact: [
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+				'register' => $context['register'],
+				'schema' => $context['schema'],
+				'id' => $context['id'],
+				'jti' => (string)($subject['jti'] ?? ''),
+			],
 		);
 
 		return true;

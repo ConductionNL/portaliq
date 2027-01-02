@@ -89,11 +89,13 @@ class PortalAuditHook implements PortalAuditHookInterface {
 		try {
 			$service->record(
 				verb: 'download',
-				subjectRef: $subjectRef,
-				organisation: $organisation,
-				register: $register,
-				schema: $schema,
-				id: $id
+				fact: [
+					'subjectRef' => $subjectRef,
+					'organisation' => $organisation,
+					'register' => $register,
+					'schema' => $schema,
+					'id' => $id,
+				],
 			);
 		} catch (Throwable $e) {
 			// Failure isolation: the download already succeeded — an audit
@@ -119,7 +121,7 @@ class PortalAuditHook implements PortalAuditHookInterface {
 
 		$detail = ['documentId' => $download['documentId'], 'result' => $download['result']];
 		try {
-			$service->record(...(['verb' => 'download', 'detail' => $detail] + array_diff_key($download, $detail)));
+			$service->record(verb: 'download', fact: ['detail' => $detail] + array_diff_key($download, $detail));
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: audit hook failed', ['verb' => 'download', 'reason' => $e->getMessage()]);
 		}

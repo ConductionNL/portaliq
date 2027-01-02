@@ -492,7 +492,13 @@ class PortalSessionServiceTest extends TestCase {
 		$seen = [];
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->method('record')->willReturnCallback(
-			function (string $verb, string $subjectRef, string $organisation, string $register, string $schema, string $id, ...$rest) use (&$seen) {
+			function (string $verb, array $fact) use (&$seen) {
+				$subjectRef = $fact['subjectRef'] ?? '';
+				$organisation = $fact['organisation'] ?? '';
+				$register = $fact['register'] ?? '';
+				$schema = $fact['schema'] ?? '';
+				$id = $fact['id'] ?? '';
+				$rest = [$fact['jti'] ?? '', $fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, $fact['detail'] ?? []];
 				$seen[] = [$verb, $subjectRef, $organisation, $id, ($rest[2] ?? [])];
 			}
 		);
@@ -684,7 +690,15 @@ class PortalSessionServiceTest extends TestCase {
 		$seen = [];
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->method('record')->willReturnCallback(
-			function (string $verb, string $subjectRef, string $organisation, string $register, string $schema, string $id, string $jti = '', string $appId = 'portaliq', array $detail = []) use (&$seen) {
+			function (string $verb, array $fact) use (&$seen) {
+				$subjectRef = $fact['subjectRef'] ?? '';
+				$organisation = $fact['organisation'] ?? '';
+				$register = $fact['register'] ?? '';
+				$schema = $fact['schema'] ?? '';
+				$id = $fact['id'] ?? '';
+				$jti = $fact['jti'] ?? '';
+				$appId = $fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID;
+				$detail = $fact['detail'] ?? [];
 				$seen[] = [$verb, $subjectRef, $organisation, $id, $detail];
 			}
 		);
@@ -1097,12 +1111,10 @@ class PortalSessionServiceTest extends TestCase {
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->with(
 			'login',
-			's1',
-			'org-1',
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			$this->anything()
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('s1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true)
+			),
 		);
 
 		$store = [];
@@ -1120,12 +1132,12 @@ class PortalSessionServiceTest extends TestCase {
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->with(
 			'logout',
-			's1',
-			'org-1',
-			$this->anything(),
-			$this->anything(),
-			$issued['jti'],
-			$issued['jti']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('s1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo($issued['jti'])->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo($issued['jti'])->evaluate($fact['jti'] ?? '', '', true)
+			),
 		);
 
 		// A SEPARATE service instance sharing the SAME store — revoke() only
@@ -1146,12 +1158,11 @@ class PortalSessionServiceTest extends TestCase {
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')->with(
 			'refresh',
-			's1',
-			'org-1',
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			$issued['jti']
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('s1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('org-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo($issued['jti'])->evaluate($fact['jti'] ?? '', '', true)
+			),
 		);
 
 		$service = $this->service(store: $store, auditor: $auditor);

@@ -186,12 +186,14 @@ class PortaliqToolProvider implements IMcpToolProvider {
 
 		$this->auditor->record(
 			verb: self::AUDIT_VERBS[$scope],
-			subjectRef: $uid,
-			organisation: (string)($outcome['audit']['organisation'] ?? ''),
-			register: Application::APP_ID,
-			schema: (string)($outcome['audit']['schema'] ?? ''),
-			id: (string)($outcome['audit']['id'] ?? ''),
-			detail: ['tool' => $toolId]
+			fact: [
+				'subjectRef' => $uid,
+				'organisation' => (string)($outcome['audit']['organisation'] ?? ''),
+				'register' => Application::APP_ID,
+				'schema' => (string)($outcome['audit']['schema'] ?? ''),
+				'id' => (string)($outcome['audit']['id'] ?? ''),
+				'detail' => ['tool' => $toolId],
+			],
 		);
 
 		return $outcome['result'];
