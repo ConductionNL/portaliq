@@ -93,15 +93,28 @@ class DocumentsBlockExtras {
 		$label    = $this->bundleLabel(value: ($group['label'] ?? null));
 		$register = ($group['register'] ?? null);
 		$schema   = ($group['schema'] ?? null);
-		if ($label === ''
-			|| is_string($register) === false || preg_match(self::SLUG, $register) !== 1
-			|| is_string($schema) === false || preg_match(self::SLUG, $schema) !== 1
-		) {
+		if ($label === '' || $this->isSlug(value: $register) === false || $this->isSlug(value: $schema) === false) {
 			return null;
 		}
 
 		return ['label' => $label, 'register' => $register, 'schema' => $schema];
 	}//end extraGroup()
+
+	/**
+	 * Whether a value is a register or schema slug an extra group may name.
+	 *
+	 * @param mixed $value The declared register or schema.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $value
+	 * @phpstan-assert-if-true string $value
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
+	 */
+	private function isSlug(mixed $value): bool {
+		return is_string($value) === true && preg_match(self::SLUG, $value) === 1;
+	}//end isSlug()
 
 	/**
 	 * A trimmed label no longer than a label over the facts may be, or ''.
