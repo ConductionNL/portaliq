@@ -509,6 +509,7 @@
     "check:surfaces": "node tests/site-surfaces.spec.mjs",
     "check:dark-surfaces": "node tests/site-dark-surfaces.spec.mjs",
     "check:site-contribution": "node --test tests/site-contribution.spec.mjs",
+    "check:site-written-answer": "node --test tests/site-written-answer.spec.mjs",
     "check:woo-bundle-routes": "node --test tests/woo-bundle-routes.spec.mjs",
     "check:mijn-block-widgets": "node --test tests/mijn-block-widgets.spec.mjs",
     "check:mijn-first-grid": "node --test tests/mijn-first-grid.spec.mjs",
