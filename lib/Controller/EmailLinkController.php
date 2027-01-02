@@ -223,22 +223,15 @@ class EmailLinkController extends Controller {
 	#[AnonRateLimit(limit: 10, period: 300)]
 	#[BruteForceProtection(action: 'portaliq_email_link')]
 	public function redeem(string $token = '', string $nonce = '', string $email = ''): JSONResponse {
-		$key    = 'nonce/' . hash('sha256', $token);
-		$stored = $this->nonces->get($key);
-		$known  = (is_string($stored) === true && $nonce !== '' && hash_equals($stored, $nonce) === true);
-		if ($this->setting->isEnabled() === false || $token === '' || $known === false) {
+		$key = 'nonce/' . hash('sha256', $token);
+		if ($this->mayRedeem(token: $token, nonce: $nonce, key: $key) === false) {
 			$refused = $this->refusal(outcome: EmailLinkTokensInterface::NOT_VALID);
 			$refused->throttle(['action' => 'portaliq_email_link']);
 			return $refused;
 		}
 
-		$addressHash = '';
-		if (trim($email) !== '') {
-			$addressHash = $this->address->hash(address: $email);
-		}
-
-		$spent = $this->tokens->spend(token: $token, cookieHash: $this->browserHash(), addressHash: $addressHash);
-		if ($spent['outcome'] !== EmailLinkTokensInterface::SPENT || $spent['row'] === null) {
+		$spent = $this->tokens->spend(token: $token, cookieHash: $this->browserHash(), addressHash: $this->addressHashOf(email: $email));
+		if ($this->isSpent(spent: $spent) === false) {
 			return $this->refusedRedeem(outcome: $spent['outcome'], key: $key);
 		}
 
@@ -246,6 +239,49 @@ class EmailLinkController extends Controller {
 
 		return $this->signIn(row: $spent['row']);
 	}//end redeem()
+
+	/**
+	 * Whether the sign-in is on, the token is present and the nonce is the one
+	 * stored for it.
+	 *
+	 * @param string $token The token.
+	 * @param string $nonce The nonce the page was served with.
+	 * @param string $key   The nonce's storage key.
+	 *
+	 * @return bool
+	 */
+	private function mayRedeem(string $token, string $nonce, string $key): bool {
+		$stored = $this->nonces->get($key);
+		$known  = (is_string($stored) === true && $nonce !== '' && hash_equals($stored, $nonce) === true);
+
+		return $this->setting->isEnabled() === true && $token !== '' && $known === true;
+	}//end mayRedeem()
+
+	/**
+	 * The hash of the address the visitor typed, or an empty string for none.
+	 *
+	 * @param string $email The address as typed.
+	 *
+	 * @return string
+	 */
+	private function addressHashOf(string $email): string {
+		if (trim($email) === '') {
+			return '';
+		}
+
+		return $this->address->hash(address: $email);
+	}//end addressHashOf()
+
+	/**
+	 * Whether spending the token succeeded and returned its row.
+	 *
+	 * @param array<string, mixed> $spent The spend result.
+	 *
+	 * @return bool
+	 */
+	private function isSpent(array $spent): bool {
+		return $spent['outcome'] === EmailLinkTokensInterface::SPENT && $spent['row'] !== null;
+	}//end isSpent()
 
 	/**
 	 * The session for a spent link's account, checked once more (L4).
