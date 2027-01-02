@@ -203,9 +203,9 @@ class ClientTeamController extends Controller implements PortalProtected {
 	/**
 	 * Invite an address into the team and mail the invitation.
 	 *
-	 * @param array{actor: array<string, mixed>, clientOrganisation: string, tenant: string, team: list<array<string, mixed>>} $context The bearer's context.
-	 * @param string                                                                                                           $email   A valid address.
-	 * @param string                                                                                                           $role    The role offered.
+	 * @param array<string, mixed> $context The bearer's context: actor, clientOrganisation, tenant and team.
+	 * @param string               $email   A valid address.
+	 * @param string               $role    The role offered.
 	 *
 	 * @return JSONResponse The answer, or 503 when the mail was not sent.
 	 */
