@@ -36,12 +36,8 @@ namespace OCA\Portaliq\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -49,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-12-07-submit-creates-the-case-directly/tasks.md#1.1
  */
-class MoveBindingDestination implements IRepairStep {
+class MoveBindingDestination extends RegisterRepairStep {
 	use PagedSchemaRead;
 	use ObjectServiceLookup;
 
@@ -87,20 +83,6 @@ class MoveBindingDestination implements IRepairStep {
 	 * The fields the destination replaces.
 	 */
 	private const OLD_FIELDS = ['caseRegister', 'caseSchema', 'deliverTo'];
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ContainerInterface    $container The container (OpenRegister is optional).
-	 * @param PortalRegisterContextInterface $context   Points the object service at a portaliq schema.
-	 * @param LoggerInterface       $logger    The logger.
-	 */
-	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly PortalRegisterContextInterface $context,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The step's name.

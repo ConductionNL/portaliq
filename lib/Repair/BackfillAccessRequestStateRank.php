@@ -31,12 +31,8 @@ namespace OCA\Portaliq\Repair;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Kernel\Contracts\PortalAccessRequestServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -44,7 +40,7 @@ use Throwable;
  *
  * @spec openspec/changes/access-requests-open-first/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
  */
-class BackfillAccessRequestStateRank implements IRepairStep {
+class BackfillAccessRequestStateRank extends RegisterRepairStep {
 	use ObjectServiceLookup;
 	use PagedSchemaRead;
 
@@ -77,20 +73,6 @@ class BackfillAccessRequestStateRank implements IRepairStep {
 	 * Logged when the schema cannot be read.
 	 */
 	private const EMPTY_PAGE_LOG = 'Portaliq: no access requests to rank';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ContainerInterface $container Resolves OpenRegister's object service, which may be absent.
-	 * @param PortalRegisterContextInterface $context Points the object service at the access request schema.
-	 * @param LoggerInterface $logger Names a request that could not be ranked.
-	 */
-	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly PortalRegisterContextInterface $context,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The step's name.
