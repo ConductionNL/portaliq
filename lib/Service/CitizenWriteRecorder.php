@@ -178,41 +178,27 @@ class CitizenWriteRecorder implements CitizenWriteRecorderInterface {
 	 * write never reaches this class, which is what makes "a staff write is not
 	 * a portal write" true by construction rather than by a filter.
 	 *
-	 * @param string $register The register the case lives in.
-	 * @param string $schema The schema the case lives in.
-	 * @param string $caseId The case the write landed on.
-	 * @param string $act One of the PortalClientWriteEvent ACT_* constants.
-	 * @param array<int, string> $fields The field names the act touched.
 	 * @param array<string, mixed> $subject The resolved portal session.
-	 * @param array<string, mixed> $action The matched update action.
-	 * @param string $occurredAt The moment of the write, ISO 8601.
+	 * @param array<string, mixed> $fact The write: register, schema, caseId, act (a PortalClientWriteEvent ACT_*
+	 *        constant), fields (names touched), action (the matched update action), occurredAt (ISO 8601).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 	 */
-	public function announce(
-		string $register,
-		string $schema,
-		string $caseId,
-		string $act,
-		array $fields,
-		array $subject,
-		array $action,
-		string $occurredAt,
-	): void {
-		$this->recordUpdate(subject: $subject, target: ['register' => $register, 'schema' => $schema, 'id' => $caseId]);
+	public function announce(array $subject, array $fact): void {
+		$this->recordUpdate(subject: $subject, target: ['register' => $fact['register'], 'schema' => $fact['schema'], 'id' => $fact['caseId']]);
 
 		$this->dispatcher->dispatchTyped(
 			new PortalClientWriteEvent(
-				register: $register,
-				schema: $schema,
-				caseId: $caseId,
-				act: $act,
-				fields: $fields,
+				register: $fact['register'],
+				schema: $fact['schema'],
+				caseId: $fact['caseId'],
+				act: $fact['act'],
+				fields: $fact['fields'],
 				identity: $this->identity(subject: $subject),
-				mandate: $this->mandate(action: $action, subject: $subject),
-				occurredAt: $occurredAt
+				mandate: $this->mandate(action: $fact['action'], subject: $subject),
+				occurredAt: $fact['occurredAt']
 			)
 		);
 	}//end announce()
@@ -224,45 +210,27 @@ class CitizenWriteRecorder implements CitizenWriteRecorderInterface {
 	 * citizen's withdrawal must not fire when a handler sets the same status
 	 * internally, and this is the path that tells the two apart.
 	 *
-	 * @param string $register The register the case lives in.
-	 * @param string $schema The schema the case lives in.
-	 * @param string $caseId The case that was withdrawn.
-	 * @param string $status The status it landed on.
-	 * @param string $reason What the applicant said, or ''.
 	 * @param array<string, mixed> $subject The resolved portal session.
-	 * @param array<string, mixed> $action The matched update action.
-	 * @param string $occurredAt The moment of the withdrawal, ISO 8601.
+	 * @param array<string, mixed> $fact The withdrawal: register, schema, caseId, status (where it landed), reason (what the
+	 *        applicant said, or ''), action (the matched update action), occurredAt (ISO 8601).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/withdrawing-your-own-case/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- the parameters are the
-	 * fact being recorded; folding them into an array would lose the types on
-	 * an audited boundary.
 	 */
-	public function announceWithdrawal(
-		string $register,
-		string $schema,
-		string $caseId,
-		string $status,
-		string $reason,
-		array $subject,
-		array $action,
-		string $occurredAt,
-	): void {
-		$this->recordUpdate(subject: $subject, target: ['register' => $register, 'schema' => $schema, 'id' => $caseId]);
+	public function announceWithdrawal(array $subject, array $fact): void {
+		$this->recordUpdate(subject: $subject, target: ['register' => $fact['register'], 'schema' => $fact['schema'], 'id' => $fact['caseId']]);
 
 		$this->dispatcher->dispatchTyped(
 			new PortalClientWithdrawalEvent(
-				register: $register,
-				schema: $schema,
-				caseId: $caseId,
-				status: $status,
-				reason: $reason,
+				register: $fact['register'],
+				schema: $fact['schema'],
+				caseId: $fact['caseId'],
+				status: $fact['status'],
+				reason: $fact['reason'],
 				identity: $this->identity(subject: $subject),
-				mandate: $this->mandate(action: $action, subject: $subject),
-				occurredAt: $occurredAt
+				mandate: $this->mandate(action: $fact['action'], subject: $subject),
+				occurredAt: $fact['occurredAt']
 			)
 		);
 	}//end announceWithdrawal()
