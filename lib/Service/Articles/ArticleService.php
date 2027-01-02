@@ -155,16 +155,50 @@ class ArticleService implements ArticleServiceInterface {
 			return ['error' => 'title_required', 'field' => 'title'];
 		}
 
-		$slug = $this->resolveSlug(candidate: (string)($clean['slug'] ?? ''), title: $title);
+		$slug      = $this->resolveSlug(candidate: (string)($clean['slug'] ?? ''), title: $title);
+		$legacyRef = trim($legacyRef);
+		$refusal   = $this->takenRefusal(slug: $slug, legacyRef: $legacyRef);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$record = $this->newRecord(clean: $clean, names: [$title, $slug, $legacyRef], authorUid: $authorUid, agent: $agent);
+
+		return $this->stored(record: $record);
+	}//end createArticle()
+
+	/**
+	 * Why a new article's slug or legacy reference cannot be used, or null.
+	 *
+	 * @param string $slug      The resolved slug.
+	 * @param string $legacyRef The trimmed legacy reference, or ''.
+	 *
+	 * @return array<string, string>|null The refusal, or null when both are free.
+	 */
+	private function takenRefusal(string $slug, string $legacyRef): ?array {
 		if ($this->taken(field: 'slug', value: $slug, exceptId: '') === true) {
 			return ['error' => 'slug_taken', 'field' => 'slug', 'slug' => $slug];
 		}
 
-		$legacyRef = trim($legacyRef);
 		if ($legacyRef !== '' && $this->taken(field: 'legacyRef', value: $legacyRef, exceptId: '') === true) {
 			return ['error' => 'legacy_ref_taken', 'field' => 'legacyRef'];
 		}
 
+		return null;
+	}//end takenRefusal()
+
+	/**
+	 * A new draft article: its writable fields, names, author and moments.
+	 *
+	 * @param array<string, mixed>                   $clean     The writable fields.
+	 * @param array{0: string, 1: string, 2: string} $names     The title, slug and legacy reference ('' for none).
+	 * @param string                                 $authorUid The author.
+	 * @param string                                 $agent     The agent that wrote it, or ''.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function newRecord(array $clean, array $names, string $authorUid, string $agent): array {
+		[$title, $slug, $legacyRef] = $names;
 		$now    = $this->now();
 		$record = array_merge(
 			$clean,
@@ -183,13 +217,24 @@ class ArticleService implements ArticleServiceInterface {
 			$record['legacyRef'] = $legacyRef;
 		}
 
+		return $record;
+	}//end newRecord()
+
+	/**
+	 * Save a new article.
+	 *
+	 * @param array<string, mixed> $record The article.
+	 *
+	 * @return array<string, mixed> `article` when saved, else `error` `not_saved`.
+	 */
+	private function stored(array $record): array {
 		$saved = $this->store->save(payload: $record);
 		if ($saved === null) {
 			return ['error' => 'not_saved'];
 		}
 
 		return ['article' => $saved];
-	}//end createArticle()
+	}//end stored()
 
 	/**
 	 * Change an article's editable fields.
