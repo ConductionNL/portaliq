@@ -533,11 +533,11 @@ class PortalActionService implements PortalActionServiceInterface {
 	 */
 	private function ownRows(array $subject): array {
 		return $this->reader->readCollectionByAnyScope(
-			register: PortalPlanService::REGISTER,
-			schema: self::SCHEMA,
-			scopeFields: ['owner', 'assignee'],
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? '')
+			target: ['register' => PortalPlanService::REGISTER, 'schema' => self::SCHEMA, 'scopeFields' => ['owner', 'assignee']],
+			subject: [
+				'subjectRef'   => (string)($subject['subjectRef'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			]
 		);
 	}//end ownRows()
 

@@ -103,10 +103,10 @@ class PortalActionServiceTest extends TestCase {
 		);
 		$reader->method('readCollection')->willReturnCallback($read);
 		$reader->method('readCollectionByAnyScope')->willReturnCallback(
-			static function (string $register, string $schema, array $scopeFields, string $subjectRef) use ($read): array {
+			static function (array $target, array $subject) use ($read): array {
 				$rows = [];
-				foreach ($scopeFields as $field) {
-					foreach ($read($register, $schema, $field, $subjectRef) as $row) {
+				foreach ($target['scopeFields'] as $field) {
+					foreach ($read($target['register'], $target['schema'], $field, $subject['subjectRef']) as $row) {
 						$rows[$row['id']] = $row;
 					}
 				}

@@ -836,11 +836,8 @@ class PortalPlanService implements PortalPlanServiceInterface {
 
 		$plans = [];
 		foreach ($this->reader->readCollectionByAnyScope(
-			register: self::REGISTER,
-			schema: 'portalPlan',
-			scopeFields: ['owner', 'participants'],
-			subjectRef: $ref,
-			organisation: $organisation
+			target: ['register' => self::REGISTER, 'schema' => 'portalPlan', 'scopeFields' => ['owner', 'participants']],
+			subject: ['subjectRef' => $ref, 'organisation' => $organisation]
 		) as $row) {
 			$plans[$this->idOf(row: $row)] = $row;
 		}
