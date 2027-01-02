@@ -108,10 +108,12 @@ class GuestActionController extends Controller {
 
 		$answer = $this->relay(
 			action: $preview,
-			appId: $appId,
-			auditAs: $actionId . ':preview',
-			token: $token,
-			body: [(string)$action['tokenField'] => $token]
+			call: [
+				'appId'   => $appId,
+				'auditAs' => $actionId . ':preview',
+				'token'   => $token,
+				'body'    => [(string)$action['tokenField'] => $token],
+			]
 		);
 		if ($answer->getStatus() === Http::STATUS_BAD_GATEWAY) {
 			return $answer;
@@ -249,7 +251,10 @@ class GuestActionController extends Controller {
 			return $missing;
 		}
 
-		return $this->relay(action: $action, appId: $appId, auditAs: $actionId, token: $token, body: $body);
+		return $this->relay(
+			action: $action,
+			call: ['appId' => $appId, 'auditAs' => $actionId, 'token' => $token, 'body' => $body]
+		);
 	}//end guardedRelay()
 
 	/**
@@ -285,16 +290,14 @@ class GuestActionController extends Controller {
 	 * answer's `redirectUrl` reaches the page only when it is `https`.
 	 *
 	 * @param array<string, mixed> $action The action (or preview) to forward to.
-	 * @param string $appId The contributing app.
-	 * @param string $auditAs The action id the audit row names.
-	 * @param string $token The signed token.
-	 * @param array<string, mixed> $body The whole forwarded body.
+	 * @param array{appId: string, auditAs: string, token: string, body: array<string, mixed>} $call The contributing app, the action id the audit row names, the signed token and the whole forwarded body.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-10-01-identity-guest-page-for-signed-links/tasks.md#T02
 	 */
-	private function relay(array $action, string $appId, string $auditAs, string $token, array $body): JSONResponse {
+	private function relay(array $action, array $call): JSONResponse {
+		['appId' => $appId, 'auditAs' => $auditAs, 'token' => $token, 'body' => $body] = $call;
 		$subject = $this->guestSubject(token: $token);
 
 		$this->auditor->record(

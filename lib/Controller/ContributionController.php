@@ -338,15 +338,14 @@ class ContributionController extends Controller implements PortalProtected {
 	 * that gets left out.
 	 *
 	 * @param array{register: string, schema: string, scopeField: string, subjectRef: string, organisation: string} $scope The register and schema to write to, the field carrying the ownership scope, its resolved value and the subject's organisation.
-	 * @param string $id The object id (never trusted; ownership re-checked in the writer).
-	 * @param array<string, mixed>|\Closure $data The literal fields to write, or a closure that returns them from the verified row.
-	 * @param string $context Short label naming the caller, for the log line only.
+	 * @param array<string, mixed> $write The keys id (never trusted), data (fields, or a closure returning them) and context (log label).
 	 *
 	 * @return array<string, mixed>|JSONResponse The updated object, or the response to return.
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
 	 */
-	private function writeScoped(array $scope, string $id, array|\Closure $data, string $context): array|JSONResponse {
-		$updated = $this->attemptUpdate(scope: $scope, id: $id, data: $data, context: $context);
+	private function writeScoped(array $scope, array $write): array|JSONResponse {
+		$data    = $write['data'];
+		$updated = $this->attemptUpdate(scope: $scope, id: $write['id'], data: $data, context: $write['context']);
 
 		// Null = ownership re-verification failed OR the row does not exist —
 		// a single 404, indistinguishable, and nothing was written. Only a
@@ -1095,9 +1094,7 @@ class ContributionController extends Controller implements PortalProtected {
 				'subjectRef'   => $scopeValue,
 				'organisation' => (string)($subject['organisation'] ?? ''),
 			],
-			id: $ask['id'],
-			data: ['read' => false],
-			context: 'markUnread'
+			write: ['id' => $ask['id'], 'data' => ['read' => false], 'context' => 'markUnread']
 		);
 	}//end writeUnread()
 
@@ -1236,7 +1233,7 @@ class ContributionController extends Controller implements PortalProtected {
 			'subjectRef'   => $scopeValue,
 			'organisation' => (string)($owner['subject']['organisation'] ?? ''),
 		];
-		$written = $this->writeScoped(scope: $scope, id: $target['id'], data: $target['data'], context: 'archiveMessage');
+		$written = $this->writeScoped(scope: $scope, write: ['id' => $target['id'], 'data' => $target['data'], 'context' => 'archiveMessage']);
 
 		return $this->objectResponse(updated: $written);
 	}//end writeOwnMessage()
@@ -1359,9 +1356,7 @@ class ContributionController extends Controller implements PortalProtected {
 				'subjectRef'   => $scopeValue,
 				'organisation' => (string)($subject['organisation'] ?? ''),
 			],
-			id: $target['id'],
-			data: $payload,
-			context: 'markRead'
+			write: ['id' => $target['id'], 'data' => $payload, 'context' => 'markRead']
 		);
 	}//end writeReadMark()
 
@@ -1637,11 +1632,13 @@ class ContributionController extends Controller implements PortalProtected {
 	private function createReply(array $subject, array $match, array $carried): JSONResponse {
 		$action   = $match['action'];
 		$response = $this->createFrom(
-			subject: $subject,
-			match: $match,
-			register: (string)($action['register'] ?? ''),
-			schema: (string)($action['schema'] ?? ''),
-			carried: $carried
+			source: [
+				'subject'  => $subject,
+				'match'    => $match,
+				'register' => (string)($action['register'] ?? ''),
+				'schema'   => (string)($action['schema'] ?? ''),
+			],
+			extra: ['carried' => $carried]
 		);
 		if ($response->getStatus() !== Http::STATUS_OK) {
 			return $response;
@@ -2008,7 +2005,7 @@ class ContributionController extends Controller implements PortalProtected {
 
 		// Null = not the subject's OR does not exist, or a case of a type the serving
 		// portal hides: a single 404, no oracle (operate-show-per-case-type REQ-OSC-002).
-		$object = $this->screenRow(subject: $subject, match: $match, register: $register, schema: $schema, id: $id);
+		$object = $this->screenRow(source: ['subject' => $subject, 'match' => $match, 'register' => $register, 'schema' => $schema], id: $id);
 		if ($object === null) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
@@ -2083,17 +2080,15 @@ class ContributionController extends Controller implements PortalProtected {
 	 * waiting, other-branch or hidden row is null. The record, and the PDF of
 	 * the record, both read here.
 	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param array{collection: array<string, mixed>, app: string} $match The subject's own collection.
-	 * @param string $register The register of the collection.
-	 * @param string $schema The schema of the collection.
+	 * @param array<string, mixed> $source The keys subject, match (the subject's own collection), register and schema.
 	 * @param string $id The object id (never trusted).
 	 *
 	 * @return array<string, mixed>|null The row.
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t03
 	 */
-	private function screenRow(array $subject, array $match, string $register, string $schema, string $id): ?array {
+	private function screenRow(array $source, string $id): ?array {
+		['subject' => $subject, 'match' => $match, 'register' => $register, 'schema' => $schema] = $source;
 		$collection = $match['collection'];
 		if ($this->withoutTenant(subject: $subject, schema: $schema) === true) {
 			return null;
@@ -2632,7 +2627,10 @@ class ContributionController extends Controller implements PortalProtected {
 			return $party;
 		}
 
-		return $this->createFrom(subject: $subject, match: $match, register: $register, schema: $schema, carried: $carried, party: $party);
+		return $this->createFrom(
+			source: ['subject' => $subject, 'match' => $match, 'register' => $register, 'schema' => $schema],
+			extra: ['carried' => $carried, 'party' => $party]
+		);
 	}//end create()
 
 	/**
@@ -2716,12 +2714,8 @@ class ContributionController extends Controller implements PortalProtected {
 	 * write, the audit entry, the receipt and the confirmation. `create()` and
 	 * `reply()` both write through here, so there is one write pipeline.
 	 *
-	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param array{action: array<string, mixed>, app: string} $match The matched create action.
-	 * @param string $register The action's register.
-	 * @param string $schema The action's schema.
-	 * @param array<string, mixed> $carried Fields set on the server over the client's body (a reply's carried fields).
-	 * @param string|null $party The party a create under a mandate files for; null files for the session.
+	 * @param array<string, mixed> $source The keys subject, match (the matched create action), register and schema.
+	 * @param array<string, mixed> $extra The keys carried (fields set on the server over the body) and party (who a mandate files for).
 	 *
 	 * @return JSONResponse The created object, or the refusal.
 	 *
@@ -2729,7 +2723,10 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-proof-log-record-names-the-submitted-action-as-the-resident-read-it
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-refusal-by-the-records-own-app-must-read-as-no-longer-possible-req-orr-001
 	 */
-	private function createFrom(array $subject, array $match, string $register, string $schema, array $carried=[], ?string $party=null): JSONResponse {
+	private function createFrom(array $source, array $extra=[]): JSONResponse {
+		['subject' => $subject, 'match' => $match, 'register' => $register, 'schema' => $schema] = $source;
+		$carried = ($extra['carried'] ?? []);
+		$party   = ($extra['party'] ?? null);
 		$data = $this->checkedBody(subject: $subject, match: $match + ['carried' => $carried]);
 		if ($data instanceof JSONResponse) {
 			return $data;
@@ -3615,9 +3612,7 @@ class ContributionController extends Controller implements PortalProtected {
 				'subjectRef'   => $scopeValue,
 				'organisation' => (string)($subject['organisation'] ?? ''),
 			],
-			id: $object['id'],
-			data: $data,
-			context: 'update'
+			write: ['id' => $object['id'], 'data' => $data, 'context' => 'update']
 		);
 	}//end scopedUpdate()
 
@@ -4363,10 +4358,12 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return $this->pdfResponse(
 			subject: $subject,
-			collection: $collection,
-			columns: $columns,
-			rows: $rows,
-			target: ['register' => $register, 'schema' => $schema, 'id' => (string)($collection['id'] ?? '')]
+			export: [
+				'collection' => $collection,
+				'columns'    => $columns,
+				'rows'       => $rows,
+				'target'     => ['register' => $register, 'schema' => $schema, 'id' => (string)($collection['id'] ?? '')],
+			]
 		);
 	}//end collectionPdf()
 
@@ -4420,10 +4417,12 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return $this->pdfResponse(
 			subject: $subject,
-			collection: $collection,
-			columns: ($this->pdf?->recordColumns(collection: $collection) ?? []),
-			rows: [$this->userNames->row(row: $object, collection: $collection)],
-			target: $target
+			export: [
+				'collection' => $collection,
+				'columns'    => ($this->pdf?->recordColumns(collection: $collection) ?? []),
+				'rows'       => [$this->userNames->row(row: $object, collection: $collection)],
+				'target'     => $target,
+			]
 		);
 	}//end objectPdf()
 
@@ -4441,7 +4440,10 @@ class ContributionController extends Controller implements PortalProtected {
 	private function exportableRow(array $subject, array $own, array $target): array|null {
 		$object = null;
 		if (($own['collection']['exportPdf'] ?? false) === true) {
-			$object = $this->screenRow(subject: $subject, match: $own, register: $target['register'], schema: $target['schema'], id: $target['id']);
+			$object = $this->screenRow(
+				source: ['subject' => $subject, 'match' => $own, 'register' => $target['register'], 'schema' => $target['schema']],
+				id: $target['id']
+			);
 		}
 
 		return $object;
@@ -4451,17 +4453,15 @@ class ContributionController extends Controller implements PortalProtected {
 	 * Render the rows and answer with the file, or with the reason there is none.
 	 *
 	 * @param array<string, mixed> $subject The resolved subject.
-	 * @param array<string, mixed> $collection The collection.
-	 * @param array<int, array<string, mixed>> $columns The columns.
-	 * @param array<int, mixed> $rows The rows the screen shows.
-	 * @param array{register: string, schema: string, id: string} $target What the audit entry names.
+	 * @param array<string, mixed> $export The keys collection, columns, rows (as the screen shows) and target (what the audit names).
 	 *
 	 * @return Response The PDF, or 400 (too long) / 502 / 503.
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t04
 	 * @spec openspec/changes/archive/2026-10-09-cases-export-own-data-pdf/tasks.md#t05
 	 */
-	private function pdfResponse(array $subject, array $collection, array $columns, array $rows, array $target): Response {
+	private function pdfResponse(array $subject, array $export): Response {
+		['collection' => $collection, 'columns' => $columns, 'rows' => $rows, 'target' => $target] = $export;
 		if ($this->pdf === null || $this->pdf->available() === false) {
 			return new JSONResponse(['error' => 'pdf_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
