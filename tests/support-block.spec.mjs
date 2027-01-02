@@ -96,10 +96,11 @@ test('mijn-conduction gives the support strip and the environment card an Englis
 	assert.equal(card && card[1], 'Your environment')
 })
 
-test('mijn-commonground gives its support line English words and keeps the outage address', () => {
+test('mijn-commonground keeps its support line in the footer, with English words and the outage address', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijn-commonground.json'))
-	const english = supportBlockOf(supportInLanguage(site.portal.support, 'en'), true)
-	assert.equal(english.hours, 'Working days 8:00 to 18:00')
-	assert.equal(english.outage.text, 'Outages: 24 hours a day, support@commonground.nu')
-	assert.equal(english.outage.href, 'mailto:support@commonground.nu')
+	// The support line sits only in the footer, as the PtStart board draws it (ef4ae273).
+	assert.equal(site.portal.support, undefined)
+	const lines = site.portal.footer.translations.en.contact.lines
+	assert.deepEqual(lines.map((line) => line.text), ['support@commonground.nu', 'Working days 8.00 to 18.00', 'Outages: 24 hours a day'])
+	assert.equal(lines[0].href, 'mailto:support@commonground.nu')
 })
