@@ -122,6 +122,26 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 		$clean = $this->filter->strip(text: mb_substr(trim($question), 0, self::MAX_QUESTION));
 		$scope = $this->scope->forPortal(portal: (string)($portal['slug'] ?? ''), settings: $this->scope->settingsFor(portal: $portal));
 
+		$reply = $this->reply(entry: $entry, scope: $scope, question: $clean['text'], locale: $locale, conversationId: $conversationId);
+		if ($reply === null) {
+			return $empty;
+		}
+
+		return $this->outcome(reply: $reply, scope: $scope, removed: $clean['removed']);
+	}//end ask()
+
+	/**
+	 * Hermiq's reply to the cleaned question, or null when the channel is unavailable.
+	 *
+	 * @param object               $entry          Hermiq's entry point.
+	 * @param array<string, mixed> $scope          The portal's source scope.
+	 * @param string               $question       The cleaned question.
+	 * @param string               $locale         The visitor's locale.
+	 * @param string               $conversationId The conversation token hermiq issued earlier in the visit, or ''.
+	 *
+	 * @return array<string, mixed>|null The reply; null when the call throws or the channel answers `available: false`.
+	 */
+	private function reply(object $entry, array $scope, string $question, string $locale, string $conversationId): ?array {
 		$token = null;
 		if ($conversationId !== '') {
 			$token = $conversationId;
@@ -133,7 +153,7 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 			$reply = self::asArray(
 				reply: $entry->ask(
 					channelKey: self::CHANNEL_PREFIX . $scope['portal'],
-					question: $clean['text'],
+					question: $question,
 					locale: $locale,
 					sourceScope: self::pairsOf(scope: $scope),
 					conversationToken: $token,
@@ -141,25 +161,38 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 			);
 		} catch (Throwable $e) {
 			$this->logger->info('Portaliq: public assistant unavailable', ['reason' => $e->getMessage()]);
-			return $empty;
+			return null;
 		}
 
 		// A channel that is stopped, over its limit or not declared answers `available: false`.
 		if (($reply['available'] ?? true) === false) {
-			return $empty;
+			return null;
 		}
 
+		return $reply;
+	}//end reply()
+
+	/**
+	 * The answer of a reply, or an abstention when no source in scope supports it.
+	 *
+	 * @param array<string, mixed> $reply   Hermiq's reply.
+	 * @param array<string, mixed> $scope   The portal's source scope.
+	 * @param bool                 $removed Whether personal details were removed from the question.
+	 *
+	 * @return array{status: string, answer: ?string, sources: array<int, array<string, string>>, removed: bool, conversationId: string}
+	 */
+	private function outcome(array $reply, array $scope, bool $removed): array {
 		$sources = $this->sourcesFrom(reply: $reply, scope: $scope);
 		$answer  = $this->text(reply: $reply, key: 'answer');
 		$issued  = $this->text(reply: $reply, key: 'conversationToken');
 
 		// No source supports it: abstain, and show no generated text.
 		if ($sources === [] || $answer === '') {
-			return ['status' => 'abstained', 'answer' => null, 'sources' => [], 'removed' => $clean['removed'], 'conversationId' => $issued];
+			return ['status' => 'abstained', 'answer' => null, 'sources' => [], 'removed' => $removed, 'conversationId' => $issued];
 		}
 
-		return ['status' => 'answered', 'answer' => $answer, 'sources' => $sources, 'removed' => $clean['removed'], 'conversationId' => $issued];
-	}//end ask()
+		return ['status' => 'answered', 'answer' => $answer, 'sources' => $sources, 'removed' => $removed, 'conversationId' => $issued];
+	}//end outcome()
 
 	/**
 	 * The sources of a reply that sit inside the scope and can be linked.
