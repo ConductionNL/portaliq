@@ -210,6 +210,23 @@ class MailLog implements MailLogInterface {
 	}//end mask()
 
 	/**
+	 * The log status of a send.
+	 *
+	 * @param bool $sent Whether the mailer took the message.
+	 *
+	 * @return string `delivered` or `failed`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-mail-templates-admin-screen/tasks.md#t03
+	 */
+	public static function statusFor(bool $sent): string {
+		if ($sent === true) {
+			return 'delivered';
+		}
+
+		return 'failed';
+	}//end statusFor()
+
+	/**
 	 * Remove the rows older than the retention.
 	 *
 	 * @param int                    $limit How many rows to read at most.

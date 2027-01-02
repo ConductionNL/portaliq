@@ -204,12 +204,7 @@ class AccountExport implements AccountExportInterface {
 		$message->setTo([$email]);
 		$message->useTemplate($mail);
 		$sent = (count($this->mailer->send($message)) === 0);
-		$status = 'failed';
-		if ($sent === true) {
-			$status = 'delivered';
-		}
-
-		$this->mailLog?->record(portal: $slug, templateKey: self::TEMPLATE_KEY, email: $email, status: $status);
+		$this->mailLog?->record(portal: $slug, templateKey: self::TEMPLATE_KEY, email: $email, status: MailLog::statusFor(sent: $sent));
 
 		return $sent;
 	}//end mail()
