@@ -62,9 +62,9 @@
  * against any instance with the app installed.
  *
  * @spec openspec/changes/portal-oidc-broker-login/tasks.md#T13
- * @spec openspec/specs/supplier-portal/spec.md#start-on-an-unconfigured-orgprovider-fails-closed
- * @spec openspec/specs/supplier-portal/spec.md#every-validation-failure-is-an-identical-generic-error
- * @spec openspec/specs/supplier-portal/spec.md#a-configured-provider-is-offered-an-unconfigured-one-is-not
+ * @spec openspec/specs/supplier-portal/spec.md#scenario-start-on-an-unconfigured-orgprovider-fails-closed
+ * @spec openspec/specs/supplier-portal/spec.md#scenario-every-validation-failure-is-an-identical-generic-error
+ * @spec openspec/specs/supplier-portal/spec.md#scenario-a-configured-provider-is-offered-an-unconfigured-one-is-not
  */
 
 import { expect, test } from '@playwright/test'

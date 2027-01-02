@@ -541,7 +541,7 @@ class SessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/supplier-portal/spec.md#every-validation-failure-is-an-identical-generic-error
+	 * @spec openspec/specs/supplier-portal/spec.md#scenario-every-validation-failure-is-an-identical-generic-error
 	 */
 	public function testOidcStartWithAnUnknownPortalIsTheGenericError(): void {
 		foreach ([null, ['slug' => 'la-franken']] as $resolved) {

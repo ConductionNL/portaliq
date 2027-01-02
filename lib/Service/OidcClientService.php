@@ -589,7 +589,7 @@ class OidcClientService implements OidcClientServiceInterface {
 	 * @return array<string, mixed>|null The validated claim set, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T04
-	 * @spec openspec/specs/supplier-portal/spec.md#every-validation-failure-is-an-identical-generic-error
+	 * @spec openspec/specs/supplier-portal/spec.md#scenario-every-validation-failure-is-an-identical-generic-error
 	 */
 	public function validateIdTokenAgainstJwks(string $idToken, array $jwks, string $issuer, string $clientId, string $expectedNonce): ?array {
 		$parts = explode('.', $idToken);
