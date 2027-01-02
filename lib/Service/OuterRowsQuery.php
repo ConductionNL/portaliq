@@ -32,6 +32,13 @@ namespace OCA\Portaliq\Service;
  */
 final class OuterRowsQuery {
 	/**
+	 * The target schema, named in the log when the read fails.
+	 *
+	 * @var string
+	 */
+	public string $schema = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string               $scopeField The collection's own scope field.

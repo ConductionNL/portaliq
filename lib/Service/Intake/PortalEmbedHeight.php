@@ -121,6 +121,22 @@ class PortalEmbedHeight {
 	}//end accepts()
 
 	/**
+	 * The script that sizes the iframe: the origin, the message type and the two heights fill its placeholders.
+	 *
+	 * @var string
+	 */
+	private const LISTENER_SCRIPT = "<script>\n"
+			."window.addEventListener('message', function (event) {\n"
+			."  if (event.origin !== %s) { return; }\n"
+			."  var data = event.data || {};\n"
+			."  if (data.type !== %s) { return; }\n"
+			."  var frame = document.getElementById('portaliq-form');\n"
+			."  if (!frame) { return; }\n"
+			."  frame.style.height = Math.max(%d, Math.min(%d, parseInt(data.height, 10) || 0)) + 'px';\n"
+			."});\n"
+			."</script>";
+
+	/**
 	 * The snippet a site owner pastes, with the floor and the listener in it.
 	 *
 	 * The listener is offered but not required: paste the iframe alone and the
@@ -135,37 +151,51 @@ class PortalEmbedHeight {
 	 * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
 	 */
 	public function snippet(string $frameUrl, string $title): array {
-		$url = htmlspecialchars($frameUrl, ENT_QUOTES);
-		$safeTitle = htmlspecialchars($title, ENT_QUOTES);
-		$origin = $this->originOf(url: $frameUrl);
+		return [
+			'iframe' => $this->iframe(frameUrl: $frameUrl, title: $title),
+			'listener' => $this->listener(origin: $this->originOf(url: $frameUrl)),
+			'minimumHeight' => self::MINIMUM_HEIGHT,
+		];
+	}//end snippet()
 
-		$iframe = sprintf(
+	/**
+	 * The iframe tag that shows the form.
+	 *
+	 * @param string $frameUrl The form's URL.
+	 * @param string $title    The iframe's title.
+	 *
+	 * @return string The HTML.
+	 *
+	 * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+	 */
+	private function iframe(string $frameUrl, string $title): string {
+		return sprintf(
 			'<iframe id="portaliq-form" src="%s" title="%s" loading="lazy" '
 			.'style="width:100%%;border:0;min-height:%dpx"></iframe>',
-			$url,
-			$safeTitle,
+			htmlspecialchars($frameUrl, ENT_QUOTES),
+			htmlspecialchars($title, ENT_QUOTES),
 			self::MINIMUM_HEIGHT
 		);
+	}//end iframe()
 
-		$listener = sprintf(
-			"<script>\n"
-			."window.addEventListener('message', function (event) {\n"
-			."  if (event.origin !== %s) { return; }\n"
-			."  var data = event.data || {};\n"
-			."  if (data.type !== %s) { return; }\n"
-			."  var frame = document.getElementById('portaliq-form');\n"
-			."  if (!frame) { return; }\n"
-			."  frame.style.height = Math.max(%d, Math.min(%d, parseInt(data.height, 10) || 0)) + 'px';\n"
-			."});\n"
-			."</script>",
+	/**
+	 * The script that sizes the iframe to the height the form reports.
+	 *
+	 * @param string $origin The origin the form is served from; messages from any other are ignored.
+	 *
+	 * @return string The HTML.
+	 *
+	 * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+	 */
+	private function listener(string $origin): string {
+		return sprintf(
+			self::LISTENER_SCRIPT,
 			json_encode($origin, JSON_UNESCAPED_SLASHES),
 			json_encode(self::MESSAGE_TYPE, JSON_UNESCAPED_SLASHES),
 			self::MINIMUM_HEIGHT,
 			self::MAXIMUM_HEIGHT
 		);
-
-		return ['iframe' => $iframe, 'listener' => $listener, 'minimumHeight' => self::MINIMUM_HEIGHT];
-	}//end snippet()
+	}//end listener()
 
 	/**
 	 * The origin of a url, for the listener's own check.

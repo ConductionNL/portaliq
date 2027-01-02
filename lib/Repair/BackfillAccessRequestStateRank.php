@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Portaliq\Kernel\Contracts\PortalAccessRequestServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
+use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
@@ -44,6 +45,7 @@ use Throwable;
  * @spec openspec/changes/access-requests-open-first/specs/portal-identity/spec.md#requirement-open-access-requests-come-first
  */
 class BackfillAccessRequestStateRank implements IRepairStep {
+	use ObjectServiceLookup;
 	use PagedSchemaRead;
 
 	/**
@@ -117,19 +119,16 @@ class BackfillAccessRequestStateRank implements IRepairStep {
 		}
 
 		$stamped = 0;
-		$offset  = 0;
-		$pages   = 0;
-		do {
-			$pages++;
-			$page    = $this->page(objectService: $objectService, offset: $offset);
-			$read    = $page['read'];
-			$offset += $read;
-			foreach ($page['rows'] as $row) {
-				if ($this->stamp(objectService: $objectService, row: $row) === true) {
-					$stamped++;
+		$this->eachPage(
+			objectService: $objectService,
+			handlePage: function (array $rows) use ($objectService, &$stamped): void {
+				foreach ($rows as $row) {
+					if ($this->stamp(objectService: $objectService, row: $row) === true) {
+						$stamped++;
+					}
 				}
 			}
-		} while ($read === self::PAGE && $pages < self::MAX_PAGES);
+		);
 
 		$output->info('BackfillAccessRequestStateRank: ranked ' . $stamped . ' access requests.');
 	}//end run()
@@ -171,23 +170,4 @@ class BackfillAccessRequestStateRank implements IRepairStep {
 
 		return true;
 	}//end stamp()
-
-	/**
-	 * OpenRegister's object service, or null when it is not installed.
-	 *
-	 * @return object|null
-	 */
-	private function objectService(): ?object {
-		try {
-			$service = $this->container->get(self::OBJECT_SERVICE);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (is_object($service) === true) {
-			return $service;
-		}
-
-		return null;
-	}//end objectService()
 }//end class

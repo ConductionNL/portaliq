@@ -116,42 +116,75 @@ class PortalEntryPointContent {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	public function plan(string $portal, array $existingRoutes): array {
-		$create = [];
-		$skip = [];
+		['create' => $create, 'skip' => $skip] = $this->partition(portal: $portal, existingRoutes: $existingRoutes);
 
+		return [
+			'create' => $create,
+			'skip' => $skip,
+			'topics' => $this->topicsFor(create: $create),
+			'createdCount' => count($create),
+			'skippedCount' => count($skip),
+		];
+	}//end plan()
+
+	/**
+	 * Split the portal's pages into those to create and those left alone because their route exists.
+	 *
+	 * @param string            $portal         The portal slug.
+	 * @param array<int, mixed> $existingRoutes The routes the portal already has.
+	 *
+	 * @return array{create: array<int, array<string, mixed>>, skip: array<int, array<string, string>>} The two groups.
+	 */
+	private function partition(string $portal, array $existingRoutes): array {
+		$create = [];
+		$skip   = [];
 		foreach ($this->pagesFor(portal: $portal) as $page) {
-			$route = (string)$page['route'];
-			if (in_array($route, $existingRoutes, true) === true) {
-				// 🔴 LEFT ALONE, AND SAID SO. An editor who renamed or moved
-				// this page made a decision; re-asserting the seeded version
-				// undoes it silently at whatever hour the job runs.
-				$skip[] = [
-					'route' => $route,
-					'reason' => sprintf(
-						'"%s" already exists on this portal and is left exactly as it is. '
-						.'Whoever arranged it decided how it should look.',
-						$route
-					),
-				];
+			if (in_array((string)$page['route'], $existingRoutes, true) === true) {
+				$skip[] = $this->leftAlone(route: (string)$page['route']);
 				continue;
 			}
 
 			$create[] = $page;
 		}
 
-		// The topics come with the page. Seeding them beside a page that was
-		// left alone would drop containers onto somebody else's arrangement.
-		$topics = [];
-		if ($create !== []) {
-			$topics = $this->topics();
+		return ['create' => $create, 'skip' => $skip];
+	}//end partition()
+
+	/**
+	 * The skip entry for a page that already exists.
+	 *
+	 * 🔴 LEFT ALONE, AND SAID SO. An editor who renamed or moved this page made
+	 * a decision; re-asserting the seeded version undoes it silently at
+	 * whatever hour the job runs.
+	 *
+	 * @param string $route The page's route.
+	 *
+	 * @return array<string, string> The route and why it is left as it is.
+	 */
+	private function leftAlone(string $route): array {
+		return [
+			'route' => $route,
+			'reason' => sprintf(
+				'"%s" already exists on this portal and is left exactly as it is. '
+				.'Whoever arranged it decided how it should look.',
+				$route
+			),
+		];
+	}//end leftAlone()
+
+	/**
+	 * The topics that come with the pages to create. Seeding them beside a page
+	 * that was left alone would drop containers onto somebody else's arrangement.
+	 *
+	 * @param array<int, array<string, mixed>> $create The pages to create.
+	 *
+	 * @return array<int, mixed> The topics, none when no page is created.
+	 */
+	private function topicsFor(array $create): array {
+		if ($create === []) {
+			return [];
 		}
 
-		return [
-			'create' => $create,
-			'skip' => $skip,
-			'topics' => $topics,
-			'createdCount' => count($create),
-			'skippedCount' => count($skip),
-		];
-	}//end plan()
+		return $this->topics();
+	}//end topicsFor()
 }//end class

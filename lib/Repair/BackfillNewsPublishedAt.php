@@ -121,15 +121,12 @@ class BackfillNewsPublishedAt implements IRepairStep {
 		}
 
 		$stamped = 0;
-		$offset  = 0;
-		$pages   = 0;
-		do {
-			$pages++;
-			$page    = $this->page(objectService: $objectService, offset: $offset);
-			$read    = $page['read'];
-			$offset += $read;
-			$stamped += $this->stampRows(objectService: $objectService, rows: $page['rows']);
-		} while ($read === self::PAGE && $pages < self::MAX_PAGES);
+		$this->eachPage(
+			objectService: $objectService,
+			handlePage: function (array $rows) use ($objectService, &$stamped): void {
+				$stamped += $this->stampRows(objectService: $objectService, rows: $rows);
+			}
+		);
 
 		$output->info('BackfillNewsPublishedAt: stamped ' . $stamped . ' news items.');
 	}//end run()

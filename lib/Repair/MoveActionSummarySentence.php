@@ -134,16 +134,13 @@ class MoveActionSummarySentence implements IRepairStep {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	private function moveEveryPage(object $objectService): int {
-		$moved  = 0;
-		$offset = 0;
-		$pages  = 0;
-		do {
-			$pages++;
-			$page    = $this->page(objectService: $objectService, offset: $offset);
-			$read    = $page['read'];
-			$offset += $read;
-			$moved  += $this->moveRows(objectService: $objectService, rows: $page['rows']);
-		} while ($read === self::PAGE && $pages < self::MAX_PAGES);
+		$moved = 0;
+		$this->eachPage(
+			objectService: $objectService,
+			handlePage: function (array $rows) use ($objectService, &$moved): void {
+				$moved += $this->moveRows(objectService: $objectService, rows: $rows);
+			}
+		);
 
 		return $moved;
 	}//end moveEveryPage()

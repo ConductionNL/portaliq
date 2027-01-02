@@ -57,11 +57,24 @@ class PortalThemeOverview implements PortalThemeOverviewInterface {
 	 * @spec openspec/specs/portal-themes/spec.md#requirement-the-themes-overview-says-per-portal-whether-its-theme-is-readable
 	 */
 	public function rows(): array {
-		$names = [];
-		foreach ($this->resolver->catalogue() as $entry) {
-			$names[(string)$entry['id']] = (string)($entry['name'] ?? $entry['id']);
-		}
+		$rows = $this->portalRows(names: $this->themeNames());
 
+		return [
+			'portals' => $rows,
+			'poorCount' => count(array_filter($rows, static fn (array $row): bool => $row['contrast'] === 'poor')),
+		];
+	}//end rows()
+
+	/**
+	 * A row per published portal, each with its theme's contrast verdict.
+	 *
+	 * @param array<string, string> $names The display name of each theme, by id.
+	 *
+	 * @return array<int, array<string, string>> The rows.
+	 *
+	 * @spec openspec/specs/portal-themes/spec.md#requirement-the-themes-overview-says-per-portal-whether-its-theme-is-readable
+	 */
+	private function portalRows(array $names): array {
 		$verdicts = [];
 		$rows     = [];
 		foreach ($this->portals->allPublishedPortals() as $portal) {
@@ -74,24 +87,53 @@ class PortalThemeOverview implements PortalThemeOverviewInterface {
 				$verdicts[$theme] = $this->verdictFor(theme: $theme);
 			}
 
-			$rows[] = [
-				'id' => (string)($portal['id'] ?? ($portal['@self']['id'] ?? '')),
-				'slug' => (string)($portal['slug'] ?? ''),
-				'title' => (string)($portal['title'] ?? ''),
-				'domain' => $this->firstHostname(portal: $portal),
-				'theme' => $theme,
-				'themeName' => ($names[$theme] ?? $theme),
-				'contrast' => $verdicts[$theme],
-				// The value the Themes page's "Change house style" link column labels.
-				'houseStyle' => 'change',
-			];
+			$rows[] = $this->portalRow(portal: $portal, theme: $theme, themeName: ($names[$theme] ?? $theme), contrast: $verdicts[$theme]);
 		}
 
+		return $rows;
+	}//end portalRows()
+
+	/**
+	 * The display name of each theme in the catalogue, by theme id.
+	 *
+	 * @return array<string, string> The names.
+	 *
+	 * @spec openspec/specs/portal-themes/spec.md#requirement-the-themes-overview-says-per-portal-whether-its-theme-is-readable
+	 */
+	private function themeNames(): array {
+		$names = [];
+		foreach ($this->resolver->catalogue() as $entry) {
+			$names[(string)$entry['id']] = (string)($entry['name'] ?? $entry['id']);
+		}
+
+		return $names;
+	}//end themeNames()
+
+	/**
+	 * One portal's row of the overview.
+	 *
+	 * @param array<string, mixed> $portal    The portal.
+	 * @param string               $theme     Its theme id.
+	 * @param string               $themeName The theme's display name.
+	 * @param string               $contrast  The contrast verdict of the theme.
+	 *
+	 * @return array<string, string> The row.
+	 *
+	 * @spec openspec/specs/portal-themes/spec.md#requirement-the-themes-overview-says-per-portal-whether-its-theme-is-readable
+	 */
+	private function portalRow(array $portal, string $theme, string $themeName, string $contrast): array {
 		return [
-			'portals' => $rows,
-			'poorCount' => count(array_filter($rows, static fn (array $row): bool => $row['contrast'] === 'poor')),
+			'id' => (string)($portal['id'] ?? ($portal['@self']['id'] ?? '')),
+			'slug' => (string)($portal['slug'] ?? ''),
+			'title' => (string)($portal['title'] ?? ''),
+			'domain' => $this->firstHostname(portal: $portal),
+			'theme' => $theme,
+			'themeName' => $themeName,
+			'contrast' => $contrast,
+			// The value the Themes page's "Change house style" link column labels.
+			'houseStyle' => 'change',
 		];
-	}//end rows()
+	}//end portalRow()
 
 	/**
 	 * `readable`, `poor` or `unchecked` for a theme id.

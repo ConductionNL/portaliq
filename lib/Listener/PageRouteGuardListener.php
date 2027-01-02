@@ -83,11 +83,11 @@ class PageRouteGuardListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/specs/portaliq-cms/spec.md#requirement-publishing-must-refuse-content-that-would-render-broken
 	 */
 	protected function check(ObjectCreatingEvent|ObjectUpdatingEvent $event, object $entity): void {
-		if ($this->guardsSchema(schema: (string)$entity->getSchema()) === false) {
+		$page = $this->guardedContent(entity: $entity);
+		if ($page === null) {
 			return;
 		}
 
-		$page   = (array)($entity->getObject() ?? []);
 		$portal = $page['portal'] ?? '';
 		if (is_string($portal) === false || $portal === '') {
 			return;
@@ -102,7 +102,6 @@ class PageRouteGuardListener implements IEventListener {
 			return;
 		}
 
-		$event->stopPropagation();
-		$event->setErrors(['message' => $this->l10n->t('Another page of this portal already has the route %s.', [$route])]);
+		$this->refuse(event: $event, errors: ['message' => $this->l10n->t('Another page of this portal already has the route %s.', [$route])]);
 	}//end check()
 }//end class

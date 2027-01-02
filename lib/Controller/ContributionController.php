@@ -107,6 +107,7 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
+use OCP\Http\Client\IResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use OCA\Portaliq\Kernel\DestinationRefusal;
@@ -1022,6 +1023,19 @@ class ContributionController extends Controller implements PortalProtected {
 			return $match;
 		}
 
+		return $this->unreadMarked(subject: $subject, match: $match, ask: ['register' => $register, 'schema' => $schema, 'id' => $id]);
+	}//end markUnread()
+
+	/**
+	 * Mark the subject's own inbox message unread, when the inbox can.
+	 *
+	 * @param array<string, mixed>  $subject The bearer's subject.
+	 * @param array<string, mixed>  $match   The trusted inbox collection.
+	 * @param array<string, string> $ask     The register, schema and message id.
+	 *
+	 * @return JSONResponse `{object}`, 409 when the inbox keeps no read time, or 404.
+	 */
+	private function unreadMarked(array $subject, array $match, array $ask): JSONResponse {
 		$readAt = ($match['collection']['messageFields']['readAt'] ?? null);
 		if (is_string($readAt) === true && $readAt !== '') {
 			return new JSONResponse(['error' => 'unread_not_supported'], Http::STATUS_CONFLICT);
@@ -1032,22 +1046,36 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$updated = $this->writeScoped(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($match['collection']['scopeField'] ?? 'subjectRef'),
-			subjectRef: $scopeValue,
-			organisation: (string)($subject['organisation'] ?? ''),
-			id: $id,
-			data: ['read' => false],
-			context: 'markUnread'
-		);
+		$updated = $this->writeUnread(subject: $subject, match: $match, scopeValue: $scopeValue, ask: $ask);
 		if ($updated instanceof JSONResponse) {
 			return $updated;
 		}
 
 		return new JSONResponse(['object' => $updated]);
-	}//end markUnread()
+	}//end unreadMarked()
+
+	/**
+	 * Write `read: false` on the subject's own message row.
+	 *
+	 * @param array<string, mixed>  $subject    The bearer's subject.
+	 * @param array<string, mixed>  $match      The trusted inbox collection.
+	 * @param string                $scopeValue The subject's value of the inbox scope field.
+	 * @param array<string, string> $ask        The register, schema and message id.
+	 *
+	 * @return array<string, mixed>|JSONResponse The updated row, or the refusal.
+	 */
+	private function writeUnread(array $subject, array $match, string $scopeValue, array $ask): array|JSONResponse {
+		return $this->writeScoped(
+			register: $ask['register'],
+			schema: $ask['schema'],
+			scopeField: (string)($match['collection']['scopeField'] ?? 'subjectRef'),
+			subjectRef: $scopeValue,
+			organisation: (string)($subject['organisation'] ?? ''),
+			id: $ask['id'],
+			data: ['read' => false],
+			context: 'markUnread'
+		);
+	}//end writeUnread()
 
 	/**
 	 * Archive ONE inbox message (board conduction/PtMessages "Archiveer"), with
@@ -3872,13 +3900,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
 	 */
 	private function forwardAndAnswer(array $subject, array $action, array $scoped, array $target): JSONResponse {
-		$response = $this->forwarder->forward(
-			action: $action,
-			subject: $subject,
-			whitelisted: $scoped['body'],
-			scopeValue: $scoped['scopeValue'],
-			files: ($scoped['files'] ?? [])
-		);
+		$response = $this->forwarded(subject: $subject, action: $action, scoped: $scoped);
 		if ($response === null) {
 			// Transport failure: 502, or 504 when the app did not answer in
 			// time (action-forward-survives-a-slow-answer).
@@ -3886,23 +3908,68 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		$decoded = $this->forwarder->decodeBody(response: $response);
-		$status = $response->getStatusCode();
+		$status  = $response->getStatusCode();
+		$this->afterForward(subject: $subject, action: $action, status: $status, target: $target);
+
+		return $this->forwardAnswer(action: $action, decoded: $decoded, status: $status);
+	}//end forwardAndAnswer()
+
+	/**
+	 * Forward the scoped body of an action to its domain app.
+	 *
+	 * @param array<string, mixed> $subject The subject.
+	 * @param array<string, mixed> $action  The action.
+	 * @param array<string, mixed> $scoped  The whitelisted body, the scope value and any checked files.
+	 *
+	 * @return IResponse|null The domain app's response, or null on transport failure.
+	 */
+	private function forwarded(array $subject, array $action, array $scoped): ?IResponse {
+		return $this->forwarder->forward(
+			action: $action,
+			subject: $subject,
+			whitelisted: $scoped['body'],
+			scopeValue: $scoped['scopeValue'],
+			files: ($scoped['files'] ?? [])
+		);
+	}//end forwarded()
+
+	/**
+	 * The fail-safe follow-ons of an accepted forward: the submission receipt and the discarded draft.
+	 *
+	 * @param array<string, mixed> $subject The subject.
+	 * @param array<string, mixed> $action  The action.
+	 * @param int                  $status  The domain app's status code.
+	 * @param array<string, mixed> $target  The register, schema and id the action wrote.
+	 *
+	 * @return void
+	 */
+	private function afterForward(array $subject, array $action, int $status, array $target): void {
+		if ($status < 200 || $status >= 300) {
+			return;
+		}
 
 		// WMEBV (wmebv-submission-receipts) — the create branch of action():
 		// the domain endpoint is authoritative and has already succeeded (2xx)
 		// by the time this fires; fail-safe follow-on only, never a gate.
-		if (($action['type'] ?? '') === 'create' && $status >= 200 && $status < 300
-			&& $this->writesReceipt(action: $action) === true
-		) {
+		if (($action['type'] ?? '') === 'create' && $this->writesReceipt(action: $action) === true) {
 			$this->recordReceipt(subject: $subject, action: $action, target: $target);
 		}
 
 		// The endpoint took the final body: the draft kept elsewhere is done
 		// (endpoint-forward-draft-schema). Fail-safe, never a gate.
-		if ($status >= 200 && $status < 300) {
-			$this->discardForwardedDraft(subject: $subject, action: $action);
-		}
+		$this->discardForwardedDraft(subject: $subject, action: $action);
+	}//end afterForward()
 
+	/**
+	 * The answer to a forwarded action: the domain app's body and status, kept out of every cache for a sensitive action.
+	 *
+	 * @param array<string, mixed> $action  The action.
+	 * @param array<mixed>         $decoded The decoded body.
+	 * @param int                  $status  The domain app's status code.
+	 *
+	 * @return JSONResponse
+	 */
+	private function forwardAnswer(array $action, array $decoded, int $status): JSONResponse {
 		$answer = new JSONResponse($decoded, $status);
 		if (SensitiveActionKeys::isSensitive(action: $action) === true) {
 			// A value shown once is kept by no cache on the way (keepiq portal-handover).
@@ -3911,7 +3978,7 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		return $answer;
-	}//end forwardAndAnswer()
+	}//end forwardAnswer()
 
 	/**
 	 * Discard the subject's draft of an endpoint action that keeps its draft
@@ -4270,16 +4337,7 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'pdf_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		$title = $this->pdf->title(
-			label: (string)($collection['label'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			date: gmdate('Y-m-d')
-		);
-		$bytes = $this->pdf->render(
-			title: $title,
-			columns: array_map(static fn (array $c): array => ['key' => $c['key'], 'label' => $c['label']], $columns),
-			rows: $this->pdf->textRows(columns: $columns, rows: array_values(array_filter($rows, 'is_array')))
-		);
+		$bytes = $this->renderedPdf(subject: $subject, collection: $collection, columns: $columns, rows: $rows);
 		if ($bytes === PortalPdfExportInterface::TOO_LARGE) {
 			return new JSONResponse(['error' => 'too_large'], Http::STATUS_BAD_REQUEST);
 		}
@@ -4298,6 +4356,30 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
 	}//end pdfResponse()
+
+	/**
+	 * Render the collection's rows as a PDF titled with its label, the organisation and today's date.
+	 *
+	 * @param array<string, mixed>              $subject    The bearer's subject.
+	 * @param array<string, mixed>              $collection The collection.
+	 * @param array<int, array<string, string>> $columns    The exported columns.
+	 * @param array<int, mixed>                 $rows       The rows.
+	 *
+	 * @return string|null The PDF bytes, the too-large marker, or null when rendering failed.
+	 */
+	private function renderedPdf(array $subject, array $collection, array $columns, array $rows): ?string {
+		$title = $this->pdf->title(
+			label: (string)($collection['label'] ?? ''),
+			organisation: (string)($subject['organisation'] ?? ''),
+			date: gmdate('Y-m-d')
+		);
+
+		return $this->pdf->render(
+			title: $title,
+			columns: array_map(static fn (array $c): array => ['key' => $c['key'], 'label' => $c['label']], $columns),
+			rows: $this->pdf->textRows(columns: $columns, rows: array_values(array_filter($rows, 'is_array')))
+		);
+	}//end renderedPdf()
 	/**
 	 * Ask for everything the portal shows this resident, as one zip behind a
 	 * link mailed to the account (board zuidwaard/PtAccount, "Alles

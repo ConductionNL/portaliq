@@ -118,11 +118,7 @@ class PortalRecordHeadBadges {
 
 		$out = [];
 		foreach ($labels as $field => $values) {
-			if (is_string($field) === false || $this->isName(name: $field) === false || is_array($values) === false) {
-				continue;
-			}
-
-			$worded = $this->values(values: $values);
+			$worded = $this->wordedField(field: $field, values: $values);
 			if ($worded !== []) {
 				$out[$field] = $worded;
 			}
@@ -134,6 +130,22 @@ class PortalRecordHeadBadges {
 
 		return $out;
 	}//end labels()
+
+	/**
+	 * The worded values of one label entry; empty when its field name or values are not well formed.
+	 *
+	 * @param mixed $field  The field as written.
+	 * @param mixed $values The values as written.
+	 *
+	 * @return array<string, mixed> The worded values.
+	 */
+	private function wordedField(mixed $field, mixed $values): array {
+		if (is_string($field) === false || is_array($values) === false || $this->isName(name: $field) === false) {
+			return [];
+		}
+
+		return $this->values(values: $values);
+	}//end wordedField()
 
 	/**
 	 * The worded values of one field, at most MAX_VALUES.

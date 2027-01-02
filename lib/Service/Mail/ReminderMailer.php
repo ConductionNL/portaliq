@@ -157,7 +157,8 @@ abstract class ReminderMailer {
 		$message = $this->message(recipient: ['email' => $email, 'organisation' => $organisation], site: compact('slug', 'name', 'l10n'), values: $values);
 		$sent    = (count($this->mailer->send($message)) === 0);
 
-		$this->mailLog->record(portal: $slug, templateKey: static::TEMPLATE, email: $email, status: $this->statusFor(sent: $sent), subjectRef: $subjectRef);
+		$status = MailLog::statusFor(sent: $sent);
+		$this->mailLog->record(portal: $slug, templateKey: static::TEMPLATE, email: $email, status: $status, subjectRef: $subjectRef);
 
 		return $sent;
 	}//end mail()
@@ -229,19 +230,4 @@ abstract class ReminderMailer {
 
 		return $mail;
 	}//end mailTemplate()
-
-	/**
-	 * The log status of a send.
-	 *
-	 * @param bool $sent Whether the mailer took the message.
-	 *
-	 * @return string `delivered` or `failed`.
-	 */
-	private function statusFor(bool $sent): string {
-		if ($sent === true) {
-			return 'delivered';
-		}
-
-		return 'failed';
-	}//end statusFor()
 }//end class

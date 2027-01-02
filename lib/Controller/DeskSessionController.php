@@ -40,6 +40,7 @@ use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use OCP\IUserSession;
 
 /**
@@ -104,9 +105,21 @@ class DeskSessionController extends Controller {
 			return $this->loginRedirect();
 		}
 
+		return $this->deskSession(user: $user, asked: compact('portal', 'route', 'returnTo'));
+	}//end start()
+
+	/**
+	 * Resolve the portal and the form for a signed-in user and open their desk session.
+	 *
+	 * @param IUser                $user  The signed-in user.
+	 * @param array<string, string> $asked The requested portal, route and return address.
+	 *
+	 * @return Response The redirect into the portal, or a refusal.
+	 */
+	private function deskSession(IUser $user, array $asked): Response {
 		$slug = null;
-		if ($portal !== '') {
-			$slug = $portal;
+		if ($asked['portal'] !== '') {
+			$slug = $asked['portal'];
 		}
 
 		$site = $this->portals->resolve(request: $this->request, portalSlug: $slug);
@@ -114,26 +127,31 @@ class DeskSessionController extends Controller {
 			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$binding = $this->bindings->bindingFor(portal: (string)($site['slug'] ?? ''), route: $route);
+		$binding = $this->bindings->bindingFor(portal: (string)($site['slug'] ?? ''), route: $asked['route']);
 		if ($binding === null || $this->onBehalf->offered(binding: $binding) === false) {
 			return new JSONResponse(['error' => 'form_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
+		return $this->issueDeskSession(user: $user, site: $site, binding: $binding, returnTo: $asked['returnTo']);
+	}//end deskSession()
+
+	/**
+	 * Open the desk session of a desk employee on a portal's form and send them to it.
+	 *
+	 * @param IUser                $user     The signed-in user.
+	 * @param array<string, mixed> $site     The resolved portal.
+	 * @param array<string, mixed> $binding  The form binding.
+	 * @param string               $returnTo The requested return address.
+	 *
+	 * @return Response The redirect into the portal, or a refusal.
+	 */
+	private function issueDeskSession(IUser $user, array $site, array $binding, string $returnTo): Response {
 		$employee = $this->onBehalf->employee(site: $site, binding: $binding, uid: $user->getUID());
 		if ($employee === null) {
 			return new JSONResponse(['error' => 'not_desk_staff'], Http::STATUS_FORBIDDEN);
 		}
 
-		$issued = $this->session->issueSession(
-			subjectRef: $employee['uid'],
-			audience: OnBehalfFillingInterface::AUDIENCE,
-			organisation: (string)($site['organisation'] ?? ''),
-			trust: 'low',
-			roles: [OnBehalfFillingInterface::AUDIENCE . ':fill'],
-			provider: OnBehalfFillingInterface::PROVIDER,
-			// The desk session works on this portal only (portal-scoping-and-auth Task 4).
-			portal: (string)($site['slug'] ?? '')
-		);
+		$issued = $this->issueFor(employee: $employee, site: $site);
 		if ($issued === null) {
 			return new JSONResponse(['error' => 'not_configured'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
@@ -143,7 +161,28 @@ class DeskSessionController extends Controller {
 			$this->urlGenerator->getAbsoluteURL($this->landingPath(site: $site, returnTo: $returnTo)) . '#token=' . rawurlencode((string)$issued['token']),
 			Http::STATUS_FOUND
 		);
-	}//end start()
+	}//end issueDeskSession()
+
+	/**
+	 * Issue the low-trust desk session of an employee, scoped to this portal only.
+	 *
+	 * @param array<string, mixed> $employee The desk employee.
+	 * @param array<string, mixed> $site     The resolved portal.
+	 *
+	 * @return array<string, mixed>|null The issued session, or null when none could be issued.
+	 */
+	private function issueFor(array $employee, array $site): ?array {
+		return $this->session->issueSession(
+			subjectRef: $employee['uid'],
+			audience: OnBehalfFillingInterface::AUDIENCE,
+			organisation: (string)($site['organisation'] ?? ''),
+			trust: 'low',
+			roles: [OnBehalfFillingInterface::AUDIENCE . ':fill'],
+			provider: OnBehalfFillingInterface::PROVIDER,
+			// The desk session works on this portal only (portal-scoping-and-auth Task 4).
+			portal: (string)($site['slug'] ?? '')
+		);
+	}//end issueFor()
 
 	/**
 	 * Send a signed-out visitor to the login form, back to this request afterwards.

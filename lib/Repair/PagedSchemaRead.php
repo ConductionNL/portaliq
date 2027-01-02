@@ -28,12 +28,32 @@ use Throwable;
  * One page of a repair step's schema, as arrays.
  *
  * The using step provides `$context` (PortalRegisterContext), `$logger`,
- * `SCHEMA`, `PAGE` and `EMPTY_PAGE_LOG`, the line logged when the schema
- * cannot be read.
+ * `SCHEMA`, `PAGE`, `MAX_PAGES` and `EMPTY_PAGE_LOG`, the line logged when the
+ * schema cannot be read.
  *
  * @spec exclude Shared paging helper of the repair steps; the @spec of each step covers what it repairs.
  */
 trait PagedSchemaRead {
+	/**
+	 * Hand every page of the schema to the callback, up to the page cap.
+	 *
+	 * @param object                                       $objectService OpenRegister's object service.
+	 * @param callable(list<array<string, mixed>>): void $handlePage    Receives the rows of one page.
+	 *
+	 * @return void
+	 */
+	private function eachPage(object $objectService, callable $handlePage): void {
+		$offset = 0;
+		$pages  = 0;
+		do {
+			$pages++;
+			$page    = $this->page(objectService: $objectService, offset: $offset);
+			$read    = $page['read'];
+			$offset += $read;
+			$handlePage($page['rows']);
+		} while ($read === self::PAGE && $pages < self::MAX_PAGES);
+	}//end eachPage()
+
 	/**
 	 * One page of the step's schema: how many rows OpenRegister returned
 	 * (the paging offset moves by that count) and those rows as arrays.

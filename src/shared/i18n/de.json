@@ -709,5 +709,16 @@
 	"Help": "Hilfe",
 	"Menu of {name}": "Menü von {name}",
 	"Support hours": "Erreichbarkeit des Supports",
-	"Support": "Support"
+	"Support": "Support",
+	"This link is not yours, so you cannot answer with it.": "Dieser Link gehört nicht Ihnen, daher können Sie damit nicht antworten.",
+	"The answer page could not be loaded. Try again later.": "Die Antwortseite konnte nicht geladen werden. Versuchen Sie es später erneut.",
+	"This round has closed, so it takes no more answers.": "Diese Runde ist geschlossen und nimmt keine Antworten mehr an.",
+	"Your answer: {answer}": "Ihre Antwort: {answer}",
+	"Your answer was not saved. Try again.": "Ihre Antwort wurde nicht gespeichert. Versuchen Sie es erneut.",
+	"Proposed decision": "Vorgeschlagener Beschluss",
+	"Body": "Gremium",
+	"Answered": "Beantwortet",
+	"Result": "Ergebnis",
+	"Abstain": "Enthalten",
+	"Ask for a meeting": "Um eine Sitzung bitten"
 }
