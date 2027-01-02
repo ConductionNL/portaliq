@@ -56,21 +56,60 @@ class RowSentence {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-sentence-may-name-a-path-into-a-field
 	 */
 	public function kept(mixed $declared, array $collection): ?string {
-		if (is_string($declared) === false || trim($declared) === '' || mb_strlen($declared) > self::MAX_LENGTH) {
+		if ($this->fits(declared: $declared) === false) {
 			return null;
 		}
 
-		if (str_contains($declared, '{') === false && str_contains($declared, '}') === false) {
+		if ($this->namesNoPlace(declared: $declared) === true) {
 			return trim($declared);
 		}
 
-		preg_match_all(self::PLACE, $declared, $places);
-		if ($places[1] === [] || $this->fieldsKnown(places: $places[1], fields: ($collection['fields'] ?? null)) === false) {
+		if ($this->placesAllowed(declared: $declared, collection: $collection) === false) {
 			return null;
 		}
 
 		return trim($declared);
 	}//end kept()
+
+	/**
+	 * Whether the declared value is a non-blank string of at most the longest length.
+	 *
+	 * @param mixed $declared The declared sentence.
+	 *
+	 * @return bool
+	 */
+	private function fits(mixed $declared): bool {
+		if (is_string($declared) === false || trim($declared) === '') {
+			return false;
+		}
+
+		return mb_strlen($declared) <= self::MAX_LENGTH;
+	}//end fits()
+
+	/**
+	 * Whether the sentence holds no brace at all, so it names no place.
+	 *
+	 * @param string $declared The declared sentence.
+	 *
+	 * @return bool
+	 */
+	private function namesNoPlace(string $declared): bool {
+		return str_contains($declared, '{') === false && str_contains($declared, '}') === false;
+	}//end namesNoPlace()
+
+	/**
+	 * Whether the sentence names at least one place and every place starts at a known field.
+	 *
+	 * @param string               $declared   The declared sentence.
+	 * @param array<string, mixed> $collection The collection.
+	 *
+	 * @return bool
+	 */
+	private function placesAllowed(string $declared, array $collection): bool {
+		preg_match_all(self::PLACE, $declared, $places);
+
+		return $places[1] !== [] && $this->fieldsKnown(places: $places[1], fields: ($collection['fields'] ?? null));
+	}//end placesAllowed()
 
 	/**
 	 * Whether the first step of every place is among the collection's fields.
