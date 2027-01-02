@@ -224,13 +224,9 @@ class CmsReader implements CmsReaderInterface {
 			return $this->withArticle(page: $this->cachedPage(hit: $hit), portal: $portal, organisation: $organisation);
 		}
 
-		$page = $this->publishedPage(
-			portal: $portal,
-			route: $route,
-			organisation: $organisation,
-			locale: $locale,
-			defaultLocale: (string)($read['defaultLocale'] ?? '')
-		);
+		$defaultLocale = (string)($read['defaultLocale'] ?? '');
+		$page          = $this->publishedPage(portal: $portal, route: $route, organisation: $organisation, locale: $locale, defaultLocale: $defaultLocale);
+
 		$this->cache->store($key, json_encode($page ?? []));
 
 		return $this->withArticle(page: $page, portal: $portal, organisation: $organisation);
