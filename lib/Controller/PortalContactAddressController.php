@@ -46,6 +46,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-09-30-identity-profile-page/specs/portal-profile/spec.md
  */
 class PortalContactAddressController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
 
 	/**
 	 * Constructor.
@@ -196,13 +197,4 @@ class PortalContactAddressController extends Controller implements PortalProtect
 
 		return new JSONResponse([$key => true]);
 	}//end answer()
-
-	/**
-	 * The subject behind the bearer, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class

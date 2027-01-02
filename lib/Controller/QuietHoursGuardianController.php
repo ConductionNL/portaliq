@@ -44,6 +44,8 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-09-28-push-notifications-quiet-hours/design.md#api-design
  */
 class QuietHoursGuardianController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
+
 	/**
 	 * Constructor.
 	 *
@@ -72,7 +74,7 @@ class QuietHoursGuardianController extends Controller implements PortalProtected
 	public function index(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		return new JSONResponse($this->quietHours->resolveWindow(subjectRef: (string)($subject['subjectRef'] ?? '')));
@@ -94,7 +96,7 @@ class QuietHoursGuardianController extends Controller implements PortalProtected
 	public function update(string $start, string $end): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$saved = $this->quietHours->setWindow(subjectRef: (string)($subject['subjectRef'] ?? ''), start: $start, end: $end);
@@ -104,13 +106,4 @@ class QuietHoursGuardianController extends Controller implements PortalProtected
 
 		return new JSONResponse([], Http::STATUS_NO_CONTENT);
 	}//end update()
-
-	/**
-	 * Resolve the subject from the bearer (fail-closed).
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class

@@ -53,6 +53,8 @@ use OCA\Portaliq\Kernel\Contracts\MandatePartiesInterface;
  *   (NoAdminRequired, NoCSRFRequired, ...) a controller declares.
  */
 class MandateController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
+
 	/**
 	 * Constructor.
 	 *
@@ -396,11 +398,4 @@ class MandateController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 	}//end noContentOrMissing()
-
-	/**
-	 * @return array<string, mixed>|null The session subject.
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class

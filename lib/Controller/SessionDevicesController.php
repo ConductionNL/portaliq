@@ -45,6 +45,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
  */
 class SessionDevicesController extends Controller {
+	use SessionSubjectAccess;
 
 	/**
 	 * Constructor.
@@ -128,13 +129,4 @@ class SessionDevicesController extends Controller {
 
 		return new JSONResponse($this->sessions->signOutEverywhere(subject: $subject));
 	}//end destroyAll()
-
-	/**
-	 * The session the bearer names, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class

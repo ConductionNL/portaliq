@@ -49,6 +49,8 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-10-09-news-and-newsletter-authoring/design.md#api-design
  */
 class NewsGuardianController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
+
 	/**
 	 * Constructor.
 	 *
@@ -85,7 +87,7 @@ class NewsGuardianController extends Controller implements PortalProtected {
 	public function feed(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
@@ -109,7 +111,7 @@ class NewsGuardianController extends Controller implements PortalProtected {
 	public function markRead(string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$recorded = $this->readReceipts->markRead(subjectRef: (string)($subject['subjectRef'] ?? ''), id: $id);
@@ -135,7 +137,7 @@ class NewsGuardianController extends Controller implements PortalProtected {
 	public function archive(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
@@ -157,13 +159,4 @@ class NewsGuardianController extends Controller implements PortalProtected {
 
 		return $this->selfService->messageLanguage(subjectRef: $subjectRef);
 	}//end languageOf()
-
-	/**
-	 * Resolve the subject from the bearer (fail-closed).
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class

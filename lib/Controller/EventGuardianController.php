@@ -49,6 +49,8 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-09-28-events-and-signups/design.md#api-design
  */
 class EventGuardianController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
+
 	/**
 	 * Constructor.
 	 *
@@ -81,7 +83,7 @@ class EventGuardianController extends Controller implements PortalProtected {
 	public function feed(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		return new JSONResponse($this->feedReader->feedFor(subjectRef: (string)($subject['subjectRef'] ?? '')));
@@ -105,7 +107,7 @@ class EventGuardianController extends Controller implements PortalProtected {
 	public function rsvp(string $id, string $childRef, string $response, ?int $seats = null): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$answer = new RsvpAnswer();
@@ -145,7 +147,7 @@ class EventGuardianController extends Controller implements PortalProtected {
 	public function signup(string $id, string $roleId, string $childRef = '', string $note = ''): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$reason = $this->signupService->attemptSignup(
@@ -166,13 +168,4 @@ class EventGuardianController extends Controller implements PortalProtected {
 
 		return new JSONResponse([], Http::STATUS_NO_CONTENT);
 	}//end signup()
-
-	/**
-	 * Resolve the subject from the bearer (fail-closed).
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class
