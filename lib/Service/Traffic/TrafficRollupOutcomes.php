@@ -56,9 +56,9 @@ final class TrafficRollupOutcomes {
 	public function addGoals(array $into, mixed $rows): array {
 		foreach ($this->keyedRows(rows: $rows, key: 'id') as [$id, $row]) {
 			$goal = $into[$id] ?? ['id' => $id, 'name' => (string)($row['name'] ?? $id), 'conversions' => 0, 'completions' => 0, 'value' => 0.0];
-			$goal['conversions'] += $this->values->int(value: $row['conversions'] ?? 0);
-			$goal['completions'] += $this->values->int(value: $row['completions'] ?? 0);
-			$goal['value'] = round($goal['value'] + $this->values->float(value: $row['value'] ?? 0), 2);
+			$goal['conversions'] += $this->readInt(value: $row['conversions'] ?? 0);
+			$goal['completions'] += $this->readInt(value: $row['completions'] ?? 0);
+			$goal['value'] = round($goal['value'] + $this->readFloat(value: $row['value'] ?? 0), 2);
 			$into[$id] = $goal;
 		}
 
@@ -83,8 +83,8 @@ final class TrafficRollupOutcomes {
 			foreach ($this->keyedRows(rows: (array)($row['variants'] ?? []), key: 'id') as [$variantId, $variant]) {
 				$summed = $experiment['variants'][$variantId]
 					?? ['id' => $variantId, 'name' => (string)($variant['name'] ?? $variantId), 'sessions' => 0, 'conversions' => 0];
-				$summed['sessions'] += $this->values->int(value: $variant['sessions'] ?? 0);
-				$summed['conversions'] += $this->values->int(value: $variant['conversions'] ?? 0);
+				$summed['sessions'] += $this->readInt(value: $variant['sessions'] ?? 0);
+				$summed['conversions'] += $this->readInt(value: $variant['conversions'] ?? 0);
 				$experiment['variants'][$variantId] = $summed;
 			}
 
@@ -108,7 +108,7 @@ final class TrafficRollupOutcomes {
 		foreach ($experiments as $experiment) {
 			$variants = [];
 			foreach ($experiment['variants'] as $variant) {
-				$variant['rate'] = round($this->values->ratio(numerator: (float)$variant['conversions'], denominator: (int)$variant['sessions']), 3);
+				$variant['rate'] = round($this->readRatio(numerator: (float)$variant['conversions'], denominator: (int)$variant['sessions']), 3);
 				$variants[] = $variant;
 			}
 
@@ -138,7 +138,7 @@ final class TrafficRollupOutcomes {
 
 				$funnel['steps'][$index] = [
 					'name' => (string)($step['name'] ?? ($funnel['steps'][$index]['name'] ?? '')),
-					'sessions' => (int)($funnel['steps'][$index]['sessions'] ?? 0) + $this->values->int(value: $step['sessions'] ?? 0),
+					'sessions' => (int)($funnel['steps'][$index]['sessions'] ?? 0) + $this->readInt(value: $step['sessions'] ?? 0),
 				];
 			}
 
@@ -202,7 +202,7 @@ final class TrafficRollupOutcomes {
 		foreach ($this->keyedRows(rows: $rows, key: 'formId') as [$id, $row]) {
 			$form = $into[$id] ?? ['formId' => $id, 'starts' => 0, 'submits' => 0, 'abandons' => 0, 'fields' => []];
 			foreach (['starts', 'submits', 'abandons'] as $key) {
-				$form[$key] += $this->values->int(value: $row[$key] ?? 0);
+				$form[$key] += $this->readInt(value: $row[$key] ?? 0);
 			}
 
 			$form['fields'] = $this->addFormFields(into: $form['fields'], rows: (array)($row['fields'] ?? []));
@@ -223,9 +223,9 @@ final class TrafficRollupOutcomes {
 	private function addFormFields(array $into, array $rows): array {
 		foreach ($this->keyedRows(rows: $rows, key: 'fieldId') as [$fieldId, $field]) {
 			$sum = $into[$fieldId] ?? ['fieldId' => $fieldId, 'ms' => 0, 'members' => 0, 'abandonedHere' => 0];
-			$sum['ms'] += $this->values->int(value: $field['avgMs'] ?? 0);
+			$sum['ms'] += $this->readInt(value: $field['avgMs'] ?? 0);
 			$sum['members'] += 1;
-			$sum['abandonedHere'] += $this->values->int(value: $field['abandonedHere'] ?? 0);
+			$sum['abandonedHere'] += $this->readInt(value: $field['abandonedHere'] ?? 0);
 			$into[$fieldId] = $sum;
 		}
 
@@ -249,7 +249,7 @@ final class TrafficRollupOutcomes {
 				'starts' => $starts,
 				'submits' => $form['submits'],
 				'abandons' => $form['abandons'],
-				'completionRate' => round($this->values->ratio(numerator: (float)$form['submits'], denominator: $starts), 3),
+				'completionRate' => round($this->readRatio(numerator: (float)$form['submits'], denominator: $starts), 3),
 				'fields' => $this->finishFormFields(fields: $form['fields']),
 			];
 		}
@@ -269,7 +269,7 @@ final class TrafficRollupOutcomes {
 		foreach ($fields as $field) {
 			$out[] = [
 				'fieldId' => $field['fieldId'],
-				'avgMs' => (int)round($this->values->ratio(numerator: (float)$field['ms'], denominator: (int)$field['members']), 0),
+				'avgMs' => (int)round($this->readRatio(numerator: (float)$field['ms'], denominator: (int)$field['members']), 0),
 				'abandonedHere' => $field['abandonedHere'],
 			];
 		}
@@ -298,5 +298,39 @@ final class TrafficRollupOutcomes {
 		}
 
 		return $keyed;
+	}
+
+	/**
+	 * A non-negative integer from a stored value.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return int The integer.
+	 */
+	private function readInt(mixed $value): int {
+		return $this->values->int(value: $value);
+	}
+
+	/**
+	 * A non-negative float from a stored value.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return float The float.
+	 */
+	private function readFloat(mixed $value): float {
+		return $this->values->float(value: $value);
+	}
+
+	/**
+	 * A ratio, or 0 when there is nothing to divide by.
+	 *
+	 * @param float $numerator   The top.
+	 * @param int   $denominator The bottom.
+	 *
+	 * @return float The ratio.
+	 */
+	private function readRatio(float $numerator, int $denominator): float {
+		return $this->values->ratio(numerator: $numerator, denominator: $denominator);
 	}
 }

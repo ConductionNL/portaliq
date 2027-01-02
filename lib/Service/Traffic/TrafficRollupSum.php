@@ -183,12 +183,12 @@ class TrafficRollupSum {
 	 */
 	private function addCounters(array $acc, array $record): array {
 		foreach (self::COUNTERS as $key) {
-			$acc[$key] += $this->values()->int(value: ($record[$key] ?? 0));
+			$acc[$key] += $this->readInt(value: ($record[$key] ?? 0));
 		}
 
 		foreach (self::NULLABLE as $key) {
 			if (is_numeric($record[$key] ?? null) === true) {
-				$acc[$key] = ($acc[$key] ?? 0) + $this->values()->int(value: $record[$key]);
+				$acc[$key] = ($acc[$key] ?? 0) + $this->readInt(value: $record[$key]);
 			}
 		}
 
@@ -225,9 +225,9 @@ class TrafficRollupSum {
 	 * @return array<string, mixed> The accumulator.
 	 */
 	private function addEngagement(array $acc, array $record): array {
-		$sessions = $this->values()->int(value: ($record['sessions'] ?? 0));
-		$acc['seconds'] += $this->values()->float(value: ($record['avgEngagementSeconds'] ?? 0)) * (float)$sessions;
-		$acc['converted'] += $this->values()->float(value: ($record['conversionRate'] ?? 0)) * (float)$sessions;
+		$sessions = $this->readInt(value: ($record['sessions'] ?? 0));
+		$acc['seconds'] += $this->readFloat(value: ($record['avgEngagementSeconds'] ?? 0)) * (float)$sessions;
+		$acc['converted'] += $this->readFloat(value: ($record['conversionRate'] ?? 0)) * (float)$sessions;
 		$acc['last'] = max($acc['last'], (string)($record['lastEventAt'] ?? ''));
 		return $acc;
 	}
@@ -248,8 +248,8 @@ class TrafficRollupSum {
 		$acc['forms'] = $this->outcomes()->addForms(into: $acc['forms'], rows: ($record['forms'] ?? []));
 		$acc['dimensions'] = $this->addDimensions(into: $acc['dimensions'], from: ($record['customDimensions'] ?? null));
 		$acc['experiments'] = $this->outcomes()->addExperiments(into: $acc['experiments'], rows: ($record['experiments'] ?? []));
-		$acc['emails']['opens'] += $this->values()->int(value: ($record['emails']['opens'] ?? 0));
-		$acc['emails']['clicks'] += $this->values()->int(value: ($record['emails']['clicks'] ?? 0));
+		$acc['emails']['opens'] += $this->readInt(value: ($record['emails']['opens'] ?? 0));
+		$acc['emails']['clicks'] += $this->readInt(value: ($record['emails']['clicks'] ?? 0));
 
 		return $acc;
 	}
@@ -297,9 +297,9 @@ class TrafficRollupSum {
 	private function rates(array $acc): array {
 		$sessions = (int)$acc['sessions'];
 		return [
-			'avgEngagementSeconds' => round($this->values()->ratio(numerator: (float)$acc['seconds'], denominator: $sessions), 1),
-			'bounceRate' => round($this->values()->ratio(numerator: (float)($sessions - (int)$acc['engagedSessions']), denominator: $sessions), 3),
-			'conversionRate' => round($this->values()->ratio(numerator: (float)$acc['converted'], denominator: $sessions), 3),
+			'avgEngagementSeconds' => round($this->readRatio(numerator: (float)$acc['seconds'], denominator: $sessions), 1),
+			'bounceRate' => round($this->readRatio(numerator: (float)($sessions - (int)$acc['engagedSessions']), denominator: $sessions), 3),
+			'conversionRate' => round($this->readRatio(numerator: (float)$acc['converted'], denominator: $sessions), 3),
 		];
 	}
 
@@ -343,7 +343,7 @@ class TrafficRollupSum {
 		}
 
 		foreach ($from as $value => $count) {
-			$into[(string)$value] = ($into[(string)$value] ?? 0) + $this->values()->int(value: $count);
+			$into[(string)$value] = ($into[(string)$value] ?? 0) + $this->readInt(value: $count);
 		}
 
 		ksort($into);
@@ -422,7 +422,7 @@ class TrafficRollupSum {
 	 */
 	private function mergeRow(array $into, array $row, array $counts): array {
 		foreach ($counts as $count) {
-			$into[$count] += $this->values()->int(value: ($row[$count] ?? 0));
+			$into[$count] += $this->readInt(value: ($row[$count] ?? 0));
 		}
 
 		if (is_array($row['pages'] ?? null) === true && is_array($into['pages'] ?? null) === true) {
@@ -491,11 +491,11 @@ class TrafficRollupSum {
 	private function addPage(array $into, array $row): array {
 		$path = (string)$row['path'];
 		$page = $into[$path] ?? $this->emptyPage(path: $path);
-		$views = $this->values()->int(value: $row['views'] ?? 0);
+		$views = $this->readInt(value: $row['views'] ?? 0);
 		$page['views'] += $views;
-		$page['entrances'] += $this->values()->int(value: $row['entrances'] ?? 0);
-		$page['exits'] += $this->values()->int(value: $row['exits'] ?? 0);
-		$page['seconds'] += $this->values()->float(value: $row['avgEngagementSeconds'] ?? 0) * (float)$views;
+		$page['entrances'] += $this->readInt(value: $row['entrances'] ?? 0);
+		$page['exits'] += $this->readInt(value: $row['exits'] ?? 0);
+		$page['seconds'] += $this->readFloat(value: $row['avgEngagementSeconds'] ?? 0) * (float)$views;
 		$into[$path] = $this->addPageDetail(page: $page, row: $row);
 		return $into;
 	}
@@ -538,7 +538,7 @@ class TrafficRollupSum {
 		}
 
 		foreach (['sessions', 'visitors', 'engagedSessions'] as $key) {
-			$page[$key] += $this->values()->int(value: $row[$key] ?? 0);
+			$page[$key] += $this->readInt(value: $row[$key] ?? 0);
 		}
 
 		$page['referrers'] = $this->addList(into: $page['referrers'], rows: ($row['referrers'] ?? []), keys: ['host', 'channel'], counts: ['count']);
@@ -563,7 +563,7 @@ class TrafficRollupSum {
 				'views' => $views,
 				'entrances' => $page['entrances'],
 				'exits' => $page['exits'],
-				'avgEngagementSeconds' => round($this->values()->ratio(numerator: (float)$page['seconds'], denominator: $views), 1),
+				'avgEngagementSeconds' => round($this->readRatio(numerator: (float)$page['seconds'], denominator: $views), 1),
 			];
 			if ($page['detail'] === true) {
 				$row['sessions'] = $page['sessions'];
@@ -621,5 +621,39 @@ class TrafficRollupSum {
 	 */
 	private function values(): TrafficRollupValues {
 		return new TrafficRollupValues();
+	}
+
+	/**
+	 * A non-negative integer from a stored value.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return int The integer.
+	 */
+	private function readInt(mixed $value): int {
+		return $this->values()->int(value: $value);
+	}
+
+	/**
+	 * A non-negative float from a stored value.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return float The float.
+	 */
+	private function readFloat(mixed $value): float {
+		return $this->values()->float(value: $value);
+	}
+
+	/**
+	 * A ratio, or 0 when there is nothing to divide by.
+	 *
+	 * @param float $numerator   The top.
+	 * @param int   $denominator The bottom.
+	 *
+	 * @return float The ratio.
+	 */
+	private function readRatio(float $numerator, int $denominator): float {
+		return $this->values()->ratio(numerator: $numerator, denominator: $denominator);
 	}
 }
