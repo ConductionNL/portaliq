@@ -1,0 +1,3 @@
+- [x] `ExampleSiteSeedHook::apply` installs with a reload mode (keeping objects with no fingerprint by default)
+- [x] Carry `replaceUnrecorded` from the seed's options into the reload mode
+- [x] Unit tests for the default mode, the replace option and a reload that only replaced objects

@@ -42,7 +42,7 @@ class ExampleSiteSeedHook {
 	 * Constructor.
 	 *
 	 * @param ExampleSiteCatalogueInterface $catalogue The shipped sites.
-	 * @param ExampleSiteInstallerInterface $installer Installs a site; existing content is never changed.
+	 * @param ExampleSiteInstallerInterface $installer Installs a site; a reinstall reloads objects the install last wrote.
 	 * @param ExampleSiteRemoverInterface   $remover   Removes what an install recorded.
 	 */
 	public function __construct(
@@ -53,18 +53,21 @@ class ExampleSiteSeedHook {
 	}//end __construct()
 
 	/**
-	 * Install the example site named by the seed id.
+	 * Install the example site named by the seed id, or reload it over an earlier install.
+	 *
+	 * A run that installs the set again reloads the site: objects that still hold what the
+	 * install last wrote take the shipped version, objects an editor changed are kept and
+	 * named in the installer's report, and objects with no fingerprint (a site from before
+	 * fingerprints were kept) are kept too, unless the seed's options say `replaceUnrecorded`.
 	 *
 	 * @param string               $seed    The example site id, for example zuiddrecht.
-	 * @param array<string, mixed> $options The run's options (accounts, password); not used.
+	 * @param array<string, mixed> $options The run's options; `replaceUnrecorded` (true) also replaces objects with no fingerprint.
 	 *
 	 * @return array<string, string> The site and portal slug when this run created anything, else [].
 	 *
 	 * @throws RuntimeException When the site is unknown or the install did not complete.
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The hook contract passes options to every hook.
-	 *
-	 * @spec openspec/changes/archive/2026-12-26-example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
+	 * @spec openspec/changes/example-set-run-reloads-the-site/specs/example-site/spec.md#requirement-a-new-example-set-run-reloads-the-shipped-site
 	 */
 	public function apply(string $seed, array $options=[]): array {
 		$site = $this->catalogue->byId(id: $seed);
@@ -72,7 +75,7 @@ class ExampleSiteSeedHook {
 			throw new RuntimeException('No example site "'.$seed.'".');
 		}
 
-		$report = $this->installer->install(site: $site);
+		$report = $this->installer->install(site: $site, mode: $this->reloadMode(options: $options));
 		if ($report['ok'] === false) {
 			throw new RuntimeException('The example site "'.$seed.'" is not complete: '.(string) ($report['refusal'] ?? ''));
 		}
@@ -84,6 +87,17 @@ class ExampleSiteSeedHook {
 
 		return ['site' => $seed, 'portal' => (string) $report['portal']];
 	}//end apply()
+
+	/**
+	 * The reload mode a run installs with: objects with no fingerprint are replaced only on an exact `replaceUnrecorded: true`.
+	 *
+	 * @param array<string, mixed> $options The run's options.
+	 *
+	 * @return ExampleSiteReloadMode The mode.
+	 */
+	private function reloadMode(array $options): ExampleSiteReloadMode {
+		return new ExampleSiteReloadMode(replacesUnrecorded: (($options['replaceUnrecorded'] ?? false) === true));
+	}//end reloadMode()
 
 	/**
 	 * Remove the example site an earlier apply installed.
