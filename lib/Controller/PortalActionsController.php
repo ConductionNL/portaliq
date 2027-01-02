@@ -47,6 +47,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-11-25-personal-action-list/specs/resident-actions/spec.md
  */
 class PortalActionsController extends Controller implements PortalProtected {
+	use PlanOutcomeResponses;
 
 	/**
 	 * The fields a request may send for an action.
@@ -106,11 +107,7 @@ class PortalActionsController extends Controller implements PortalProtected {
 		}
 
 		$result = $this->actions->create(subject: $subject, data: $this->sent());
-		if ($result['status'] !== PortalPlanServiceInterface::OK) {
-			return $this->answer(result: $result['status']);
-		}
-
-		return new JSONResponse(['id' => $result['id']], Http::STATUS_CREATED);
+		return $this->created(result: $result);
 	}//end create()
 
 	/**
@@ -229,17 +226,6 @@ class PortalActionsController extends Controller implements PortalProtected {
 
 		return ($this->actions->file(subject: $subject, id: $id, planId: $plan) ?? $this->answer(result: PortalPlanServiceInterface::NOT_FOUND));
 	}//end file()
-
-	/**
-	 * The answer for a service outcome.
-	 *
-	 * @param string $result One of the PortalPlanService outcomes.
-	 *
-	 * @return JSONResponse
-	 */
-	private function answer(string $result): JSONResponse {
-		return (new PlanOutcomeAnswer())->for(result: $result);
-	}//end answer()
 
 	/**
 	 * The action fields of the request, nothing else.

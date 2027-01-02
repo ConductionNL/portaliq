@@ -54,6 +54,7 @@ use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PortalPlansController extends Controller implements PortalProtected {
+	use PlanOutcomeResponses;
 
 	/**
 	 * The fields a request may change on a plan.
@@ -158,11 +159,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 			contactIds: array_values($contactIds),
 			today: $this->today()
 		);
-		if ($result['status'] !== PortalPlanServiceInterface::OK) {
-			return $this->answer(result: $result['status']);
-		}
-
-		return new JSONResponse(['id' => $result['id']], Http::STATUS_CREATED);
+		return $this->created(result: $result);
 	}//end start()
 
 	/**
@@ -419,17 +416,6 @@ class PortalPlansController extends Controller implements PortalProtected {
 
 		return $stream;
 	}//end file()
-
-	/**
-	 * The answer for a service outcome.
-	 *
-	 * @param string $result One of the PortalPlanService outcomes.
-	 *
-	 * @return JSONResponse
-	 */
-	private function answer(string $result): JSONResponse {
-		return (new PlanOutcomeAnswer())->for(result: $result);
-	}//end answer()
 
 	/**
 	 * The fields of the request that the route allows, nothing else.
