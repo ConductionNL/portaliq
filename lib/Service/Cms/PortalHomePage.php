@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Cms;
 
 use OCA\Portaliq\Kernel\Contracts\PortalHomePageInterface;
+use OCA\Portaliq\Service\RowIdLookup;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 
 /**
@@ -202,49 +203,6 @@ class PortalHomePage implements PortalHomePageInterface {
 	 * @return string|null The identifier, or null when the row carries none.
 	 */
 	private static function rowId(array $row): ?string {
-		return self::firstId(candidates: self::idCandidates(row: $row));
+		return (new RowIdLookup())->firstIdOrUuid(row: $row);
 	}//end rowId()
-
-	/**
-	 * The row's flat and enveloped `id` and `uuid`, in that order.
-	 *
-	 * @param array<string, mixed> $row The stored row.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private static function idCandidates(array $row): array {
-		$candidates = [
-			($row['id'] ?? null),
-			($row['uuid'] ?? null),
-		];
-
-		$self = ($row['@self'] ?? null);
-		if (is_array($self) === true) {
-			$candidates[] = ($self['id'] ?? null);
-			$candidates[] = ($self['uuid'] ?? null);
-		}
-
-		return $candidates;
-	}//end idCandidates()
-
-	/**
-	 * The first candidate that is a non-empty string or an integer, as a string.
-	 *
-	 * @param array<int, mixed> $candidates The candidates.
-	 *
-	 * @return string|null The identifier, or null when none is one.
-	 */
-	private static function firstId(array $candidates): string|null {
-		foreach ($candidates as $candidate) {
-			if (is_string($candidate) === true && $candidate !== '') {
-				return $candidate;
-			}
-
-			if (is_int($candidate) === true) {
-				return (string)$candidate;
-			}
-		}
-
-		return null;
-	}//end firstId()
 }//end class
