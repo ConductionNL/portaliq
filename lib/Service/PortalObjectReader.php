@@ -1082,13 +1082,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	private function resolveClaim(object $objectService, array $who): ?string {
-		[
-			'scopeClaim'      => $scopeClaim,
-			'contributingApp' => $contributingApp,
-			'subjectRef'      => $subjectRef,
-			'audience'        => $audience,
-			'organisation'    => $organisation,
-		] = $who;
+		['scopeClaim' => $scopeClaim, 'subjectRef' => $subjectRef, 'organisation' => $organisation] = $who;
 
 		// A session claim is the admitted session's own value, never a stored
 		// account claim; a subject this request did not admit gets nothing
@@ -1098,17 +1092,12 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 			return $sessionClaims->valueFor(scopeClaim: $scopeClaim, subjectRef: $subjectRef);
 		}
 
-		$address = $this->claimAddressFor(scopeClaim: $scopeClaim, contributingApp: $contributingApp, subjectRef: $subjectRef);
+		$address = $this->claimAddressFor(scopeClaim: $scopeClaim, contributingApp: $who['contributingApp'], subjectRef: $subjectRef);
 		if ($address === null) {
 			return null;
 		}
 
-		$account = $this->fetchOwnAccount(
-			objectService: $objectService,
-			subjectRef: $subjectRef,
-			audience: $audience,
-			organisation: $organisation
-		);
+		$account = $this->fetchOwnAccount(objectService: $objectService, subjectRef: $subjectRef, audience: $who['audience'], organisation: $organisation);
 		if ($account === null) {
 			return null;
 		}
@@ -1354,7 +1343,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @spec openspec/changes/archive/2026-10-07-via-read-scoped-query/tasks.md#T1
 	 */
 	private function readViaCollection(object $objectService, array $target, array $subject, array $read): array {
-		['register' => $register, 'schema' => $schema, 'scopeField' => $scopeField] = $target;
+		['register' => $register, 'schema' => $schema] = $target;
 		['scopeValue' => $scopeValue, 'organisation' => $organisation] = $subject;
 		['via' => $via, 'limit' => $limit, 'filter' => $filter] = $read;
 
@@ -1371,21 +1360,39 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		}
 
 		// The via is validated, so `match` is absent, 'id', or 'scopeField'.
-		$match = $this->matchMode(via: $via);
+		$join = ['targets' => $targets, 'match' => $this->matchMode(via: $via), 'organisation' => $organisation];
 
+		return $this->joinedRows(objectService: $objectService, target: $target, read: compact('limit', 'filter'), join: $join);
+	}//end readViaCollection()
+
+	/**
+	 * The outer rows a verified join selects: read on the target schema by
+	 * id or by scope field, then filtered again to the verified targets and
+	 * the tenant. Empty when the store context cannot be set or the read fails.
+	 *
+	 * @param object                                                           $objectService The acting OR object service.
+	 * @param array{register: string, schema: string, scopeField: string}      $target        The register and schema read, and their scope field.
+	 * @param array{limit: int, filter: array<string, mixed>}                  $read          The row limit and the client filter.
+	 * @param array{targets: array<mixed>, match: string, organisation: string} $join          The verified targets, the match mode and the tenant.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function joinedRows(object $objectService, array $target, array $read, array $join): array {
+		['register' => $register, 'schema' => $schema, 'scopeField' => $scopeField] = $target;
+		['targets' => $targets, 'match' => $match] = $join;
 		if ($this->contextSet(objectService: $objectService, register: $register, schema: $schema) === false) {
 			return [];
 		}
 
-		$query = new OuterRowsQuery(scopeField: $scopeField, targets: $targets, match: $match, limit: $limit, filter: $filter);
+		$query = new OuterRowsQuery(scopeField: $scopeField, targets: $targets, match: $match, limit: $read['limit'], filter: $read['filter']);
 		$query->schema = $schema;
 		$rows = $this->filteredRows->outerRows(objectService: $objectService, query: $query);
 		if ($rows === null) {
 			return [];
 		}
 
-		return $this->filterTargetRows(rows: $rows, targets: $targets, organisation: $organisation, match: $match, scopeField: $scopeField);
-	}//end readViaCollection()
+		return $this->filterTargetRows(rows: $rows, targets: $targets, organisation: $join['organisation'], match: $match, scopeField: $scopeField);
+	}//end joinedRows()
 
 	/**
 	 * Whether a via collection read may run: a valid via declaration (an
