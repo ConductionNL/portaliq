@@ -22,6 +22,12 @@ On a host that serves the site at its root, a detail page SHALL write a record's
 - WHEN it names `pathProperty: slug`
 - THEN that property makes the path segment, and the record is found by it when the path is opened
 
+#### Scenario: A slug past the list cap still opens its record
+@e2e exclude covered by PublicRecordReaderTest::testARecordPastTheListCapStillOpensByItsSlugAndItsId (PHPUnit, the server reads the provider's whole list for a segment the 500 capped entries lack)
+- GIVEN a records list with more than 500 entries and a page that names `pathProperty: slug`
+- WHEN a visitor opens the short path of a record that is not among the first 500
+- THEN the record is found on the server by its slug and shown, not "gone"
+
 ### Requirement: Old addresses must redirect to the short path on a root host (REQ-SRH-007)
 
 On a host whose verified domain declares `servedAtRoot`, the server SHALL answer an address that carries `?route=` or `&record=` with a permanent redirect to the short path, keeping only `lang` from the query. A portal without such a host SHALL keep its long address.

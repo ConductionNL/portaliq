@@ -132,7 +132,9 @@ export function segmentOfEntry(entry, pathProperty) {
 /**
  * The record id a path segment names: the entry whose `pathProperty` value is
  * the segment, else the segment itself read as an id, so an id link keeps
- * working after a slug is added.
+ * working after a slug is added. A segment the listed entries do not hold is
+ * sent on as it is: the server finds a record past the list's 500 entries by
+ * its slug.
  *
  * @param {Array<object>} entries The list.
  * @param {string} segment The segment.

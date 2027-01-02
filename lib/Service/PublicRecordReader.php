@@ -132,20 +132,22 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 	}//end entries()
 
 	/**
-	 * One record, or null when the list does not hold the id.
+	 * One record, or null when the list holds neither the id nor a record with that slug.
 	 *
-	 * The record provider is not called for an id the list answer lacks.
+	 * The record provider is not called for a segment the list answer lacks. A segment
+	 * past the 500 entries of the capped list is looked up in the provider's whole list.
 	 *
 	 * @param string $app The contributing app.
 	 * @param string $list The list id.
-	 * @param string $id The record id.
+	 * @param string $id The record id, or the slug of its short path.
 	 *
 	 * @return array<string, mixed>|null The record.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 */
 	public function record(string $app, string $list, string $id): ?array {
-		if ($this->isListed(entries: $this->entries(app: $app, list: $list), id: $id) === false) {
+		$id = $this->listedId(app: $app, list: $list, segment: $id);
+		if ($id === null) {
 			return null;
 		}
 
@@ -164,16 +166,66 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 	}//end record()
 
 	/**
-	 * Whether a list's entries hold an id; no list holds none.
+	 * The id of the record a path segment names, as a list entry's id or slug; null when the list holds none.
 	 *
-	 * @param array<int, array<string, string>>|null $entries The list's entries, or null.
-	 * @param string                                 $id      The record id.
+	 * @param string $app     The contributing app.
+	 * @param string $list    The list id.
+	 * @param string $segment The id or the slug.
 	 *
-	 * @return bool
+	 * @return string|null
 	 */
-	private function isListed(?array $entries, string $id): bool {
-		return $entries !== null && in_array($id, array_column($entries, 'id'), true) === true;
-	}//end isListed()
+	private function listedId(string $app, string $list, string $segment): ?string {
+		$entries = $this->entries(app: $app, list: $list);
+		if ($entries === null) {
+			return null;
+		}
+
+		$found = $this->idOfSegment(rows: $entries, segment: $segment);
+		if ($found !== null || count($entries) < self::MAX_ENTRIES) {
+			return $found;
+		}
+
+		$declared = $this->declared(app: $app, list: $list);
+		if ($declared === null) {
+			return null;
+		}
+
+		$answer = $this->call(provider: $declared['provider'], method: $declared['entry']['listProvider'], argument: null, app: $app);
+		if (is_array($answer) === false) {
+			return null;
+		}
+
+		$whole = [];
+		foreach ($answer as $row) {
+			if (is_array($row) === true && $this->hasIdAndTitle(row: $row) === true) {
+				$whole[] = $this->plainKeys(row: $row);
+			}
+		}
+
+		return $this->idOfSegment(rows: $whole, segment: $segment);
+	}//end listedId()
+
+	/**
+	 * The id of the row whose id, else whose slug, is the segment.
+	 *
+	 * @param array<int, array<string, string>> $rows    The plain list rows.
+	 * @param string                            $segment The id or the slug.
+	 *
+	 * @return string|null
+	 */
+	private function idOfSegment(array $rows, string $segment): ?string {
+		if (in_array($segment, array_column($rows, 'id'), true) === true) {
+			return $segment;
+		}
+
+		foreach ($rows as $row) {
+			if (($row['slug'] ?? null) === $segment) {
+				return $row['id'];
+			}
+		}
+
+		return null;
+	}//end idOfSegment()
 
 	/**
 	 * One record as the declared record provider answers it, held to the
