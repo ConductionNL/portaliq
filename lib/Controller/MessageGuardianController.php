@@ -55,6 +55,8 @@ use OCP\IRequest;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each dependency is one optional reader of the resident's messaging.
  */
 class MessageGuardianController extends Controller implements PortalProtected {
+	use GuardianSubjectAccess;
+
 	/**
 	 * The longest first message.
 	 */
@@ -212,7 +214,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	public function threads(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
@@ -241,7 +243,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	public function contacts(): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		if ($this->contacts === null) {
@@ -371,7 +373,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	public function messages(string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
@@ -423,7 +425,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	public function post(string $id, string $body): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$posted = $this->messaging->postMessage(threadId: $id, senderRef: (string)($subject['subjectRef'] ?? ''), senderIsStaff: false, body: $body);
@@ -449,7 +451,7 @@ class MessageGuardianController extends Controller implements PortalProtected {
 	public function markRead(string $id): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return $this->unauthorized();
 		}
 
 		$marked = $this->messaging->markThreadRead(threadId: $id, subjectRef: (string)($subject['subjectRef'] ?? ''), isStaff: false);
@@ -459,13 +461,4 @@ class MessageGuardianController extends Controller implements PortalProtected {
 
 		return new JSONResponse([], Http::STATUS_NO_CONTENT);
 	}//end markRead()
-
-	/**
-	 * Resolve the subject from the bearer (fail-closed).
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class
