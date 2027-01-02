@@ -94,21 +94,46 @@ class MandatedFiling {
 		$described = $this->mandates->describe(mandate: $mandate);
 		$root      = self::rootOf(described: $described);
 
-		$entity = $this->parties->untyped(value: $actingFor);
-		if ($entity === '') {
-			$entity = $root;
-		}
-
-		if ($entity === '' || $this->reaches(mandate: $mandate, root: $root, entity: $entity) === false) {
-			return $this->refused();
-		}
-
-		if ($this->covers(described: $described, caseType: $this->caseTypeOf(action: $action)) === false) {
+		$entity = $this->entityOf(actingFor: $actingFor, root: $root);
+		if ($this->admits(mandate: $mandate, described: $described, entity: $entity, action: $action) === false) {
 			return $this->refused();
 		}
 
 		return (new MandateParties())->typed(value: $entity);
 	}//end partyFor()
+
+	/**
+	 * The party the filing is made for: the one named, else the mandate's root.
+	 *
+	 * @param string $actingFor The party named by the request, or ''.
+	 * @param string $root      The mandate's root party.
+	 *
+	 * @return string
+	 */
+	private function entityOf(string $actingFor, string $root): string {
+		$entity = $this->parties->untyped(value: $actingFor);
+		if ($entity === '') {
+			return $root;
+		}
+
+		return $entity;
+	}//end entityOf()
+
+	/**
+	 * Whether the mandate reaches the party and covers the action's case type.
+	 *
+	 * @param array<string, mixed> $mandate   The active mandate.
+	 * @param array<string, mixed> $described The described mandate.
+	 * @param string               $entity    The party the filing is made for.
+	 * @param array<string, mixed> $action    The action.
+	 *
+	 * @return bool
+	 */
+	private function admits(array $mandate, array $described, string $entity, array $action): bool {
+		return $entity !== ''
+			&& $this->reaches(mandate: $mandate, root: self::rootOf(described: $described), entity: $entity) === true
+			&& $this->covers(described: $described, caseType: $this->caseTypeOf(action: $action)) === true;
+	}//end admits()
 
 	/**
 	 * The active mandate the subject, or a party it holds, has under this id.
