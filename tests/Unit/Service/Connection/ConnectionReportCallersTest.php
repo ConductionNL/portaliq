@@ -80,6 +80,13 @@ class ConnectionReportCallersTest extends TestCase {
 	private const TOKEN_ENDPOINT = 'https://idp.example/realms/portal/token';
 
 	/**
+	 * The authorization-code grant the exchange tests send.
+	 *
+	 * @var array<string, string>
+	 */
+	private const GRANT = ['code' => 'code', 'codeVerifier' => 'verifier', 'clientId' => 'client', 'clientSecret' => 'secret', 'redirectUri' => 'https://portal.example/cb'];
+
+	/**
 	 * Temporary files to remove.
 	 *
 	 * @var array<int, string>
@@ -370,16 +377,16 @@ class ConnectionReportCallersTest extends TestCase {
 		);
 
 		$expired = $this->oidc(reporter: $reporter, post: fn () => $this->response(status: 400, body: '{"error": "invalid_grant"}'));
-		$this->assertNull(actual: $expired->exchangeCode(self::TOKEN_ENDPOINT, 'code', 'verifier', 'client', 'secret', 'https://portal.example/cb'));
+		$this->assertNull(actual: $expired->exchangeCode(self::TOKEN_ENDPOINT, self::GRANT));
 
 		$token = $this->oidc(reporter: $reporter, post: fn () => $this->response(status: 200, body: '{"id_token": "a.b.c", "access_token": "x"}'));
 		$this->assertSame(
 			expected: ['id_token' => 'a.b.c', 'access_token' => 'x'],
-			actual: $token->exchangeCode(self::TOKEN_ENDPOINT, 'code', 'verifier', 'client', 'secret', 'https://portal.example/cb')
+			actual: $token->exchangeCode(self::TOKEN_ENDPOINT, self::GRANT)
 		);
 
 		$down = $this->oidc(reporter: $reporter, post: static fn () => throw new RuntimeException('connection refused'));
-		$this->assertNull(actual: $down->exchangeCode(self::TOKEN_ENDPOINT, 'code', 'verifier', 'client', 'secret', 'https://portal.example/cb'));
+		$this->assertNull(actual: $down->exchangeCode(self::TOKEN_ENDPOINT, self::GRANT));
 
 		$this->assertSame(
 			expected: [

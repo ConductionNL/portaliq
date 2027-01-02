@@ -1337,7 +1337,10 @@ class SessionControllerTest extends TestCase {
 		$oidc = $this->createMock(OidcClientService::class);
 		$oidc->expects($this->once())->method('discover')->with('https://broker.example')->willReturn($this->discoveryFixture());
 		$oidc->expects($this->once())->method('exchangeCode')
-			->with('https://broker.example/token', 'the-code', 'verifier-1', 'rp-client-1', 'super-secret-value', 'https://nc.example/callback')
+			->with(
+				'https://broker.example/token',
+				['code' => 'the-code', 'codeVerifier' => 'verifier-1', 'clientId' => 'rp-client-1', 'clientSecret' => 'super-secret-value', 'redirectUri' => 'https://nc.example/callback']
+			)
 			->willReturn(['id_token' => 'x.y.z']);
 		$oidc->expects($this->once())->method('verifyIdToken')
 			->with('x.y.z', 'https://broker.example/jwks', 'https://broker.example', 'rp-client-1', 'nonce-1')
