@@ -213,6 +213,20 @@ class PortalJourneyRunControllerTest extends TestCase {
 	}//end testMalformedStepAndAnswersAreSentAsEmpty()
 
 	/**
+	 * A blank idempotency key is sent on as none, and a padded one is trimmed.
+	 *
+	 * @return void
+	 */
+	public function testABlankIdempotencyKeyIsNoKeyAndAPaddedOneIsTrimmed(): void {
+		$params = ['step' => 'form', 'answers' => ['name' => 'An']];
+		$this->controller(subject: ['subjectRef' => 'bsn:1'], params: $params, headers: ['Idempotency-Key' => '   '])->answer(journeyId: 'j-1');
+		$this->controller(subject: ['subjectRef' => 'bsn:1'], params: $params, headers: ['Idempotency-Key' => ' k-2 '])->answer(journeyId: 'j-1');
+
+		self::assertNull($this->runs->answers[0]['key']);
+		self::assertSame('k-2', $this->runs->answers[1]['key']);
+	}//end testABlankIdempotencyKeyIsNoKeyAndAPaddedOneIsTrimmed()
+
+	/**
 	 * A save is the subject's draft: no resume token is minted or answered.
 	 *
 	 * @return void
