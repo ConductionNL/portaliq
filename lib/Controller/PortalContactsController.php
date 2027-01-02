@@ -43,6 +43,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t03
  */
 class PortalContactsController extends Controller implements PortalProtected {
+	use BearerSubjectAccess;
 
 	/**
 	 * Constructor.
@@ -238,15 +239,6 @@ class PortalContactsController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['error' => $result], $status);
 	}//end answer()
-
-	/**
-	 * The 401 answer.
-	 *
-	 * @return JSONResponse
-	 */
-	private function unauthenticated(): JSONResponse {
-		return (new SignedInSubject())->unauthenticated();
-	}//end unauthenticated()
 
 	/**
 	 * The subject behind the bearer with the account's name, or null.
