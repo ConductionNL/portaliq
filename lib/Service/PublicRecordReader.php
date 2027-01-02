@@ -146,7 +146,7 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 */
 	public function record(string $app, string $list, string $id): ?array {
-		$id = $this->listedId(app: $app, list: $list, segment: $id);
+		$id = $this->listedId(address: ['app' => $app, 'list' => $list], segment: $id);
 		if ($id === null) {
 			return null;
 		}
@@ -157,25 +157,35 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 			return $cached;
 		}
 
-		$record = $this->fetchedRecord(declared: $this->declared(app: $app, list: $list), id: $id);
+		return $this->remembered(key: $key, record: $this->fetchedRecord(declared: $this->declared(app: $app, list: $list), id: $id));
+	}//end record()
+
+	/**
+	 * Keep a record in the cache when there is one.
+	 *
+	 * @param string                    $key    The cache key.
+	 * @param array<string, mixed>|null $record The record.
+	 *
+	 * @return array<string, mixed>|null The record.
+	 */
+	private function remembered(string $key, ?array $record): ?array {
 		if ($record !== null) {
 			$this->cache->set($key, $record, self::TTL);
 		}
 
 		return $record;
-	}//end record()
+	}//end remembered()
 
 	/**
 	 * The id of the record a path segment names, as a list entry's id or slug; null when the list holds none.
 	 *
-	 * @param string $app     The contributing app.
-	 * @param string $list    The list id.
-	 * @param string $segment The id or the slug.
+	 * @param array{app: string, list: string} $address The contributing app and the list id.
+	 * @param string                           $segment The id or the slug.
 	 *
 	 * @return string|null
 	 */
-	private function listedId(string $app, string $list, string $segment): ?string {
-		$entries = $this->entries(app: $app, list: $list);
+	private function listedId(array $address, string $segment): ?string {
+		$entries = $this->entries(app: $address['app'], list: $address['list']);
 		if ($entries === null) {
 			return null;
 		}
@@ -185,25 +195,29 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 			return $found;
 		}
 
-		$declared = $this->declared(app: $app, list: $list);
-		if ($declared === null) {
-			return null;
-		}
-
-		$answer = $this->call(provider: $declared['provider'], method: $declared['entry']['listProvider'], argument: null, app: $app);
-		if (is_array($answer) === false) {
-			return null;
-		}
-
-		$whole = [];
-		foreach ($answer as $row) {
-			if (is_array($row) === true && $this->hasIdAndTitle(row: $row) === true) {
-				$whole[] = $this->plainKeys(row: $row);
-			}
-		}
-
-		return $this->idOfSegment(rows: $whole, segment: $segment);
+		return $this->idOfSegment(rows: $this->wholeList(address: $address), segment: $segment);
 	}//end listedId()
+
+	/**
+	 * Every row of the provider's list, without the 500 cap, as plain entries.
+	 *
+	 * @param array{app: string, list: string} $address The contributing app and the list id.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function wholeList(array $address): array {
+		$declared = $this->declared(app: $address['app'], list: $address['list']);
+		if ($declared === null) {
+			return [];
+		}
+
+		$answer = $this->call(provider: $declared['provider'], method: $declared['entry']['listProvider'], argument: null, app: $address['app']);
+		if (is_array($answer) === false) {
+			return [];
+		}
+
+		return $this->listEntries(answer: $answer, cap: PHP_INT_MAX);
+	}//end wholeList()
 
 	/**
 	 * The id of the row whose id, else whose slug, is the segment.
@@ -345,10 +359,11 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 	 * Keep at most 500 entries, each with only the contract's keys as plain text.
 	 *
 	 * @param array<int, mixed> $answer The provider's list.
+	 * @param int               $cap    The most entries to keep.
 	 *
 	 * @return array<int, array<string, string>>
 	 */
-	private function listEntries(array $answer): array {
+	private function listEntries(array $answer, int $cap=self::MAX_ENTRIES): array {
 		$entries = [];
 		foreach ($answer as $row) {
 			if (is_array($row) === false || $this->hasIdAndTitle(row: $row) === false) {
@@ -356,7 +371,7 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 			}
 
 			$entries[] = $this->plainKeys(row: $row);
-			if (count($entries) >= self::MAX_ENTRIES) {
+			if (count($entries) >= $cap) {
 				break;
 			}
 		}
