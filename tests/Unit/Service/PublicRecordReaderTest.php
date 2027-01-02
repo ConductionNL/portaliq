@@ -61,7 +61,7 @@ class RecordingRecordsProvider {
 		$this->listed++;
 		$rows = [['id' => 'p1', 'title' => '<b>Sanne Mulder</b>', 'subtitle' => 'Raadslid, GroenLinks', 'slug' => 'sanne-mulder', 'bsn' => '111222333'], ['id' => 'p2'], 'x'];
 		for ($i = 0; $i < 600; $i++) {
-			$rows[] = ['id' => 'f'.$i, 'title' => 'Lid '.$i];
+			$rows[] = ['id' => 'f'.$i, 'title' => 'Lid '.$i] + (($i === 599) ? ['slug' => 'late-lid'] : []);
 		}
 
 		return $rows;
@@ -218,6 +218,31 @@ class PublicRecordReaderTest extends TestCase {
 
 	}//end testARecordIsFetchedOnlyForAListedId()
 
+	public function testASlugOpensItsRecordAndTheProviderGetsTheId(): void {
+		$record = $this->reader()->record(app: 'decidiq', list: 'memberVotingRecords', id: 'sanne-mulder');
+
+		$this->assertNotNull($record);
+		$this->assertSame(['p1'], $this->provider->asked);
+
+	}//end testASlugOpensItsRecordAndTheProviderGetsTheId()
+
+	public function testARecordPastTheListCapStillOpensByItsSlugAndItsId(): void {
+		$reader = $this->reader();
+		$bySlug = $reader->record(app: 'decidiq', list: 'memberVotingRecords', id: 'late-lid');
+		$byId   = $reader->record(app: 'decidiq', list: 'memberVotingRecords', id: 'f550');
+
+		$this->assertNotNull($bySlug);
+		$this->assertNotNull($byId);
+		$this->assertSame(['f599', 'f550'], $this->provider->asked);
+
+	}//end testARecordPastTheListCapStillOpensByItsSlugAndItsId()
+
+	public function testASlugTheListDoesNotHoldIsStillNotFoundPastTheCap(): void {
+		$this->assertNull($this->reader()->record(app: 'decidiq', list: 'memberVotingRecords', id: 'no-such-slug'));
+		$this->assertSame([], $this->provider->asked);
+
+	}//end testASlugTheListDoesNotHoldIsStillNotFoundPastTheCap()
+
 	public function testARecordKeepsOnlyPlainValuesInTheColumnOrder(): void {
 		$record = $this->reader()->record(app: 'decidiq', list: 'memberVotingRecords', id: 'p1');
 
@@ -270,10 +295,10 @@ class PublicRecordReaderTest extends TestCase {
 		$this->assertSame(['p1'], $this->provider->asked, 'a record is cached per app, list and id');
 
 		$this->assertNotNull($reader->record(app: 'decidiq', list: 'memberVotingRecords', id: 'f498'));
-		$this->assertNull($reader->record(app: 'decidiq', list: 'memberVotingRecords', id: 'f499'));
+		$this->assertNotNull($reader->record(app: 'decidiq', list: 'memberVotingRecords', id: 'f499'), 'past the cap the provider list is read whole');
 		$this->assertNull($reader->record(app: 'decidiq', list: 'memberVotingRecords', id: 'p2'));
-		$this->assertSame(['p1', 'f498'], $this->provider->asked);
-		$this->assertSame(1, $this->provider->listed);
+		$this->assertSame(['p1', 'f498', 'f499'], $this->provider->asked);
+		$this->assertSame(3, $this->provider->listed);
 	}//end testEveryEntryAndRecordIsAsRecorded()
 
 	/**
