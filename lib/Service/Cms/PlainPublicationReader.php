@@ -66,6 +66,17 @@ class PlainPublicationReader {
 	private const TIMEOUT = 5;
 
 	/**
+	 * The options of an anonymous GET. Only these headers: no cookie and no
+	 * Authorization, so the endpoint answers what any anonymous visitor may read.
+	 */
+	private const ANONYMOUS_OPTIONS = [
+		'headers' => ['Accept' => 'application/json'],
+		'timeout' => self::TIMEOUT,
+		'connect_timeout' => self::TIMEOUT,
+		'http_errors' => false,
+	];
+
+	/**
 	 * The app that serves the endpoint.
 	 *
 	 * @var string
@@ -238,7 +249,7 @@ class PlainPublicationReader {
 			return null;
 		}
 
-		$response = $this->anonymousGet(path: $this->path(endpoint: $endpoint, suffix: $suffix, params: $params));
+		$response = $this->anonymousGet(path: $this->path(base: rtrim(trim($endpoint), '/') . $suffix, params: $params));
 		if ($response === null) {
 			return null;
 		}
@@ -247,16 +258,15 @@ class PlainPublicationReader {
 	}//end get()
 
 	/**
-	 * The path of a call: the endpoint, the suffix and the query.
+	 * The path of a call: the endpoint with its suffix, and the query.
 	 *
-	 * @param string               $endpoint The endpoint.
-	 * @param string               $suffix   What comes after it.
-	 * @param array<string, mixed> $params   The query, or none.
+	 * @param string               $base   The endpoint and what comes after it.
+	 * @param array<string, mixed> $params The query, or none.
 	 *
 	 * @return string
 	 */
-	private function path(string $endpoint, string $suffix, array $params): string {
-		$path = rtrim(trim($endpoint), '/') . $suffix;
+	private function path(string $base, array $params): string {
+		$path = $base;
 		if ($params !== []) {
 			$path .= '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
 		}
@@ -273,18 +283,7 @@ class PlainPublicationReader {
 	 */
 	private function anonymousGet(string $path): ?IResponse {
 		try {
-			return $this->loopback->request(
-				method: 'GET',
-				path: $path,
-				options: [
-					// Only these headers: no cookie and no Authorization, so the
-					// endpoint answers what any anonymous visitor may read.
-					'headers' => ['Accept' => 'application/json'],
-					'timeout' => self::TIMEOUT,
-					'connect_timeout' => self::TIMEOUT,
-					'http_errors' => false,
-				]
-			);
+			return $this->loopback->request(method: 'GET', path: $path, options: self::ANONYMOUS_OPTIONS);
 		} catch (Throwable) {
 			return null;
 		}

@@ -420,6 +420,14 @@
 						<!-- A page a contributing app publishes on this portal
 				     (portal-theme-blocks-and-contributed-pages REQ-PTB-011).
 				     An unknown one renders the not-found page below. -->
+						<AnswerLinkPage
+							v-else-if="answerLink"
+							:key="route"
+							:link="answerLink"
+							:apiBase="guestAuthBase"
+							:token="cosignToken"
+							:t="t" />
+
 						<ContributionPage
 							v-else-if="contributionPage"
 							:page="contributionPage.page"
@@ -768,6 +776,7 @@ import {
 	pillLabel,
 	startRedirect,
 } from './lib/accountArea.js'
+import { resolveAnswerLink } from './lib/answerLink.js'
 import { setAssistantAvailable } from './lib/assistantAvailable.js'
 import {
 	adoptSessionToken,
@@ -1057,6 +1066,12 @@ const GuestActionPage = defineAsyncComponent(
 	() => import('./pages/GuestActionPage.vue'),
 )
 
+// The page a mailed answer link opens, declared by the contributing app
+// (portal-written-decision-answer).
+const AnswerLinkPage = defineAsyncComponent(
+	() => import('./pages/AnswerLinkPage.vue'),
+)
+
 // What a mailed way-in link opens (identity-ways-in-screens), loaded only
 // when the address carries one.
 // With the ways-in translator it is handed (`waysInT`), which loads beside it.
@@ -1086,6 +1101,7 @@ export default {
 		FooterColumns,
 		SupportBlock,
 		GuestActionPage,
+		AnswerLinkPage,
 		EmailLinkSent,
 		WayInLink,
 		IdleWarningDialog,
@@ -2335,6 +2351,18 @@ export default {
 		},
 
 		/**
+		 * The answer link on screen: a path a contributing app declared on an
+		 * action (`answerLink`), read from the contributions already loaded.
+		 *
+		 * @return {object|null} The match of `resolveAnswerLink`, or null.
+		 *
+		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+		 */
+		answerLink() {
+			return resolveAnswerLink(this.answerLinkSources(), this.route)
+		},
+
+		/**
 		 * @return {string} The co-signer's bearer once a session is known, else ''.
 		 */
 		cosignToken() {
@@ -2813,6 +2841,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The contributions an answer link may be declared in: the signed-in
+		 * person's own aggregate first (member actions are offered there
+		 * only), then the public ones.
+		 *
+		 * @return {Array} The contributions.
+		 *
+		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+		 */
+		answerLinkSources() {
+			return [
+				...(this.account?.contributions?.contributions || []),
+				...(this.contributions || []),
+			]
+		},
+
 		/**
 		 * The DigiD way in a form's introduction offers to a visitor who is not
 		 * signed in (board FormStart), or null once the visitor is signed in or
@@ -4094,6 +4138,11 @@ export default {
 			// A contributed page renders from the contributions already
 			// loaded; an unknown app or page is the site's not-found state
 			// (REQ-PTB-011).
+			if (resolveAnswerLink(this.answerLinkSources(), route) !== null) {
+				this.openSharedDossierRoute()
+				this.error = null
+				return true
+			}
 			if (parseContributionRoute(route) !== null) {
 				this.openSharedDossierRoute()
 				this.error =

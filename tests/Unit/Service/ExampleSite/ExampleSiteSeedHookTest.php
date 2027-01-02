@@ -7,8 +7,10 @@ namespace OCA\Portaliq\Tests\Unit\Service\ExampleSite;
 use OCA\Portaliq\Kernel\Contracts\ExampleSiteCatalogueInterface;
 use OCA\Portaliq\Kernel\Contracts\ExampleSiteInstallerInterface;
 use OCA\Portaliq\Kernel\Contracts\ExampleSiteRemoverInterface;
+use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteSeedHook;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -18,6 +20,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-12-26-example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
  */
 #[CoversClass(ExampleSiteSeedHook::class)]
+#[UsesClass(ExampleSiteReloadMode::class)]
 class ExampleSiteSeedHookTest extends TestCase {
 
 	/**
@@ -41,6 +44,60 @@ class ExampleSiteSeedHookTest extends TestCase {
 			installer: $installer,
 			remover: ($remover ?? $this->createStub(ExampleSiteRemoverInterface::class))
 		);
+	}
+
+	/**
+	 * A hook whose installer records the reload mode it was asked to install with.
+	 *
+	 * @param array<string, mixed> $options The options the run passes to apply.
+	 *
+	 * @return ExampleSiteReloadMode|null The mode the installer got.
+	 */
+	private function modeGivenTo(array $options): ?ExampleSiteReloadMode {
+		$given     = null;
+		$catalogue = $this->createStub(ExampleSiteCatalogueInterface::class);
+		$catalogue->method('byId')->willReturn(['portal' => ['slug' => 'zuiddrecht']]);
+		$installer = $this->createStub(ExampleSiteInstallerInterface::class);
+		$installer->method('install')->willReturnCallback(
+			static function (array $site, ?ExampleSiteReloadMode $mode=null) use (&$given): array {
+				$given = $mode;
+
+				return ['ok' => true, 'portal' => 'zuiddrecht', 'types' => ['portal' => ['created' => 0]]];
+			}
+		);
+
+		(new ExampleSiteSeedHook(catalogue: $catalogue, installer: $installer, remover: $this->createStub(ExampleSiteRemoverInterface::class)))
+			->apply('zuiddrecht', $options);
+
+		return $given;
+	}
+
+	public function testARunReloadsTheSiteAndKeepsObjectsWithNoFingerprintByDefault(): void {
+		$mode = $this->modeGivenTo(['accounts' => []]);
+
+		self::assertInstanceOf(ExampleSiteReloadMode::class, $mode);
+		self::assertFalse($mode->replacesUnrecorded);
+	}
+
+	public function testTheSeedOptionsCanReplaceObjectsWithNoFingerprint(): void {
+		$mode = $this->modeGivenTo(['replaceUnrecorded' => true]);
+
+		self::assertInstanceOf(ExampleSiteReloadMode::class, $mode);
+		self::assertTrue($mode->replacesUnrecorded);
+	}
+
+	public function testOnlyAnExactTrueReplacesObjectsWithNoFingerprint(): void {
+		$mode = $this->modeGivenTo(['replaceUnrecorded' => 'yes']);
+
+		self::assertInstanceOf(ExampleSiteReloadMode::class, $mode);
+		self::assertFalse($mode->replacesUnrecorded);
+	}
+
+	public function testAReloadThatOnlyReplacedObjectsRecordsNothingNew(): void {
+		$made = $this->hook(['ok' => true, 'portal' => 'zuiddrecht', 'types' => ['page' => ['created' => 0]], 'replaced' => ['news' => ['a']]])
+			->apply('zuiddrecht');
+
+		self::assertSame([], $made);
 	}
 
 	public function testApplyRecordsTheSiteWhenTheInstallCreatedRows(): void {

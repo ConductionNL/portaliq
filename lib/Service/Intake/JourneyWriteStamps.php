@@ -214,7 +214,7 @@ class JourneyWriteStamps {
 				return false;
 			}
 
-			$this->write(objectService: $objectService, target: [$register, $schema, $id], row: array_merge($row, $values));
+			$this->write(objectService: $objectService, target: [$register, $schema, $id, array_merge($row, $values)]);
 		} catch (Throwable $e) {
 			$this->logger->error('Portaliq: a journey write could not be stamped', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return false;
@@ -234,14 +234,8 @@ class JourneyWriteStamps {
 	 */
 	private function current(object $objectService, array $target): ?array {
 		[$register, $schema, $id] = $target;
-		$row = $this->normalise(
-			row: $objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			)
-		);
+		$options = new ObjectFindOptions(register: $register, schema: $schema);
+		$row = $this->normalise(row: $objectService->find(id: $id, options: $options, _rbac: false, _multitenancy: false));
 		if ($row === null) {
 			return null;
 		}
@@ -253,14 +247,13 @@ class JourneyWriteStamps {
 	/**
 	 * Save the object under its own uuid.
 	 *
-	 * @param object                                 $objectService OpenRegister's object service.
-	 * @param array{0: string, 1: string, 2: string} $target        The register slug, schema slug and uuid.
-	 * @param array<string, mixed>                   $row           The values to save.
+	 * @param object                                                        $objectService OpenRegister's object service.
+	 * @param array{0: string, 1: string, 2: string, 3: array<string, mixed>} $target        The register slug, schema slug, uuid and the values to save.
 	 *
 	 * @return void
 	 */
-	private function write(object $objectService, array $target, array $row): void {
-		[$register, $schema, $id] = $target;
+	private function write(object $objectService, array $target): void {
+		[$register, $schema, $id, $row] = $target;
 		$objectService->saveObject(
 			object: $row,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id),

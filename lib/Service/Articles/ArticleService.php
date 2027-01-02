@@ -143,7 +143,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @param string               $agent     The agent writing, or '' for a person.
 	 * @param string               $legacyRef Where a moved article came from, or ''; set by a move, never by a client.
 	 *
-	 * @return array{article?: array<string, mixed>, error?: string, field?: string}
+	 * @return array{article?: array<string, mixed>, error?: string, field?: string, slug?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/specs/marketing-articles/spec.md#requirement-an-article-holds-its-body-as-markdown-and-its-own-identity
 	 * @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/specs/marketing-articles/spec.md#requirement-an-agent-drafted-article-is-marked-as-such
@@ -162,7 +162,7 @@ class ArticleService implements ArticleServiceInterface {
 			return $refusal;
 		}
 
-		$record = $this->newRecord(clean: $clean, names: [$title, $slug, $legacyRef], authorUid: $authorUid, agent: $agent);
+		$record = $this->newRecord(clean: $clean, names: [$title, $slug, $legacyRef, $authorUid, $agent]);
 
 		return $this->stored(record: $record);
 	}//end createArticle()
@@ -173,7 +173,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @param string $slug      The resolved slug.
 	 * @param string $legacyRef The trimmed legacy reference, or ''.
 	 *
-	 * @return array<string, string>|null The refusal, or null when both are free.
+	 * @return array{error: string, field: string, slug?: string}|null The refusal, or null when both are free.
 	 */
 	private function takenRefusal(string $slug, string $legacyRef): ?array {
 		if ($this->taken(field: 'slug', value: $slug, exceptId: '') === true) {
@@ -190,29 +190,16 @@ class ArticleService implements ArticleServiceInterface {
 	/**
 	 * A new draft article: its writable fields, names, author and moments.
 	 *
-	 * @param array<string, mixed>                   $clean     The writable fields.
-	 * @param array{0: string, 1: string, 2: string} $names     The title, slug and legacy reference ('' for none).
-	 * @param string                                 $authorUid The author.
-	 * @param string                                 $agent     The agent that wrote it, or ''.
+	 * @param array<string, mixed>                                         $clean The writable fields.
+	 * @param array{0: string, 1: string, 2: string, 3: string, 4: string} $names Title, slug, legacy ref, author, agent.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function newRecord(array $clean, array $names, string $authorUid, string $agent): array {
-		[$title, $slug, $legacyRef] = $names;
+	private function newRecord(array $clean, array $names): array {
+		[$title, $slug, $legacyRef, $authorUid, $agent] = $names;
 		$now    = $this->now();
-		$record = array_merge(
-			$clean,
-			[
-				'title' => $title,
-				'slug' => $slug,
-				'status' => 'draft',
-				'author' => $authorUid,
-				'agentAuthored' => ($agent !== ''),
-				'agentAuthoredBy' => $agent,
-				'createdAt' => $now,
-				'updatedAt' => $now,
-			]
-		);
+		$record = array_merge($clean, ['title' => $title, 'slug' => $slug, 'status' => 'draft', 'author' => $authorUid]);
+		$record = array_merge($record, ['agentAuthored' => ($agent !== ''), 'agentAuthoredBy' => $agent, 'createdAt' => $now, 'updatedAt' => $now]);
 		if ($legacyRef !== '') {
 			$record['legacyRef'] = $legacyRef;
 		}
@@ -225,7 +212,7 @@ class ArticleService implements ArticleServiceInterface {
 	 *
 	 * @param array<string, mixed> $record The article.
 	 *
-	 * @return array<string, mixed> `article` when saved, else `error` `not_saved`.
+	 * @return array{article?: array<string, mixed>, error?: string} `article` when saved, else `error` `not_saved`.
 	 */
 	private function stored(array $record): array {
 		$saved = $this->store->save(payload: $record);

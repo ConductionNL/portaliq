@@ -419,13 +419,7 @@ class ContentController extends Controller {
 
 				$page = $this->reader->page(
 					portal: (string)$portal['slug'],
-					read: [
-						'route' => $normalised,
-						'locale' => $this->locale(portal: $portal, requested: $locale),
-						'audience' => $this->audience(),
-						'organisation' => (string)($portal['organisation'] ?? ''),
-						'defaultLocale' => $this->defaultLocale(portal: $portal),
-					]
+					read: ['route' => $normalised] + $this->pageReadContext(portal: $portal, requested: $locale)
 				);
 
 				if ($page === null) {
@@ -437,6 +431,23 @@ class ContentController extends Controller {
 			}
 		);
 	}//end page()
+
+	/**
+	 * Who a page is read for: the locale, the audience, the portal's organisation and default locale.
+	 *
+	 * @param array<string, mixed> $portal    The portal.
+	 * @param string|null          $requested The requested locale, if any.
+	 *
+	 * @return array{locale: string, audience: string, organisation: string, defaultLocale: string}
+	 */
+	private function pageReadContext(array $portal, ?string $requested): array {
+		return [
+			'locale' => $this->locale(portal: $portal, requested: $requested),
+			'audience' => $this->audience(),
+			'organisation' => (string)($portal['organisation'] ?? ''),
+			'defaultLocale' => $this->defaultLocale(portal: $portal),
+		];
+	}//end pageReadContext()
 
 
 	/**

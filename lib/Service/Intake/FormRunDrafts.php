@@ -117,7 +117,7 @@ class FormRunDrafts implements FormRunDraftsInterface {
 
 		$token = $this->tokenFor(subjectRef: $subjectRef, code: $code);
 
-		return $this->kept(run: compact('service', 'journey', 'submitter', 'token'), binding: $binding, render: $render, answers: $answers);
+		return $this->kept(run: compact('service', 'journey', 'submitter', 'token'), form: compact('binding', 'render', 'answers'));
 	}//end save()
 
 	/**
@@ -140,21 +140,20 @@ class FormRunDrafts implements FormRunDraftsInterface {
 	/**
 	 * Keep the visible answers in the run and answer how that went.
 	 *
-	 * @param array{service: object, journey: string, submitter: FormSubmitter, token: string|null} $run     The run to keep.
-	 * @param array<string, mixed>                                                                  $binding The form binding.
-	 * @param array<string, mixed>                                                                  $render  The rendered form.
-	 * @param array<string, mixed>                                                                  $answers The answers.
+	 * @param array{service: object, journey: string, submitter: FormSubmitter, token: string|null} $run  The run to keep.
+	 * @param array{binding: array<string, mixed>, render: array<string, mixed>, answers: array<string, mixed>} $form The form
+	 *        binding, the rendered form and the answers.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function kept(array $run, array $binding, array $render, array $answers): array {
+	private function kept(array $run, array $form): array {
 		try {
-			$saved = $this->keep(run: $run + ['answers' => $this->visible->keptOf(render: $render, answers: $answers)]);
+			$saved = $this->keep(run: $run + ['answers' => $this->visible->keptOf(render: $form['render'], answers: $form['answers'])]);
 		} catch (Throwable $exception) {
 			return $this->refusalOf(exception: $exception);
 		}
 
-		return $this->savedOutcome(binding: $binding, saved: $saved);
+		return $this->savedOutcome(binding: $form['binding'], saved: $saved);
 	}//end kept()
 
 	/**

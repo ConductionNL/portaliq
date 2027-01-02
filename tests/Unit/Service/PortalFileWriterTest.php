@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Portaliq\Service\PortalFileWriter;
+use OCA\Portaliq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use stdClass;
-use OCA\Portaliq\Tests\Support\LegacyObjectArgs;
 
 /**
  * A resident's upload is tagged, so the case screen can list it apart from
@@ -19,6 +21,21 @@ use OCA\Portaliq\Tests\Support\LegacyObjectArgs;
  * @spec openspec/specs/citizen-case-documents/spec.md#requirement-the-residents-own-uploads-stay-visible-and-nothing-else-from-the-folder-req-cdc-004
  */
 class PortalFileWriterTest extends TestCase {
+
+	/**
+	 * The entity OpenRegister's find() answers: an ObjectEntity when OpenRegister is loaded, which its
+	 * FileTarget requires, and a plain object otherwise.
+	 *
+	 * @return object The entity.
+	 */
+	public static function entity(): object {
+		$class = 'OCA\\OpenRegister\\Db\\ObjectEntity';
+		if (class_exists($class) === true) {
+			return new $class();
+		}
+
+		return new stdClass();
+	}//end entity()
 
 	/**
 	 * The tags handed to OpenRegister are the ones the caller asked for, and
@@ -38,20 +55,14 @@ class PortalFileWriterTest extends TestCase {
 			/**
 			 * OpenRegister's addFile(), recorded.
 			 *
-			 * @param mixed      $objectEntity The object.
-			 * @param string     $fileName     The name.
-			 * @param mixed      $content      The bytes.
-			 * @param bool       $share        Share it.
-			 * @param array      $tags         The tags.
-			 * @param mixed|null $_schema      The schema.
-			 * @param mixed|null $_register    The register.
-			 * @param mixed|null $registerId   The register id.
+			 * @param FileTarget $target The object the file goes to.
+			 * @param FileUpload $upload The name, bytes, share toggle and tags.
 			 *
 			 * @return object
 			 */
-			public function addFile(mixed $objectEntity, string $fileName, mixed $content, bool $share = false, array $tags = [], mixed $_schema = null, mixed $_register = null, mixed $registerId = null): object {
-				$this->tags[] = $tags;
-				return new class ($fileName) {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$this->tags[] = $upload->tags;
+				return new class ($upload->fileName) {
 					/**
 					 * @param string $name The name.
 					 */
@@ -89,7 +100,7 @@ class PortalFileWriterTest extends TestCase {
 			 */
 			public function find(...$args): object {
 				$args = LegacyObjectArgs::flatten(args: $args);
-				return new stdClass();
+				return PortalFileWriterTest::entity();
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
@@ -119,7 +130,7 @@ class PortalFileWriterTest extends TestCase {
 			 * @return object
 			 */
 			public function find(...$args): object {
-				return new stdClass();
+				return PortalFileWriterTest::entity();
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
