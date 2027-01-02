@@ -38,10 +38,12 @@ class PlainPropsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStringIsTrimmedAndAnythingElseFallsBack(): void {
-		$this->assertSame(expected: 'Zoek', actual: PlainProps::string(value: '  Zoek ', fallback: 'x'));
-		$this->assertSame(expected: 'x', actual: PlainProps::string(value: '   ', fallback: 'x'));
-		$this->assertSame(expected: 'x', actual: PlainProps::string(value: null, fallback: 'x'));
-		$this->assertSame(expected: 'x', actual: PlainProps::string(value: ['a'], fallback: 'x'));
-		$this->assertSame(expected: 'x', actual: PlainProps::string(value: 5, fallback: 'x'));
+		$props = new PlainProps();
+
+		$this->assertSame(expected: 'Zoek', actual: $props->string(value: '  Zoek ', fallback: 'x'));
+		$this->assertSame(expected: 'x', actual: $props->string(value: '   ', fallback: 'x'));
+		$this->assertSame(expected: 'x', actual: $props->string(value: null, fallback: 'x'));
+		$this->assertSame(expected: 'x', actual: $props->string(value: ['a'], fallback: 'x'));
+		$this->assertSame(expected: 'x', actual: $props->string(value: 5, fallback: 'x'));
 	}//end testAStringIsTrimmedAndAnythingElseFallsBack()
 }//end class

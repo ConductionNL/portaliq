@@ -187,6 +187,6 @@ class PlainSiteSearchTest extends TestCase {
 	 * @return PlainSiteSearch
 	 */
 	private function search(PlainSiteSearchReader $reader): PlainSiteSearch {
-		return new PlainSiteSearch($reader, new PlainSiteSearchResults(), PlainTestWords::for($this));
+		return new PlainSiteSearch($reader, new PlainSiteSearchResults(), PlainTestWords::for($this), new PlainProps());
 	}//end search()
 }//end class

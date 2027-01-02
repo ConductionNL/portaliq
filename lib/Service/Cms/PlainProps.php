@@ -27,7 +27,7 @@ namespace OCA\Portaliq\Service\Cms;
 *
  * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-site-search-works-without-javascript
  */
-final class PlainProps {
+class PlainProps {
 
 	/**
 	 * A prop as a trimmed string, else the fallback.
@@ -39,11 +39,16 @@ final class PlainProps {
 	 *
 	 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-site-search-works-without-javascript
 	 */
-	public static function string(mixed $value, string $fallback): string {
-		if (is_string($value) === true && trim($value) !== '') {
-			return trim($value);
+	public function string(mixed $value, string $fallback): string {
+		$text = '';
+		if (is_string($value) === true) {
+			$text = trim($value);
 		}
 
-		return $fallback;
+		if ($text === '') {
+			return $fallback;
+		}
+
+		return $text;
 	}//end string()
 }//end class

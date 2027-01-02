@@ -40,11 +40,11 @@ class PlainSiteSearchResults {
 	public const KINDS = ['page', 'news', 'subject', 'product', 'publication'];
 
 	/**
-	 * The method that reads the rows of each source.
+	 * The sources of a search, in the order their rows are listed.
 	 *
-	 * @var array<string, string>
+	 * @var array<int, string>
 	 */
-	private const READERS = ['content' => 'content', 'subjects' => 'subject', 'publications' => 'publication'];
+	private const SOURCES = ['content', 'subjects', 'publications'];
 
 	private const ID_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/';
 
@@ -60,14 +60,30 @@ class PlainSiteSearchResults {
 	 */
 	public function merge(array $answers, array $options=[]): array {
 		$rows = [];
-		foreach (self::READERS as $source => $reader) {
+		foreach (self::SOURCES as $source) {
 			foreach ($this->rowsOf(body: $answers[$source] ?? null) as $row) {
-				$rows[] = $this->{$reader}(row: $row, options: $options);
+				$rows[] = $this->rowOf(source: $source, row: ['row' => $row, 'options' => $options]);
 			}
 		}
 
 		return $this->distinct(rows: $rows);
 	}//end merge()
+
+	/**
+	 * One row of one source as `{kind, key, title, text, href}`, or null when it cannot be listed.
+	 *
+	 * @param string                                               $source The source the row came from.
+	 * @param array{row: mixed, options: array<string, mixed>}     $row    The row and the block's routes.
+	 *
+	 * @return array{kind: string, key: string, title: string, text: string, href: string}|null
+	 */
+	private function rowOf(string $source, array $row): ?array {
+		return match ($source) {
+			'content'  => $this->content(row: $row['row'], options: $row['options']),
+			'subjects' => $this->subject(row: $row['row'], options: $row['options']),
+			default    => $this->publication(row: $row['row'], options: $row['options']),
+		};
+	}//end rowOf()
 
 	/**
 	 * The rows without the ones that could not be read and without a repeated key.

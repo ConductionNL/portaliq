@@ -379,7 +379,7 @@ class PlainPageRendererTest extends TestCase {
 				new PlainPublicationSearch($this->publications, $words, new PlainDates()),
 				new PlainPublicationDetail($this->publications, $words, new PlainDates(), new PlainCategoryNames()),
 				new PlainPublicRecords($this->createMock(PublicRecordReaderInterface::class), $words),
-				new \OCA\Portaliq\Service\Cms\PlainSiteSearch($this->createMock(\OCA\Portaliq\Service\Cms\PlainSiteSearchReader::class), new \OCA\Portaliq\Service\Cms\PlainSiteSearchResults(), $words)
+				new \OCA\Portaliq\Service\Cms\PlainSiteSearch($this->createMock(\OCA\Portaliq\Service\Cms\PlainSiteSearchReader::class), new \OCA\Portaliq\Service\Cms\PlainSiteSearchResults(), $words, new \OCA\Portaliq\Service\Cms\PlainProps())
 			)
 		);
 	}//end renderer()

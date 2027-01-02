@@ -77,11 +77,13 @@ class PlainSiteSearch {
 	 * @param PlainSiteSearchReader  $reader  The three public reads.
 	 * @param PlainSiteSearchResults $results The merge of their answers.
 	 * @param IL10N                  $l10n    The words.
+	 * @param PlainProps             $props   The reads of the widget's props.
 	 */
 	public function __construct(
 		private readonly PlainSiteSearchReader $reader,
 		private readonly PlainSiteSearchResults $results,
 		private readonly IL10N $l10n,
+		private readonly PlainProps $props,
 	) {
 	}//end __construct()
 
@@ -134,7 +136,7 @@ class PlainSiteSearch {
 			'publications' => $props['publicationsEndpoint'],
 		];
 
-		return array_filter(array_map(fn (mixed $endpoint): string => PlainProps::string(value: $endpoint, fallback: ''), $named));
+		return array_filter(array_map(fn (mixed $endpoint): string => $this->props->string(value: $endpoint, fallback: ''), $named));
 	}//end endpoints()
 
 	/**
@@ -150,7 +152,7 @@ class PlainSiteSearch {
 
 		return [
 			'kind'   => 'search',
-			'title'  => PlainProps::string(value: $props['heading'] ?? null, fallback: ''),
+			'title'  => $this->props->string(value: $props['heading'] ?? null, fallback: ''),
 			'action' => $address->plainBase(),
 			'route'  => '/'.trim($context->route, '/'),
 			'portal' => $address->portalSlug(),
@@ -167,8 +169,8 @@ class PlainSiteSearch {
 	 */
 	private function formWords(array $props): array {
 		return [
-			'label'     => PlainProps::string(value: $props['inputLabel'] ?? null, fallback: $this->l10n->t('Search term')),
-			'submit'    => PlainProps::string(value: $props['submitLabel'] ?? null, fallback: $this->l10n->t('Search')),
+			'label'     => $this->props->string(value: $props['inputLabel'] ?? null, fallback: $this->l10n->t('Search term')),
+			'submit'    => $this->props->string(value: $props['submitLabel'] ?? null, fallback: $this->l10n->t('Search')),
 			'fullLabel' => $this->l10n->t('Open the full page'),
 		];
 	}//end formWords()
@@ -283,7 +285,7 @@ class PlainSiteSearch {
 
 		return [
 			'kind'    => $this->l10n->t(self::KINDS[$row['kind']] ?? $row['kind']),
-			'title'   => PlainProps::string(value: $row['title'], fallback: $this->l10n->t('Untitled')),
+			'title'   => $this->props->string(value: $row['title'], fallback: $this->l10n->t('Untitled')),
 			'href'    => $context->address->plain(route: $row['href'], extra: $extra),
 			'date'    => '',
 			'summary' => $row['text'],
