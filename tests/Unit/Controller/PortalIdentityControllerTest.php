@@ -78,7 +78,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['policy']->method('isOffered')->willReturn(false);
 		$this->doubles['accounts']->expects($this->never())->method('provision');
 
-		$response = $controller->register(email: 'ans@example.org');
+		$response = $this->asked(controller: $controller, params: ['email' => 'ans@example.org'])->register();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame(['error' => 'registration_off'], $response->getData());
@@ -91,7 +91,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['challenge']->method('accepts')->willReturn(false);
 		$this->doubles['accounts']->expects($this->never())->method('provision');
 
-		$response = $controller->register(email: 'ans@example.org', nonce: 'nonce-1', solution: 'nonsense');
+		$response = $this->asked(controller: $controller, params: ['email' => 'ans@example.org', 'nonce' => 'nonce-1', 'solution' => 'nonsense'])->register();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame(['error' => 'challenge_failed'], $response->getData());
@@ -122,17 +122,52 @@ class PortalIdentityControllerTest extends TestCase {
 			)
 			->willReturn(false);
 
-		$response = $controller->register(
-			email: 'ans@example.org',
-			nonce: 'nonce-1',
-			solution: '2016',
-			expiresAt: 1758300000,
-			signature: 'signature-1'
-		);
+		$response = $this->asked(controller: $controller, params: [
+			'email' => 'ans@example.org',
+			'nonce' => 'nonce-1',
+			'solution' => '2016',
+			'expiresAt' => 1758300000,
+			'signature' => 'signature-1'
+		])->register();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 
 	}//end testTheSignatureTheCallerSentReachesTheChallenge()
+
+	/**
+	 * The request fields arrive as the form sends them: an expiry as a numeric
+	 * string reaches the challenge as an integer, and a field that is not a
+	 * string (a list sent as `solution`) reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testRequestFieldsReachTheChallengeInTheirTypes(): void {
+		$controller = $this->controller(site: ['organisation' => 'gemeente-x']);
+		$this->doubles['policy']->method('isOffered')->willReturn(true);
+		$this->doubles['challenge']->expects($this->once())
+			->method('accepts')
+			->with(
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->identicalTo('nonce-1'),
+				$this->identicalTo(''),
+				$this->identicalTo(1758300000),
+				$this->identicalTo('signature-1')
+			)
+			->willReturn(false);
+
+		$response = $this->asked(controller: $controller, params: [
+			'email' => 'ans@example.org',
+			'nonce' => 'nonce-1',
+			'solution' => ['2016'],
+			'expiresAt' => '1758300000',
+			'signature' => 'signature-1',
+		])->register();
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+
+	}//end testRequestFieldsReachTheChallengeInTheirTypes()
 
 	public function testAnAddressOutsideTheAllowedDomainsCreatesNoAccount(): void {
 		$controller = $this->controller(site: ['organisation' => 'gemeente-x']);
@@ -141,7 +176,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['policy']->method('decide')->willReturn(['accepted' => false, 'reason' => 'domain_not_allowed', 'status' => '']);
 		$this->doubles['accounts']->expects($this->never())->method('provision');
 
-		$response = $controller->register(email: 'ans@example.org');
+		$response = $this->asked(controller: $controller, params: ['email' => 'ans@example.org'])->register();
 
 		$this->assertSame(['error' => 'domain_not_allowed'], $response->getData());
 
@@ -154,7 +189,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['policy']->method('decide')->willReturn(['accepted' => true, 'reason' => 'approval', 'status' => 'pending']);
 		$this->doubles['accounts']->method('provision')->willReturn(['subjectRef' => 'subject-1', 'isNew' => true, 'status' => 'pending']);
 
-		$data = $controller->register(email: 'ans@example.org')->getData();
+		$data = $this->asked(controller: $controller, params: ['email' => 'ans@example.org'])->register()->getData();
 
 		$this->assertSame('pending', $data['status']);
 		$this->assertSame('approval', $data['awaiting']);
@@ -175,7 +210,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$controller = $this->controller(site: null);
 		$this->doubles['policy']->expects($this->never())->method('isOffered');
 
-		$response = $controller->register(email: 'ans@example.org');
+		$response = $this->asked(controller: $controller, params: ['email' => 'ans@example.org'])->register();
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['error' => 'portal_not_found'], $response->getData());
@@ -190,7 +225,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['contacts']->expects($this->never())->method('holdForRegistration');
 		$this->doubles['activation']->expects($this->never())->method('issue');
 
-		$response = $controller->register(email: 'ans@example.org', displayName: 'Ans', contactInvitation: 'invite-1');
+		$response = $this->asked(controller: $controller, params: ['email' => 'ans@example.org', 'displayName' => 'Ans', 'contactInvitation' => 'invite-1'])->register();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'refused'], $response->getData());
@@ -215,8 +250,8 @@ class PortalIdentityControllerTest extends TestCase {
 			->with('invite-secret', 'subject-1', 'gemeente-x')
 			->willReturn(true);
 
-		$data = $controller->register(email: 'ans@example.org', contactInvitation: 'invite-secret')->getData();
-		$controller->register(email: 'bob@example.org');
+		$data = $this->asked(controller: $controller, params: ['email' => 'ans@example.org', 'contactInvitation' => 'invite-secret'])->register()->getData();
+		$this->asked(controller: $controller, params: ['email' => 'bob@example.org'])->register();
 
 		$this->assertSame('pending', $data['status']);
 
@@ -248,7 +283,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['references']->method('admitsReference')->willReturn(false);
 		$this->doubles['references']->expects($this->never())->method('issue');
 
-		$response = $controller->requestReferenceLink(register: 'portaliq', schema: 'portalCaseType', caseType: 'vergunning', caseReference: 'ZAAK-1', email: 'ans@example.org');
+		$response = $this->asked(controller: $controller, params: ['register' => 'portaliq', 'schema' => 'portalCaseType', 'caseType' => 'vergunning', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org'])->requestReferenceLink();
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['error' => 'route_not_offered'], $response->getData());
@@ -269,7 +304,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['caseTypes']->expects($this->never())->method('readCaseType');
 		$this->doubles['references']->expects($this->never())->method('issue');
 
-		$response = $controller->requestReferenceLink(register: 'andere-gemeente', schema: 'zaak', caseType: 'vergunning', caseReference: 'ZAAK-1', email: 'ans@example.org');
+		$response = $this->asked(controller: $controller, params: ['register' => 'andere-gemeente', 'schema' => 'zaak', 'caseType' => 'vergunning', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org'])->requestReferenceLink();
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['error' => 'route_not_offered'], $response->getData());
@@ -287,7 +322,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['bindings']->expects($this->never())->method('caseTypeIsInPortalScope');
 		$this->doubles['caseTypes']->expects($this->never())->method('readCaseType');
 
-		$response = $controller->requestReferenceLink(register: 'portaliq', schema: 'portalCaseType', caseType: 'melding', caseReference: 'ZAAK-1', email: 'ans@example.org');
+		$response = $this->asked(controller: $controller, params: ['register' => 'portaliq', 'schema' => 'portalCaseType', 'caseType' => 'melding', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org'])->requestReferenceLink();
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['error' => 'portal_not_found'], $response->getData());
@@ -300,7 +335,7 @@ class PortalIdentityControllerTest extends TestCase {
 			->willReturn(null);
 		$this->doubles['mailer']->expects($this->never())->method('send');
 
-		$response = $controller->requestReferenceLink(register: 'portaliq', schema: 'portalCaseType', caseType: 'melding', caseReference: 'ZAAK-1', email: 'ans@example.org');
+		$response = $this->asked(controller: $controller, params: ['register' => 'portaliq', 'schema' => 'portalCaseType', 'caseType' => 'melding', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org'])->requestReferenceLink();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'refused'], $response->getData());
@@ -315,13 +350,15 @@ class PortalIdentityControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutOfScopeAndAccountOnlyAnswerTheSame(): void {
-		$outside = $this->controller(site: ['organisation' => 'gemeente-x', 'slug' => 'gemeente-x'], inScope: false)
-			->requestReferenceLink(register: 'andere-gemeente', schema: 'zaak', caseType: 'vergunning', caseReference: 'ZAAK-1', email: 'ans@example.org');
+		$outside = $this->asked(
+			controller: $this->controller(site: ['organisation' => 'gemeente-x', 'slug' => 'gemeente-x'], inScope: false),
+			params: ['register' => 'andere-gemeente', 'schema' => 'zaak', 'caseType' => 'vergunning', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org']
+		)->requestReferenceLink();
 
 		$declared = $this->controller(site: ['organisation' => 'gemeente-x', 'slug' => 'gemeente-x']);
 		$this->doubles['caseTypes']->method('readCaseType')->willReturn(['portalIdentityKind' => ['account']]);
 		$this->doubles['references']->method('admitsReference')->willReturn(false);
-		$accountOnly = $declared->requestReferenceLink(register: 'portaliq', schema: 'portalCaseType', caseType: 'vergunning', caseReference: 'ZAAK-1', email: 'ans@example.org');
+		$accountOnly = $this->asked(controller: $declared, params: ['register' => 'portaliq', 'schema' => 'portalCaseType', 'caseType' => 'vergunning', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org'])->requestReferenceLink();
 
 		$this->assertSame($accountOnly->getStatus(), $outside->getStatus());
 		$this->assertSame($accountOnly->getData(), $outside->getData());
@@ -352,7 +389,7 @@ class PortalIdentityControllerTest extends TestCase {
 			)
 			->willReturn(true);
 
-		$data = $controller->requestReferenceLink(register: 'portaliq', schema: 'portalCaseType', caseType: 'melding', caseReference: 'ZAAK-1', email: 'ans@example.org')->getData();
+		$data = $this->asked(controller: $controller, params: ['register' => 'portaliq', 'schema' => 'portalCaseType', 'caseType' => 'melding', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org'])->requestReferenceLink()->getData();
 
 		$this->assertTrue($data['sent']);
 		$this->assertStringNotContainsString('secret-1', (string)json_encode($data));
@@ -373,7 +410,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['references']->method('issue')->willReturn(['token' => 'secret-1', 'expiresAt' => '2026-09-19T09:00:00+00:00']);
 		$this->doubles['mailer']->method('send')->willReturn(false);
 
-		$response = $controller->requestReferenceLink(register: 'portaliq', schema: 'portalCaseType', caseType: 'melding', caseReference: 'ZAAK-1', email: 'ans@example.org');
+		$response = $this->asked(controller: $controller, params: ['register' => 'portaliq', 'schema' => 'portalCaseType', 'caseType' => 'melding', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org'])->requestReferenceLink();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['sent' => true, 'expiresAt' => '2026-09-19T09:00:00+00:00'], $response->getData());
@@ -386,7 +423,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['references']->method('admitsReference')->willReturn(true);
 		$this->doubles['references']->method('issue')->willReturn(['token' => 'secret-1', 'expiresAt' => '2026-09-19T09:00:00+00:00']);
 
-		$data = $controller->requestReferenceLink(register: 'portaliq', schema: 'portalCaseType', caseType: 'melding', caseReference: 'ZAAK-1', email: 'ans@example.org')->getData();
+		$data = $this->asked(controller: $controller, params: ['register' => 'portaliq', 'schema' => 'portalCaseType', 'caseType' => 'melding', 'caseReference' => 'ZAAK-1', 'email' => 'ans@example.org'])->requestReferenceLink()->getData();
 
 		$this->assertTrue($data['sent']);
 		$this->assertArrayNotHasKey('token', $data);
@@ -543,7 +580,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['references']->method('admitsReference')->willReturn(true);
 		$this->doubles['references']->method('issue')->willReturn(['token' => 'secret-1', 'expiresAt' => '2026-09-29T09:00:00+00:00']);
 		$this->doubles['mailer']->method('send')->willReturn(true);
-		$matched = $sent->requestReferenceLink(register: 'dossiq', schema: 'caseType', caseType: 'melding', caseReference: 'Z-2026-0042', email: 'anna@example.nl');
+		$matched = $this->asked(controller: $sent, params: ['register' => 'dossiq', 'schema' => 'caseType', 'caseType' => 'melding', 'caseReference' => 'Z-2026-0042', 'email' => 'anna@example.nl'])->requestReferenceLink();
 
 		$this->linkable = null;
 		$refused = $this->controller(site: ['organisation' => 'gemeente-x', 'slug' => 'gemeente-x']);
@@ -552,7 +589,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['references']->method('nominalExpiry')->willReturn('2026-09-29T09:00:00+00:00');
 		$this->doubles['references']->expects($this->never())->method('issue');
 		$this->doubles['mailer']->expects($this->never())->method('send');
-		$mismatched = $refused->requestReferenceLink(register: 'dossiq', schema: 'caseType', caseType: 'melding', caseReference: 'Z-2026-0042', email: 'mallory@example.nl');
+		$mismatched = $this->asked(controller: $refused, params: ['register' => 'dossiq', 'schema' => 'caseType', 'caseType' => 'melding', 'caseReference' => 'Z-2026-0042', 'email' => 'mallory@example.nl'])->requestReferenceLink();
 
 		$this->assertSame($matched->getStatus(), $mismatched->getStatus());
 		$this->assertSame($matched->getData(), $mismatched->getData());
@@ -581,7 +618,7 @@ class PortalIdentityControllerTest extends TestCase {
 			)
 			->willReturn(['token' => 'secret-1', 'expiresAt' => '2026-09-29T09:00:00+00:00']);
 
-		$controller->requestReferenceLink(register: 'dossiq', schema: 'caseType', caseType: 'melding', caseReference: 'Z-2026-0042', email: 'anna@example.nl');
+		$this->asked(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'caseType', 'caseType' => 'melding', 'caseReference' => 'Z-2026-0042', 'email' => 'anna@example.nl'])->requestReferenceLink();
 
 	}//end testAnIssuedLinkRecordsTheCaseCollectionItOpens()
 
@@ -721,7 +758,7 @@ class PortalIdentityControllerTest extends TestCase {
 			)
 			->willReturn(true);
 
-		$data = $controller->register(email: 'ans@example.org')->getData();
+		$data = $this->asked(controller: $controller, params: ['email' => 'ans@example.org'])->register()->getData();
 
 		$this->assertSame(['status' => 'pending', 'awaiting' => 'activation'], $data);
 		$this->assertStringNotContainsString('activation-secret', (string)json_encode($data));
@@ -743,7 +780,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['activation']->expects($this->once())->method('issue')->with($this->equalTo('subject-1'))->willReturn(null);
 		$this->doubles['mailer']->expects($this->never())->method('send');
 
-		$data = $controller->register(email: 'ans@example.org')->getData();
+		$data = $this->asked(controller: $controller, params: ['email' => 'ans@example.org'])->register()->getData();
 
 		$this->assertSame(['status' => 'pending', 'awaiting' => 'activation'], $data);
 
@@ -763,7 +800,7 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->doubles['activation']->expects($this->never())->method('issue');
 		$this->doubles['mailer']->expects($this->never())->method('send');
 
-		$controller->register(email: 'ans@example.org');
+		$this->asked(controller: $controller, params: ['email' => 'ans@example.org'])->register();
 
 	}//end testUnderApprovalNoActivationLinkIsMinted()
 
@@ -840,6 +877,20 @@ class PortalIdentityControllerTest extends TestCase {
 		$this->assertSame('gemeente-x', $this->resolvedSlug);
 
 	}//end testThePortalTheSpaNamesIsTheOneResolved()
+
+	/**
+	 * Give the controller the request fields the next call reads.
+	 *
+	 * @param PortalIdentityController $controller The controller under test.
+	 * @param array<string, mixed>     $params     The request fields.
+	 *
+	 * @return PortalIdentityController The same controller.
+	 */
+	private function asked(PortalIdentityController $controller, array $params): PortalIdentityController {
+		$this->params = $params;
+		return $controller;
+
+	}//end asked()
 
 	/**
 	 * The controller over doubles, all of which can only answer methods the
