@@ -201,12 +201,14 @@ class ClientTeamController extends Controller implements PortalProtected {
 		$tenant       = $context['tenant'];
 		$invited      = $this->team->invite(
 			actor: $context['actor'],
-			organisation: $organisation,
-			tenant: $tenant,
-			email: $email,
-			role: $role,
-			seatsInUse: (count($context['team']) + $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $tenant)),
-			seatLimit: $this->seatLimitOf(context: $context)
+			invitation: [
+				'organisation' => $organisation,
+				'tenant' => $tenant,
+				'email' => $email,
+				'role' => $role,
+				'seatsInUse' => (count($context['team']) + $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $tenant)),
+				'seatLimit' => $this->seatLimitOf(context: $context),
+			]
 		);
 		if ($invited['result'] !== ClientTeamService::INVITED) {
 			return $this->answer(result: $invited['result']);
