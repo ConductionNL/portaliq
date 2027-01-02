@@ -155,21 +155,30 @@ class PortalRecordHeadBadges {
 	 * @return array<string, mixed> Per value its label, or its labels per language.
 	 */
 	private function values(array $values): array {
-		$out = [];
-		foreach ($values as $value => $label) {
-			$key  = $this->text(value: $value);
-			$word = $this->word(label: $label);
-			if ($key !== '' && $word !== null) {
-				$out[$key] = $word;
-			}
+		return PortalTextWords::capped(
+			values: $values,
+			max: self::MAX_VALUES,
+			entry: fn (mixed $value, mixed $label): ?array => $this->badgeEntry(value: $value, label: $label)
+		);
+	}//end values()
 
-			if (count($out) === self::MAX_VALUES) {
-				break;
-			}
+	/**
+	 * One value's key and worded label, or null when it has no key or no label.
+	 *
+	 * @param mixed $value The value as written.
+	 * @param mixed $label The label as written.
+	 *
+	 * @return array{key: string, word: string|array<string, string>}|null
+	 */
+	private function badgeEntry(mixed $value, mixed $label): ?array {
+		$key  = $this->text(value: $value);
+		$word = $this->word(label: $label);
+		if ($key === '' || $word === null) {
+			return null;
 		}
 
-		return $out;
-	}//end values()
+		return ['key' => $key, 'word' => $word];
+	}//end badgeEntry()
 
 	/**
 	 * One label: a text, or texts per language tag; null when nothing is left.
