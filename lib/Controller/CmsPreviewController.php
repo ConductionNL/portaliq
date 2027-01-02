@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
-use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\PageEditAccessInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Service\Cms\PreviewAccounts;
 use OCA\Portaliq\Service\Cms\PreviewPage;
@@ -43,7 +43,7 @@ class CmsPreviewController extends Controller {
 	 * @param string                     $appName    The app id.
 	 * @param IRequest                   $request    The request.
 	 * @param PortalResolverInterface    $resolver   Resolves the serving portal, as the content API does.
-	 * @param PageEditorServiceInterface $pageEditor Decides whether this caller may edit.
+	 * @param PageEditAccessInterface $pageEditor Decides whether this caller may edit.
 	 * @param PreviewAccounts            $accounts   The accounts the portal offers for preview.
 	 * @param PreviewPage                $preview    Reads a Mijn page as an offered account, read only and audited.
 	 * @param IUserSession               $session    The editor asking, for the audit record.
@@ -52,7 +52,7 @@ class CmsPreviewController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly PortalResolverInterface $resolver,
-		private readonly PageEditorServiceInterface $pageEditor,
+		private readonly PageEditAccessInterface $pageEditor,
 		private readonly PreviewAccounts $accounts,
 		private readonly PreviewPage $preview,
 		private readonly IUserSession $session,

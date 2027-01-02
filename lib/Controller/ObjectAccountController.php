@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 use OCA\Portaliq\Service\Identity\ObjectAccountService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -146,7 +146,7 @@ class ObjectAccountController extends Controller {
 	private function openPortal(string $portal): string {
 		$user = $this->userSession->getUser();
 		$slug = $this->service->availablePortal(slug: $portal);
-		if ($user === null || $slug === '' || $this->actionAuth->can(user: $user, action: StaffAction::PROVISION) === false) {
+		if ($user === null || $slug === '' || $this->actionAuth->can(user: $user, action: ProvisionStaffAction::PROVISION) === false) {
 			return '';
 		}
 
@@ -216,7 +216,7 @@ class ObjectAccountController extends Controller {
 		}
 
 		try {
-			$this->actionAuth->requireAction(user: $user, action: StaffAction::PROVISION);
+			$this->actionAuth->requireAction(user: $user, action: ProvisionStaffAction::PROVISION);
 		} catch (OCSForbiddenException $exception) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}

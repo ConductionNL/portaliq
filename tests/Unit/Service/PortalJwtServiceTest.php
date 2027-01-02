@@ -26,12 +26,8 @@ class PortalJwtServiceTest extends TestCase {
 	public function testRoundTripReturnsClaims(): void {
 		$jwt = new PortalJwtService(self::SECRET);
 		$token = $jwt->createSession(
-			subjectRef: 'supplier-1',
-			audience: 'supplier',
-			organisation: 'gemeente-x',
-			jti: 'jti-1',
-			trust: 'EH3',
-			roles: ['supplier:read']
+			subject: ['subjectRef' => 'supplier-1', 'audience' => 'supplier', 'organisation' => 'gemeente-x', 'jti' => 'jti-1'],
+			options: ['trust' => 'EH3', 'roles' => ['supplier:read']]
 		);
 
 		$claims = $jwt->validate($token);
@@ -55,23 +51,20 @@ class PortalJwtServiceTest extends TestCase {
 	public function testTheWayInIsSignedButNeverAsNextcloud(): void {
 		$jwt = new PortalJwtService(self::SECRET);
 
-		$digid = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j1', context: ['wayIn' => 'digid']));
+		$digid = $jwt->validate($jwt->createSession(subject: ['subjectRef' => 's', 'audience' => 'client', 'organisation' => 'o', 'jti' => 'j1'], options: ['context' => ['wayIn' => 'digid']]));
 		$this->assertSame('digid', $digid['wayIn']);
 
-		$forged = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j2', context: ['wayIn' => 'nextcloud']));
+		$forged = $jwt->validate($jwt->createSession(subject: ['subjectRef' => 's', 'audience' => 'client', 'organisation' => 'o', 'jti' => 'j2'], options: ['context' => ['wayIn' => 'nextcloud']]));
 		$this->assertArrayNotHasKey('wayIn', $forged);
 
-		$none = $jwt->validate($jwt->createSession(subjectRef: 's', audience: 'client', organisation: 'o', jti: 'j3'));
+		$none = $jwt->validate($jwt->createSession(subject: ['subjectRef' => 's', 'audience' => 'client', 'organisation' => 'o', 'jti' => 'j3']));
 		$this->assertArrayNotHasKey('wayIn', $none);
 	}//end testTheWayInIsSignedButNeverAsNextcloud()
 
 	public function testTamperedPayloadIsRejected(): void {
 		$jwt = new PortalJwtService(self::SECRET);
 		$token = $jwt->createSession(
-			subjectRef: 'supplier-1',
-			audience: 'supplier',
-			organisation: 'gemeente-x',
-			jti: 'jti-1'
+			subject: ['subjectRef' => 'supplier-1', 'audience' => 'supplier', 'organisation' => 'gemeente-x', 'jti' => 'jti-1']
 		);
 
 		// Flip the middle (claims) segment.
@@ -87,10 +80,7 @@ class PortalJwtServiceTest extends TestCase {
 		$minter = new PortalJwtService(self::SECRET);
 		$verifier = new PortalJwtService('a-completely-different-secret-000');
 		$token = $minter->createSession(
-			subjectRef: 'supplier-1',
-			audience: 'supplier',
-			organisation: 'gemeente-x',
-			jti: 'jti-1'
+			subject: ['subjectRef' => 'supplier-1', 'audience' => 'supplier', 'organisation' => 'gemeente-x', 'jti' => 'jti-1']
 		);
 
 		$this->expectException(RuntimeException::class);
@@ -101,13 +91,8 @@ class PortalJwtServiceTest extends TestCase {
 	public function testExpiredTokenIsRejected(): void {
 		$jwt = new PortalJwtService(self::SECRET);
 		$token = $jwt->createSession(
-			subjectRef: 'supplier-1',
-			audience: 'supplier',
-			organisation: 'gemeente-x',
-			jti: 'jti-1',
-			trust: '',
-			roles: [],
-			ttl: -10
+			subject: ['subjectRef' => 'supplier-1', 'audience' => 'supplier', 'organisation' => 'gemeente-x', 'jti' => 'jti-1'],
+			options: ['trust' => '', 'roles' => [], 'ttl' => -10]
 		);
 
 		$this->expectException(RuntimeException::class);

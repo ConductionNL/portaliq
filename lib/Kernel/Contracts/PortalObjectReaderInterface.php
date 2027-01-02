@@ -173,25 +173,17 @@ interface PortalObjectReaderInterface {
 	 * The declared `filter` narrows, a row of another tenant is dropped, and
 	 * the field whitelist shapes every row.
 	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $organisation The tenant of the session (may be empty).
-	 * @param int $limit The most rows to read.
-	 * @param mixed $fields Optional projection whitelist; null = full row.
-	 * @param array<string, mixed> $filter The collection's declared narrowing filter.
+	 * @param array<string, string> $target The register and schema slugs, and `organisation`, the tenant of the
+	 *        session (optional, may be empty).
+	 * @param array<string, mixed>  $read   Optional `limit` (the most rows to read, default 200), `fields` (a
+	 *        projection whitelist; null or absent = full row) and `filter` (the collection's declared narrowing
+	 *        filter, default none).
 	 *
 	 * @return array<int, array<string, mixed>> The rows, or [] when OpenRegister is absent or the read failed.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-anonymous-collection-shows-what-the-public-may-read
 	 */
-	public function readPublicCollection(
-		string $register,
-		string $schema,
-		string $organisation = '',
-		int $limit = 200,
-		mixed $fields = null,
-		array $filter = [],
-	): array;
+	public function readPublicCollection(array $target, array $read = []): array;
 
 	/**
 	 * Resolve the OWNERSHIP scope value for a subject on a collection/action —

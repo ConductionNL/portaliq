@@ -82,6 +82,34 @@ class SessionControllerTest extends TestCase {
 
 	}//end testIndexCarriesWhenTheSessionEndsForASignedInResident()
 
+	/**
+	 * The signed-in answer is built from three parts (identity, profile, session
+	 * times); joined with array union, the keys must keep their order and none
+	 * may be dropped.
+	 */
+	public function testIndexAnswersEverySignedInKeyInItsOrder(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT + ['branch' => 'b-7', 'branchRestricted' => true]);
+		$session->method('sessionTimes')->willReturn(['expiresAt' => 1000900, 'hardExpiresAt' => 1028800, 'idleTimeout' => 900]);
+
+		$data = $this->controller(session: $session)->index()->getData();
+
+		$this->assertSame(
+			[
+				'authenticated', 'subjectRef', 'displayName', 'audience', 'organisation', 'trust',
+				'branch', 'branchRestricted',
+				'contactPrompt', 'email', 'organisationName', 'organisationFacts',
+				'previousLoginAt', 'salutation', 'salutations',
+				'expiresAt', 'hardExpiresAt', 'idleTimeout',
+			],
+			array_keys($data)
+		);
+		$this->assertSame('b-7', $data['branch']);
+		$this->assertTrue($data['branchRestricted']);
+		$this->assertSame('', $data['email']);
+
+	}//end testIndexAnswersEverySignedInKeyInItsOrder()
+
 	public function testIndexReturns401ForAnInvalidBearer(): void {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(null);

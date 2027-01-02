@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
@@ -41,7 +42,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 
 /**
  * Provisioning and withdrawal of portal accounts by staff.
@@ -52,7 +53,7 @@ class PortalAccountAdminController extends Controller {
 	/**
 	 * The ADR-023 action both methods are gated by.
 	 */
-	public const ACTION_PROVISION = StaffAction::PROVISION;
+	public const ACTION_PROVISION = ProvisionStaffAction::PROVISION;
 
 	/**
 	 * Constructor.
@@ -109,15 +110,26 @@ class PortalAccountAdminController extends Controller {
 		bool $verifiedEmail = false,
 		string $displayName = '',
 	): JSONResponse {
+		$ask = compact('audience', 'organisation', 'identityType', 'identityRef', 'email', 'verifiedEmail', 'displayName');
+
+		return $this->provisionAsClerk(ask: $ask);
+	}//end provision()
+
+	/**
+	 * Refuse a caller who may not provision, else provision the ask for them.
+	 *
+	 * @param array<string, mixed> $ask The audience, organisation, identity, email, verified flag and display name.
+	 *
+	 * @return JSONResponse The account, or the refusal.
+	 */
+	private function provisionAsClerk(array $ask): JSONResponse {
 		$user = $this->provisioningClerk();
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
 
-		$ask = compact('audience', 'organisation', 'identityType', 'identityRef', 'email', 'verifiedEmail', 'displayName');
-
 		return $this->provisionedFor(user: $user, ask: $ask);
-	}//end provision()
+	}//end provisionAsClerk()
 
 	/**
 	 * Provision the pending account for an ask and answer with it, or with a refusal.
@@ -128,7 +140,7 @@ class PortalAccountAdminController extends Controller {
 	 * @return JSONResponse The account, or 400 when it was refused.
 	 */
 	private function provisionedFor(IUser $user, array $ask): JSONResponse {
-		$account = $this->accounts->provision(
+		$account = $this->accounts->provision(run: new AccountProvisionRun(
 			audience: $ask['audience'],
 			organisation: $ask['organisation'],
 			identityType: $ask['identityType'],
@@ -137,7 +149,7 @@ class PortalAccountAdminController extends Controller {
 			verifiedEmail: $ask['verifiedEmail'],
 			provisionedBy: $user->getUID(),
 			displayName: $ask['displayName']
-		);
+		));
 		if ($account === null) {
 			return new JSONResponse(['error' => 'refused'], Http::STATUS_BAD_REQUEST);
 		}

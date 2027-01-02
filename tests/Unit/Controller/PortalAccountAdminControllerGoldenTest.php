@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Controller\PortalAccountAdminController;
 use OCA\Portaliq\Service\ActionAuthService;
 use OCA\Portaliq\Service\Identity\EmailLink\SignInAddressChange;
@@ -205,6 +206,12 @@ class PortalAccountAdminControllerGoldenTest extends TestCase {
 		$mock->method($method)->willReturnCallback(function (mixed ...$args) use ($names, $method, $answer): mixed {
 			$named = [];
 			foreach ($args as $i => $value) {
+				if ($value instanceof AccountProvisionRun) {
+					// The recording names each field of the provisioned row, as the call once did.
+					$named += ['audience' => $value->audience, 'organisation' => $value->organisation, 'identityType' => $value->identityType, 'identityRef' => $value->identityRef, 'email' => $value->email, 'verifiedEmail' => $value->verifiedEmail, 'provisionedBy' => $value->provisionedBy, 'displayName' => $value->displayName];
+					continue;
+				}
+
 				$named[$names[$i] ?? (string)$i] = ($value instanceof IUser) ? 'user:' . $value->getUID() : $value;
 			}
 

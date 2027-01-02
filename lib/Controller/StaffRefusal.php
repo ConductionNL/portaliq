@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -65,7 +65,7 @@ class StaffRefusal {
 		}
 
 		try {
-			$this->actionAuth->requireAction(user: $user, action: StaffAction::PROVISION);
+			$this->actionAuth->requireAction(user: $user, action: ProvisionStaffAction::PROVISION);
 		} catch (OCSForbiddenException $exception) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}

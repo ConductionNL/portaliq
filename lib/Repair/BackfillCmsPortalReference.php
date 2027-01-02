@@ -33,19 +33,15 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Repair;
 
-use OCA\Portaliq\Kernel\Contracts\PortalRegisterContextInterface;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Assigns the only portal to content that has none.
  *
  * @spec openspec/changes/archive/2026-10-09-portal-cms-content-model/tasks.md#task-4
  */
-class BackfillCmsPortalReference implements IRepairStep {
+class BackfillCmsPortalReference extends RegisterRepairStep {
 	use ObjectServiceLookup;
 	use SchemaRowAccess;
 
@@ -85,20 +81,6 @@ class BackfillCmsPortalReference implements IRepairStep {
 	 * Logged when an object cannot be written.
 	 */
 	private const WRITE_FAILED_LOG = 'Portaliq: content could not be given its portal';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param ContainerInterface    $container Resolves OpenRegister's object service, which may be absent.
-	 * @param PortalRegisterContextInterface $context   Points the object service at a schema.
-	 * @param LoggerInterface       $logger    Names an object that could not be written.
-	 */
-	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly PortalRegisterContextInterface $context,
-		private readonly LoggerInterface $logger,
-	) {
-	}//end __construct()
 
 	/**
 	 * The step's name.

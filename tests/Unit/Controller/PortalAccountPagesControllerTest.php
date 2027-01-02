@@ -12,7 +12,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Controller\PortalAccountPagesController;
 use OCA\Portaliq\Kernel\Contracts\AccountHiddenPagesInterface;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -89,7 +89,7 @@ class PortalAccountPagesControllerTest extends TestCase {
 	public function testTheProvisionActionIsTheOneRequired(): void {
 		$this->signedIn();
 		$this->actionAuth->expects($this->once())->method('requireAction')
-			->with($this->isInstanceOf(IUser::class), StaffAction::PROVISION);
+			->with($this->isInstanceOf(IUser::class), ProvisionStaffAction::PROVISION);
 		$this->pages->method('accountBySubjectRef')->with('ref-1')->willReturn(self::ACCOUNT);
 		$this->pages->method('listFor')->with(self::ACCOUNT)
 			->willReturn([['page' => 'pipelinq:invoices', 'hidden' => true]]);

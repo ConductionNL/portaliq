@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\PageEditAccessInterface;
 use OCA\Portaliq\Kernel\Contracts\SharedBlockPlacementsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -42,14 +42,14 @@ class SharedBlockController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                       $request    The request.
-	 * @param PageEditorServiceInterface     $pageEditor Who may edit pages, and so blocks.
+	 * @param PageEditAccessInterface $pageEditor Who may edit pages, and so blocks.
 	 * @param SharedBlockPlacementsInterface $placements The pages that place a block.
 	 *
 	 * @spec openspec/changes/site-shared-page-blocks/tasks.md#t06
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly PageEditorServiceInterface $pageEditor,
+		private readonly PageEditAccessInterface $pageEditor,
 		private readonly SharedBlockPlacementsInterface $placements,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

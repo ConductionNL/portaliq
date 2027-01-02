@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Staff actions that more than one component checks
+ * The staff action that answers access requests
  *
  * @category Kernel
  * @package  OCA\Portaliq\Kernel
@@ -25,24 +25,14 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Kernel;
 
 /**
- * The names of the staff actions that services check as well as the controllers that guard them.
+ * The staff action that answers access requests.
  *
  * @spec exclude Structural constants, no functional requirement.
  */
-final class StaffAction {
-
-	/**
-	 * The action that may measure and record the audit.
-	 */
-	public const MEASURE_ACCESSIBILITY = 'portal.measure-accessibility';
+final class AccessRequestStaffAction {
 
 	/**
 	 * The ADR-023 action every method is gated by.
 	 */
 	public const ANSWER_ACCESS_REQUEST = 'portal.answer-access-request';
-
-	/**
-	 * The ADR-023 action both methods are gated by.
-	 */
-	public const PROVISION = 'portal.provision';
 }//end class
