@@ -106,6 +106,8 @@ class CollectionDetailActionKey {
 		$card['buttonTemplate'] = trim($button);
 		$card['secondary']      = $this->secondary(declared: ($declared['secondary'] ?? null));
 		$card['labels']         = $this->wordsPerLanguage(declared: ($declared['labels'] ?? null), projected: $projected);
+		// Only a literal true shows the form open on the card (REQ-CPL-002).
+		$card['open'] = (($declared['open'] ?? null) === true) ? true : null;
 		return $this->withoutEmpty(values: $card);
 	}//end card()
 

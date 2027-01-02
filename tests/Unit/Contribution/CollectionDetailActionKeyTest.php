@@ -60,6 +60,21 @@ class CollectionDetailActionKeyTest extends TestCase {
 	}//end testAWellFormedCardStays()
 
 	/**
+	 * A card may ask to show its form open; only a literal true counts.
+	 *
+	 * @return void
+	 */
+	public function testACardMayAskForItsFormOpen(): void {
+		$key = new CollectionDetailActionKey();
+		$open = $key->normalise(collection: ['fields' => ['grossAmount'], 'detailAction' => self::PAY + ['open' => true]]);
+		$this->assertTrue(condition: $open['detailAction']['open']);
+		foreach ([false, 'true', 1, []] as $declared) {
+			$card = $key->normalise(collection: ['fields' => ['grossAmount'], 'detailAction' => self::PAY + ['open' => $declared]])['detailAction'];
+			$this->assertArrayNotHasKey('open', $card);
+		}
+	}//end testACardMayAskForItsFormOpen()
+
+	/**
 	 * A card without a valid action or button text goes whole; a heading or
 	 * line with a place, or too long, goes alone.
 	 *
