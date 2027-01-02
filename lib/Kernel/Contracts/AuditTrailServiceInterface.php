@@ -74,10 +74,7 @@ interface AuditTrailServiceInterface {
 	 * Record one audit fact. NEVER throws.
 	 *
 	 * @param string $verb One of self::VERBS.
-	 * @param array{subjectRef: string, organisation: string, register: string, schema: string, id: string, jti?: string, appId?: string, detail?: array<string, string>} $fact
-	 *        The fact: subject and tenant, target register, schema and object
-	 *        id; optionally the session's token id, the contributing app id
-	 *        and what changed.
+	 * @param array<string, mixed> $fact The fact: subjectRef, organisation, register, schema, id; optional jti, appId, detail.
 	 *
 	 * @return void
 	 *

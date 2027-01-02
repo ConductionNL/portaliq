@@ -278,7 +278,8 @@ class GuestActionControllerTest extends TestCase {
 		$recorded = [];
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->method('record')->willReturnCallback(
-			function (...$args) use (&$recorded): void {
+			function (string $verb, array $fact) use (&$recorded): void {
+				$args = [$verb, $fact['subjectRef'] ?? '', $fact['organisation'] ?? '', $fact['register'] ?? '', $fact['schema'] ?? '', $fact['id'] ?? '', $fact['jti'] ?? '', $fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, $fact['detail'] ?? []];
 				$recorded[] = $args;
 			}
 		);

@@ -106,13 +106,7 @@ class AuditTrailService implements AuditTrailServiceInterface {
 	 * Record one audit fact. NEVER throws.
 	 *
 	 * @param string $verb One of self::VERBS.
-	 * @param array{subjectRef: string, organisation: string, register: string, schema: string, id: string, jti?: string, appId?: string, detail?: array<string, string>} $fact
-	 *        The fact: the subject the event belongs to and its tenant, the
-	 *        target register (or the app id of a forwarded action), schema (or
-	 *        the action id) and object id (may be empty for session events);
-	 *        optionally the acting session's token id, the contributing app id
-	 *        (default this app) and what changed, when the verb needs it (an
-	 *        `audience` row: `from` and `to`).
+	 * @param array<string, mixed> $fact The fact: subjectRef, organisation, register, schema, id; optional jti, appId, detail.
 	 *
 	 * @return void
 	 *

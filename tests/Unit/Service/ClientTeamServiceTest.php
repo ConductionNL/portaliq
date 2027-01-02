@@ -138,8 +138,8 @@ class ClientTeamServiceTest extends TestCase {
 	public function testTheAuditNamesTheRoleTheInvitedColleagueGets(): void {
 		$details = [];
 		$this->roster->method('invite')->willReturn('n1');
-		$this->audit->method('record')->willReturnCallback(function (...$args) use (&$details): void {
-			$details[] = $args['detail'] ?? end($args);
+		$this->audit->method('record')->willReturnCallback(function (string $verb, array $fact) use (&$details): void {
+			$details[] = $fact['detail'] ?? [];
 		});
 
 		$this->service->invite($this->admin(), ['organisation' => 'zuiddrecht', 'tenant' => 'conduction', 'email' => 'x@example.org', 'role' => 'administrator', 'seatsInUse' => 1, 'seatLimit' => 3]);

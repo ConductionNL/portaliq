@@ -265,7 +265,17 @@ class PortalRowActionControllerTest extends TestCase {
 
 		$auditor = $this->createMock(AuditTrailService::class);
 		$auditor->expects($this->once())->method('record')
-			->with('forward', 'guardian-1', 'school-1', 'shillinq', 'pay', self::INVOICE_ID, 'jti-1');
+			->with(
+			'forward',
+			$this->callback(fn (array $fact): bool =>
+				$this->equalTo('guardian-1')->evaluate($fact['subjectRef'] ?? null, '', true) &&
+				$this->equalTo('school-1')->evaluate($fact['organisation'] ?? null, '', true) &&
+				$this->equalTo('shillinq')->evaluate($fact['register'] ?? null, '', true) &&
+				$this->equalTo('pay')->evaluate($fact['schema'] ?? null, '', true) &&
+				$this->equalTo(self::INVOICE_ID)->evaluate($fact['id'] ?? null, '', true) &&
+				$this->equalTo('jti-1')->evaluate($fact['jti'] ?? '', '', true)
+			),
+		);
 
 		$result = $this->controller(
 			collection: $this->salesInvoices(),

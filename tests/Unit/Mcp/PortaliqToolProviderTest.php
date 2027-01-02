@@ -394,7 +394,8 @@ class PortaliqToolProviderTest extends TestCase {
 		$this->objects->method('save')->willReturn(['id' => 'p1']);
 		$recorded = [];
 		$this->auditor->expects($this->once())->method('record')->willReturnCallback(
-			static function (...$args) use (&$recorded): void {
+			static function (string $verb, array $fact) use (&$recorded): void {
+				$args = [$verb, $fact['subjectRef'] ?? '', $fact['organisation'] ?? '', $fact['register'] ?? '', $fact['schema'] ?? '', $fact['id'] ?? '', $fact['jti'] ?? '', $fact['appId'] ?? \OCA\Portaliq\Kernel\AppIdentity::APP_ID, $fact['detail'] ?? []];
 				$recorded = $args;
 			}
 		);

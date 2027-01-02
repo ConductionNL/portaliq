@@ -48,14 +48,7 @@ class PortalAuditHookTest extends TestCase {
 
 	public function testDownloadNeverPropagatesARecordFailure(): void {
 		$audit = new class {
-			public function record(
-				string $verb,
-				string $subjectRef,
-				string $organisation,
-				string $register,
-				string $schema,
-				string $id,
-			): void {
+			public function record(string $verb, array $fact): void {
 				throw new RuntimeException('write failed');
 			}//end record()
 		};
@@ -84,21 +77,14 @@ class PortalAuditHookTest extends TestCase {
 			 */
 			public array $received = [];
 
-			public function record(
-				string $verb,
-				string $subjectRef,
-				string $organisation,
-				string $register,
-				string $schema,
-				string $id,
-			): void {
+			public function record(string $verb, array $fact): void {
 				$this->received = [
 					'verb' => $verb,
-					'subjectRef' => $subjectRef,
-					'organisation' => $organisation,
-					'register' => $register,
-					'schema' => $schema,
-					'id' => $id,
+					'subjectRef' => $fact['subjectRef'],
+					'organisation' => $fact['organisation'],
+					'register' => $fact['register'],
+					'schema' => $fact['schema'],
+					'id' => $fact['id'],
 				];
 			}//end record()
 		};
@@ -133,16 +119,8 @@ class PortalAuditHookTest extends TestCase {
 			 */
 			public array $detail = [];
 
-			public function record(
-				string $verb,
-				string $subjectRef,
-				string $organisation,
-				string $register,
-				string $schema,
-				string $id,
-				array $detail = [],
-			): void {
-				$this->detail = $detail;
+			public function record(string $verb, array $fact): void {
+				$this->detail = $fact['detail'] ?? [];
 			}//end record()
 		};
 
