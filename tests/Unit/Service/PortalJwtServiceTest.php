@@ -131,13 +131,7 @@ class PortalJwtServiceTest extends TestCase {
 
 	public function testAssertionWireFormatIsPinnedForReceiverVerifiers(): void {
 		$jwt = new PortalJwtService(self::SECRET);
-		$assertion = $jwt->createAssertion(
-			subjectRef: 's1',
-			audience: 'supplier',
-			organisation: 'org-1',
-			trust: 'low',
-			jti: 'session-jti-1'
-		);
+		$assertion = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'supplier', 'organisation' => 'org-1', 'trust' => 'low', 'jti' => 'session-jti-1']);
 
 		// COMPATIBILITY PIN — deliberately asserts LITERALS, not the class
 		// constants: receiver-side X-Portal-Subject verifiers in domain apps
@@ -191,15 +185,7 @@ class PortalJwtServiceTest extends TestCase {
 	public function testAssertionWithScopeClaimHasExactlyTenClaims(): void {
 		$jwt = new PortalJwtService(self::SECRET);
 		foreach (['signerEmail', 'filinq.signerEmail'] as $declared) {
-			$assertion = $jwt->createAssertion(
-				subjectRef: 's1',
-				audience: 'signer',
-				organisation: 'org-1',
-				trust: 'substantial',
-				jti: 'session-jti-1',
-				scopeClaim: $declared,
-				scopeValue: 'signer@example.org'
-			);
+			$assertion = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'signer', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'session-jti-1'], options: ['scopeClaim' => $declared, 'scopeValue' => 'signer@example.org']);
 
 			$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 			$this->assertSame(
@@ -221,15 +207,7 @@ class PortalJwtServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#3
 	 */
 	public function testASessionCompanyScopeAddsExactlyTheKvkClaim(): void {
-		$assertion = (new PortalJwtService(signingSecret: self::SECRET))->createAssertion(
-			subjectRef: 'emp-1',
-			audience: 'employer',
-			organisation: 'org-1',
-			trust: 'substantial',
-			jti: 'session-jti-1',
-			scopeClaim: 'session.kvk',
-			scopeValue: '12345678'
-		);
+		$assertion = (new PortalJwtService(signingSecret: self::SECRET))->createAssertion(subject: ['subjectRef' => 'emp-1', 'audience' => 'employer', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'session-jti-1'], options: ['scopeClaim' => 'session.kvk', 'scopeValue' => '12345678']);
 
 		$claims = json_decode(json: $this->b64UrlDecode(encoded: explode(separator: '.', string: $assertion)[1]), associative: true);
 		$this->assertSame(
@@ -252,15 +230,7 @@ class PortalJwtServiceTest extends TestCase {
 	public function testAReservedOrEmptyScopeClaimLeavesTheNineClaims(): void {
 		$jwt = new PortalJwtService(self::SECRET);
 		foreach ([['sub', 'someone-else'], ['filinq.iss', 'evil'], ['signerEmail', ''], ['', 'x'], ['bad name', 'x']] as [$declared, $value]) {
-			$assertion = $jwt->createAssertion(
-				subjectRef: 's1',
-				audience: 'signer',
-				organisation: 'org-1',
-				trust: 'low',
-				jti: 'session-jti-1',
-				scopeClaim: $declared,
-				scopeValue: $value
-			);
+			$assertion = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'signer', 'organisation' => 'org-1', 'trust' => 'low', 'jti' => 'session-jti-1'], options: ['scopeClaim' => $declared, 'scopeValue' => $value]);
 
 			$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 			$this->assertSame(['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss'], array_keys($claims), $declared);
@@ -282,14 +252,7 @@ class PortalJwtServiceTest extends TestCase {
 	 */
 	public function testABranchSessionAddsExactlyTheOptionalBranchClaim(): void {
 		$jwt = new PortalJwtService(self::SECRET);
-		$assertion = $jwt->createAssertion(
-			subjectRef: 's1',
-			audience: 'business',
-			organisation: 'org-1',
-			trust: 'substantial',
-			jti: 'session-jti-1',
-			optional: ['branch' => '000012345678']
-		);
+		$assertion = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'business', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'session-jti-1'], options: ['optional' => ['branch' => '000012345678']]);
 
 		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 		$this->assertSame(
@@ -299,16 +262,7 @@ class PortalJwtServiceTest extends TestCase {
 		$this->assertSame('000012345678', $claims['branch']);
 
 		// With a scope claim too: the nine, then branch, then the scope claim.
-		$assertion = $jwt->createAssertion(
-			subjectRef: 's1',
-			audience: 'business',
-			organisation: 'org-1',
-			trust: 'substantial',
-			jti: 'session-jti-1',
-			scopeClaim: 'signerEmail',
-			scopeValue: 'signer@example.org',
-			optional: ['branch' => '000012345678']
-		);
+		$assertion = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'business', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'session-jti-1'], options: ['scopeClaim' => 'signerEmail', 'scopeValue' => 'signer@example.org', 'optional' => ['branch' => '000012345678']]);
 		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 		$this->assertSame(
 			['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss', 'branch', 'signerEmail'],
@@ -327,16 +281,7 @@ class PortalJwtServiceTest extends TestCase {
 	 */
 	public function testAClientRoleAddsExactlyTheOptionalRoleClaim(): void {
 		$jwt = new PortalJwtService(self::SECRET);
-		$assertion = $jwt->createAssertion(
-			subjectRef: 's1',
-			audience: 'client',
-			organisation: 'org-1',
-			trust: 'substantial',
-			jti: 'session-jti-1',
-			scopeClaim: 'clientId',
-			scopeValue: 'client-1',
-			optional: ['branch' => '000012345678', 'clientRole' => 'administrator']
-		);
+		$assertion = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'session-jti-1'], options: ['scopeClaim' => 'clientId', 'scopeValue' => 'client-1', 'optional' => ['branch' => '000012345678', 'clientRole' => 'administrator']]);
 		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 		$this->assertSame(
 			['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss', 'branch', 'clientRole', 'clientId'],
@@ -344,7 +289,7 @@ class PortalJwtServiceTest extends TestCase {
 		);
 		$this->assertSame('administrator', $claims['clientRole']);
 
-		$bare = $jwt->createAssertion(subjectRef: 's1', audience: 'client', organisation: 'org-1', trust: 'substantial', jti: 'j', optional: ['clientRole' => '']);
+		$bare = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'trust' => 'substantial', 'jti' => 'j'], options: ['optional' => ['clientRole' => '']]);
 		$claims = json_decode($this->b64UrlDecode(explode('.', $bare)[1]), true);
 		$this->assertArrayNotHasKey('clientRole', $claims);
 		$this->assertNull(PortalJwtService::scopeClaimName(scopeClaim: 'clientRole'));
@@ -361,14 +306,7 @@ class PortalJwtServiceTest extends TestCase {
 	 */
 	public function testAnEmptyBranchAddsNothingAndBranchIsNoScopeClaim(): void {
 		$jwt = new PortalJwtService(self::SECRET);
-		$assertion = $jwt->createAssertion(
-			subjectRef: 's1',
-			audience: 'business',
-			organisation: 'org-1',
-			trust: 'low',
-			jti: 'session-jti-1',
-			optional: ['branch' => '']
-		);
+		$assertion = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'business', 'organisation' => 'org-1', 'trust' => 'low', 'jti' => 'session-jti-1'], options: ['optional' => ['branch' => '']]);
 		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 		$this->assertSame(
 			['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss'],
@@ -378,15 +316,7 @@ class PortalJwtServiceTest extends TestCase {
 		foreach (['branch', 'dossiq.branch'] as $declared) {
 			$this->assertNull(PortalJwtService::scopeClaimName(scopeClaim: $declared), $declared);
 			$this->assertTrue(PortalJwtService::isReservedScopeClaim(scopeClaim: $declared), $declared);
-			$assertion = $jwt->createAssertion(
-				subjectRef: 's1',
-				audience: 'business',
-				organisation: 'org-1',
-				trust: 'low',
-				jti: 'session-jti-1',
-				scopeClaim: $declared,
-				scopeValue: 'forged-branch'
-			);
+			$assertion = $jwt->createAssertion(subject: ['subjectRef' => 's1', 'audience' => 'business', 'organisation' => 'org-1', 'trust' => 'low', 'jti' => 'session-jti-1'], options: ['scopeClaim' => $declared, 'scopeValue' => 'forged-branch']);
 			$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
 			$this->assertArrayNotHasKey('branch', $claims, $declared);
 		}

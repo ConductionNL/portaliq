@@ -196,8 +196,8 @@ class BearerSessionResolverTest extends TestCase {
 	 */
 	public function testALiveReferenceSessionNeedsEveryField(): void {
 		$jwt = new PortalJwtService(signingSecret: self::SECRET);
-		$whole = $jwt->createReferenceSession(subjectRef: 'reference:abc', organisation: 'org-1', caseReference: 'Z-1', register: 'dossiq', schema: 'case', jti: 'ref');
-		$blank = $jwt->createReferenceSession(subjectRef: 'reference:abc', organisation: 'org-1', caseReference: '', register: 'dossiq', schema: 'case', jti: 'ref');
+		$whole = $jwt->createReferenceSession(identity: ['subjectRef' => 'reference:abc', 'organisation' => 'org-1', 'jti' => 'ref'], case: ['reference' => 'Z-1', 'register' => 'dossiq', 'schema' => 'case']);
+		$blank = $jwt->createReferenceSession(identity: ['subjectRef' => 'reference:abc', 'organisation' => 'org-1', 'jti' => 'ref'], case: ['reference' => '', 'register' => 'dossiq', 'schema' => 'case']);
 		$resolver = $this->resolver(rows: ['ref' => ['jti' => 'ref']]);
 
 		$this->assertSame(

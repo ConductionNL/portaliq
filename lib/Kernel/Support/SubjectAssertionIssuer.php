@@ -85,14 +85,18 @@ class SubjectAssertionIssuer {
 		}
 
 		return $jwt->createAssertion(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			audience: (string)($subject['audience'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			trust: (new SessionTrust())->normaliseTrust(trust: ($subject['trust'] ?? '')),
-			jti: (string)($subject['jti'] ?? ''),
-			scopeClaim: $scopeClaim,
-			scopeValue: $scopeValue,
-			optional: ['branch' => (string)($subject['branch'] ?? ''), 'clientRole' => (string)($subject['clientRole'] ?? '')]
+			subject: [
+				'subjectRef' => (string)($subject['subjectRef'] ?? ''),
+				'audience' => (string)($subject['audience'] ?? ''),
+				'organisation' => (string)($subject['organisation'] ?? ''),
+				'trust' => (new SessionTrust())->normaliseTrust(trust: ($subject['trust'] ?? '')),
+				'jti' => (string)($subject['jti'] ?? ''),
+			],
+			options: [
+				'scopeClaim' => $scopeClaim,
+				'scopeValue' => $scopeValue,
+				'optional' => ['branch' => (string)($subject['branch'] ?? ''), 'clientRole' => (string)($subject['clientRole'] ?? '')],
+			]
 		);
 	}//end issueAssertion()
 }//end class
