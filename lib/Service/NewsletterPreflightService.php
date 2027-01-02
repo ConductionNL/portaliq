@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\Contracts\GuardianAudienceFixtureReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\NewsletterPreflightServiceInterface;
 
 /**
@@ -39,10 +40,10 @@ class NewsletterPreflightService implements NewsletterPreflightServiceInterface 
 	/**
 	 * Constructor.
 	 *
-	 * @param GuardianAudienceFixtureReader $audienceReader The audience source.
+	 * @param GuardianAudienceFixtureReaderInterface $audienceReader The audience source.
 	 */
 	public function __construct(
-		private readonly GuardianAudienceFixtureReader $audienceReader,
+		private readonly GuardianAudienceFixtureReaderInterface $audienceReader,
 	) {
 	}//end __construct()
 

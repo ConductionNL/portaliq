@@ -24,6 +24,7 @@ namespace OCA\Portaliq\Service\Cms;
 
 use OCA\Portaliq\Service\InstanceLoopback;
 use OCP\App\IAppManager;
+use OCP\Http\Client\IResponse;
 use Throwable;
 
 /**
@@ -63,6 +64,17 @@ class PlainPublicationReader {
 	 * @var int
 	 */
 	private const TIMEOUT = 5;
+
+	/**
+	 * The options of an anonymous GET. Only these headers: no cookie and no
+	 * Authorization, so the endpoint answers what any anonymous visitor may read.
+	 */
+	private const ANONYMOUS_OPTIONS = [
+		'headers' => ['Accept' => 'application/json'],
+		'timeout' => self::TIMEOUT,
+		'connect_timeout' => self::TIMEOUT,
+		'http_errors' => false,
+	];
 
 	/**
 	 * The app that serves the endpoint.
@@ -237,28 +249,54 @@ class PlainPublicationReader {
 			return null;
 		}
 
-		$path = rtrim(trim($endpoint), '/') . $suffix;
+		$response = $this->anonymousGet(path: $this->path(base: rtrim(trim($endpoint), '/') . $suffix, params: $params));
+		if ($response === null) {
+			return null;
+		}
+
+		return $this->answer(response: $response);
+	}//end get()
+
+	/**
+	 * The path of a call: the endpoint with its suffix, and the query.
+	 *
+	 * @param string               $base   The endpoint and what comes after it.
+	 * @param array<string, mixed> $params The query, or none.
+	 *
+	 * @return string
+	 */
+	private function path(string $base, array $params): string {
+		$path = $base;
 		if ($params !== []) {
 			$path .= '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
 		}
 
+		return $path;
+	}//end path()
+
+	/**
+	 * A GET on this instance as an anonymous visitor.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return IResponse|null The response, or null when the call failed.
+	 */
+	private function anonymousGet(string $path): ?IResponse {
 		try {
-			$response = $this->loopback->request(
-				method: 'GET',
-				path: $path,
-				options: [
-					// Only these headers: no cookie and no Authorization, so the
-					// endpoint answers what any anonymous visitor may read.
-					'headers' => ['Accept' => 'application/json'],
-					'timeout' => self::TIMEOUT,
-					'connect_timeout' => self::TIMEOUT,
-					'http_errors' => false,
-				]
-			);
+			return $this->loopback->request(method: 'GET', path: $path, options: self::ANONYMOUS_OPTIONS);
 		} catch (Throwable) {
 			return null;
 		}
+	}//end anonymousGet()
 
+	/**
+	 * The status and the decoded body of a response.
+	 *
+	 * @param IResponse $response The response.
+	 *
+	 * @return array{status: int, body: mixed}
+	 */
+	private function answer(IResponse $response): array {
 		$body = $response->getBody();
 		$decoded = null;
 		if (is_string($body) === true) {
@@ -266,7 +304,7 @@ class PlainPublicationReader {
 		}
 
 		return ['status' => (int)$response->getStatusCode(), 'body' => $decoded];
-	}//end get()
+	}//end answer()
 
 	/**
 	 * Whether opencatalogi is enabled here.

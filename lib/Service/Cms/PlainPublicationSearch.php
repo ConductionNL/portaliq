@@ -84,7 +84,6 @@ class PlainPublicationSearch {
 		$page = max(1, $page);
 		$pageSize = $this->pageSize(value: $props['pageSize'] ?? null);
 		$endpoint = $this->string(value: $props['endpoint'] ?? null, fallback: self::DEFAULT_ENDPOINT);
-		$detailRoute = '/' . trim($this->string(value: $props['detailRoute'] ?? null, fallback: '/publicatie'), '/');
 		$request = ['route' => $route, 'query' => $query, 'page' => $page, 'address' => $address];
 		$block = $this->frame(props: $props, request: $request);
 
@@ -97,22 +96,32 @@ class PlainPublicationSearch {
 			return $block + $this->unavailable();
 		}
 
+		return $block + $this->listing(found: $found, request: $request + ['pageSize' => $pageSize, 'locale' => $locale, 'props' => $props]);
+	}//end build()
+
+	/**
+	 * The found publications as rows, with the page links and counts.
+	 *
+	 * @param array{total: int, results: list<array<string, mixed>>}                                                 $found   What the search found.
+	 * @param array{route: string, query: string, page: int, address: PlainAddress, pageSize: int, locale: string, props: array} $request The request,
+	 *        the page size and the widget's props.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function listing(array $found, array $request): array {
+		$detailRoute = '/' . trim($this->string(value: $request['props']['detailRoute'] ?? null, fallback: '/publicatie'), '/');
 		$total = $found['total'];
-		$pages = max(1, (int)ceil($total / $pageSize));
+		$pages = max(1, (int)ceil($total / $request['pageSize']));
 		$results = $this->rows(
 			found: $found['results'],
-			context: ['address' => $address, 'detailRoute' => $detailRoute, 'locale' => $locale]
+			context: ['address' => $request['address'], 'detailRoute' => $detailRoute, 'locale' => $request['locale']]
 		);
 
-		$paging = ['total' => $total, 'page' => $page, 'pages' => $pages];
-		$links = $this->pageLinks(at: ['route' => $route, 'query' => $query] + $paging, address: $address);
+		$paging = ['total' => $total, 'page' => $request['page'], 'pages' => $pages];
+		$links = $this->pageLinks(at: ['route' => $request['route'], 'query' => $request['query']] + $paging, address: $request['address']);
 
-		return $block + $links + $this->labels(paging: $paging) + [
-			'state' => 'ok',
-			'sentence' => '',
-			'results' => $results,
-		];
-	}//end build()
+		return $links + $this->labels(paging: $paging) + ['state' => 'ok', 'sentence' => '', 'results' => $results];
+	}//end listing()
 
 	/**
 	 * The result count, the empty notice and the paging texts.

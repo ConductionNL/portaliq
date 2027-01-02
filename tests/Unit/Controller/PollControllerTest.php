@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\PollController;
+use OCA\Portaliq\Service\PollDraft;
 use OCA\Portaliq\Service\PollService;
 use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCP\AppFramework\Http;
@@ -34,14 +35,10 @@ class PollControllerTest extends TestCase {
 		$controller = $this->controller(user: $this->user('clerk-anna'), subject: null);
 		$this->doubles['polls']->expects($this->once())
 			->method('create')
-			->with(
-				$this->equalTo(value: 'Welke datum?'),
-				$this->anything(),
-				$this->equalTo(value: 'parent'),
-				$this->equalTo(value: 'gemeente-x'),
-				$this->anything(),
-				$this->equalTo(value: 'clerk-anna')
-			)
+			->with($this->callback(static fn (PollDraft $draft): bool => $draft->question === 'Welke datum?'
+				&& $draft->audience === 'parent'
+				&& $draft->organisation === 'gemeente-x'
+				&& $draft->createdBy === 'clerk-anna'))
 			->willReturn(['poll' => ['question' => 'Welke datum?']]);
 
 		$response = $controller->create(question: 'Welke datum?', audience: 'parent', organisation: 'gemeente-x');

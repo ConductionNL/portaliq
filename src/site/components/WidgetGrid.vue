@@ -369,6 +369,7 @@ const HOST_PROPS = {
 	nlCatalogue: withPortal,
 	nlEventList: withPortal,
 	nlPublicTable: withPortal,
+	nlPlanCalculator: withPortal,
 	// a-visitor-follows-a-job-by-reference-and-postcode: the answer asks THIS portal.
 	nlLookupAnswer: withPortal,
 
@@ -426,10 +427,11 @@ const HOST_PROPS = {
 	// The host names the portal, the session and the ways in; the author
 	// names the action and the wording (contactForm).
 	// `attach` reads the visitor's own record, so a form that names one gets the
-	// shell's signed-in data (client-environment-status REQ-CES-010).
+	// shell's signed-in data (client-environment-status REQ-CES-010); so does
+	// `installed`, which disables the options the client already has (REQ-CPO-007).
 	contactForm: (vm, props) => ({
 		...withSignIn(vm, withPortal(vm, props)),
-		mijn: props?.attach && vm.signedIn === true ? vm.$props.mijn : null,
+		mijn: (props?.attach || props?.installed) && vm.signedIn === true ? vm.$props.mijn : null,
 	}),
 
 	// The report blocks file and read on THIS portal's report routes.

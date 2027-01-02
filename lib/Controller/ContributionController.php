@@ -3551,27 +3551,39 @@ class ContributionController extends Controller implements PortalProtected {
 		$aggregate = $this->registry->aggregateFor($subject);
 		foreach (($aggregate['contributions'] ?? []) as $contribution) {
 			foreach (($contribution['actions'] ?? []) as $action) {
-				if (($action['type'] ?? '') !== 'update'
-					|| ($action['register'] ?? '') !== $register
-					|| ($action['schema'] ?? '') !== $schema
-				) {
-					continue;
+				if ($this->isUpdateAction(action: $action, wanted: ['register' => $register, 'schema' => $schema, 'id' => $actionId]) === true) {
+					return ['action' => $action, 'app' => (string)($contribution['app'] ?? '')];
 				}
-
-				// When the caller names an action (`?action=`), match it exactly
-				// so a specific status transition (e.g. `closeExample` with its
-				// server-enforced `set`) is applied — not just the first update
-				// action for the schema. No `actionId` keeps the v1 behaviour.
-				if ($actionId !== '' && (string)($action['id'] ?? '') !== $actionId) {
-					continue;
-				}
-
-				return ['action' => $action, 'app' => (string)($contribution['app'] ?? '')];
 			}
 		}
 
 		return null;
 	}//end authorisedUpdateAction()
+
+	/**
+	 * Whether a contributed action is the update action asked for.
+	 *
+	 * When the caller names an action (`?action=`), it matches exactly, so a
+	 * specific status transition (e.g. `closeExample` with its server-enforced
+	 * `set`) is applied, not just the first update action for the schema. No
+	 * `actionId` keeps the v1 behaviour.
+	 *
+	 * @param array<string, mixed>                              $action The contributed action.
+	 * @param array{register: string, schema: string, id: string} $wanted The requested register and schema,
+	 *                                                                    and an optional action id to match exactly.
+	 *
+	 * @return bool
+	 */
+	private function isUpdateAction(array $action, array $wanted): bool {
+		if (($action['type'] ?? '') !== 'update'
+			|| ($action['register'] ?? '') !== $wanted['register']
+			|| ($action['schema'] ?? '') !== $wanted['schema']
+		) {
+			return false;
+		}
+
+		return $wanted['id'] === '' || (string)($action['id'] ?? '') === $wanted['id'];
+	}//end isUpdateAction()
 
 	/**
 	 * Read the request body and keep only the whitelisted fields.
@@ -4362,18 +4374,12 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return array{app: string, collection: string, title: string, rows: array}|null
 	 */
 	private function exportPart(array $subject, string $app, mixed $collection): ?array {
-		if (is_array($collection) === false || ($collection['anonymous'] ?? false) === true) {
+		$target = self::exportTarget(subject: $subject, collection: $collection);
+		if ($target === null) {
 			return null;
 		}
 
-		$register = (string)($collection['register'] ?? '');
-		$schema   = (string)($collection['schema'] ?? '');
-		if ($register === '' || $schema === ''
-			|| (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false
-		) {
-			return null;
-		}
-
+		[$register, $schema] = $target;
 		return [
 			'app'        => $app,
 			'collection' => (string)($collection['id'] ?? $schema),
@@ -4381,6 +4387,33 @@ class ContributionController extends Controller implements PortalProtected {
 			'rows'       => $this->screenRows(subject: $subject, match: ['collection' => $collection, 'app' => $app], register: $register, schema: $schema),
 		];
 	}//end exportPart()
+
+	/**
+	 * The register and schema of a collection the subject may take in the
+	 * export, or null: an anonymous collection, one without a register or
+	 * schema, or one above the session's trust is left out.
+	 *
+	 * @param array<string, mixed> $subject    The resolved subject.
+	 * @param mixed                $collection The declared collection.
+	 *
+	 * @return array{string, string}|null The register and the schema.
+	 */
+	private static function exportTarget(array $subject, mixed $collection): ?array {
+		if (is_array($collection) === false || ($collection['anonymous'] ?? false) === true) {
+			return null;
+		}
+
+		$target = [(string)($collection['register'] ?? ''), (string)($collection['schema'] ?? '')];
+		if (in_array('', $target, true) === true) {
+			return null;
+		}
+
+		if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false) {
+			return null;
+		}
+
+		return $target;
+	}//end exportTarget()
 
 	/**
 	 * The zip behind a mailed link, once, to a session of the resident who

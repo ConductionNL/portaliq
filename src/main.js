@@ -167,7 +167,7 @@ register(
  */
 function tryLoadTranslations() {
 	try {
-		const result = loadTranslations('portaliq', () => {})
+		const result = loadTranslations('portaliq')
 		if (result && typeof result.then === 'function') {
 			result.then(
 				() => {},

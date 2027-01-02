@@ -103,7 +103,29 @@ class PortalBlockLayoutRows {
 			return [];
 		}
 
-		$out = array_merge($this->sentences(words: $rows), $this->pickFields(rows: $rows));
+		$extras = [
+			'statusTones'  => $this->byStatus(values: ($rows['statusTones'] ?? null), keep: fn (mixed $tone): ?string => $this->tone(value: $tone)),
+			'numbered'     => (($rows['numbered'] ?? null) === true),
+			'translations' => $this->translations(translations: ($rows['translations'] ?? null)),
+		];
+
+		return array_merge(
+			$this->sentences(words: $rows),
+			$this->pickFields(rows: $rows),
+			$this->namedFields(rows: $rows),
+			array_filter($extras, static fn (mixed $extra): bool => $extra !== [] && $extra !== false)
+		);
+	}//end project()
+
+	/**
+	 * The amount and status fields, each only when it is a plain field name.
+	 *
+	 * @param array<string, mixed> $rows The rows layout as stored.
+	 *
+	 * @return array<string, string>
+	 */
+	private function namedFields(array $rows): array {
+		$out = [];
 		foreach (['amountField', 'statusField'] as $key) {
 			$field = $this->text(value: ($rows[$key] ?? ''));
 			if (preg_match(self::FIELD, $field) === 1) {
@@ -111,25 +133,8 @@ class PortalBlockLayoutRows {
 			}
 		}
 
-		$tones = $this->byStatus(
-			values: ($rows['statusTones'] ?? null),
-			keep: fn (mixed $tone): ?string => $this->tone(value: $tone)
-		);
-		if ($tones !== []) {
-			$out['statusTones'] = $tones;
-		}
-
-		if (($rows['numbered'] ?? null) === true) {
-			$out['numbered'] = true;
-		}
-
-		$translations = $this->translations(translations: ($rows['translations'] ?? null));
-		if ($translations !== []) {
-			$out['translations'] = $translations;
-		}
-
 		return $out;
-	}//end project()
+	}//end namedFields()
 
 	/**
 	 * The sentences of one language: the title, the line and the line per status.

@@ -29,6 +29,7 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PollServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
+use OCA\Portaliq\Service\PollDraft;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -103,14 +104,14 @@ class PollController extends Controller {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$result = $this->polls->create(
-			question: $question,
-			options: $options,
-			audience: $audience,
-			organisation: $organisation,
-			closesAt: $closesAt,
-			createdBy: $user->getUID()
-		);
+		$draft = new PollDraft();
+		$draft->question = $question;
+		$draft->options = $options;
+		$draft->audience = $audience;
+		$draft->organisation = $organisation;
+		$draft->closesAt = $closesAt;
+		$draft->createdBy = $user->getUID();
+		$result = $this->polls->create(draft: $draft);
 		if (isset($result['error']) === true) {
 			return new JSONResponse($result, $this->createStatusFor(error: (string)$result['error']));
 		}

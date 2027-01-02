@@ -247,10 +247,15 @@
 						<td
 							v-if="withDueDates"
 							class="utrecht-table__cell"
-							:class="{
-								'nl-own-record-list__due--warning':
-									row.dueTone === 'warning',
-							}"
+							:class="[
+								row.tone && row.due
+									? 'nl-own-record-list__status--' + row.tone
+									: '',
+								{
+									'nl-own-record-list__due--warning':
+										row.dueTone === 'warning',
+								},
+							]"
 							data-testid="nl-own-record-list-due">
 							{{ row.due }}
 						</td>
@@ -273,7 +278,16 @@
 							{{ row.size }}
 						</td>
 						<td class="utrecht-table__cell" :data-label="tr('Status')">
-							{{ row.status }}
+							<span
+								v-if="row.tone"
+								class="nl-own-record-list__status"
+								:class="['nl-own-record-list__status--' + row.tone]"
+								data-testid="nl-own-record-list-status"
+								>{{ row.status }}</span
+							>
+							<template v-else>
+								{{ row.status }}
+							</template>
 						</td>
 						<td v-if="withActions" class="utrecht-table__cell">
 							<span class="nl-own-record-list__actions">

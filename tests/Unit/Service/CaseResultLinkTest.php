@@ -161,4 +161,32 @@ class CaseResultLinkTest extends TestCase {
 
 		$link->kept(self::caseWith(['url' => 'https://attacker.example/secret?token=abc']));
 	}//end testADroppedLinkIsLoggedWithTheCaseAndHostOnly()
+
+	/**
+	 * A label that is not a string is kept as an empty label.
+	 *
+	 * @return void
+	 */
+	public function testANonStringLabelGetsAnEmptyLabel(): void {
+		$kept = $this->link()->kept(self::caseWith(['url' => 'https://portal.example/x', 'label' => ['nested']]));
+
+		$this->assertSame(['label' => '', 'url' => 'https://portal.example/x'], $kept[CaseResultLink::FIELD]);
+	}//end testANonStringLabelGetsAnEmptyLabel()
+
+	/**
+	 * A dropped link on a case without an id is logged by the case's uuid, and the rest of the case stays.
+	 *
+	 * @return void
+	 */
+	public function testADroppedLinkOnACaseWithoutAnIdIsLoggedByItsUuid(): void {
+		$link = $this->link();
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->anything(),
+			['case' => 'uuid-1', 'host' => 'attacker.example']
+		);
+
+		$kept = $link->kept(['uuid' => 'uuid-1', 'title' => 'Vergunning', CaseResultLink::FIELD => ['url' => 'https://attacker.example/x']]);
+
+		$this->assertSame(['uuid' => 'uuid-1', 'title' => 'Vergunning'], $kept);
+	}//end testADroppedLinkOnACaseWithoutAnIdIsLoggedByItsUuid()
 }//end class

@@ -331,7 +331,7 @@
 				],
 				"actions": [
 					{
-						"route": "/mijn/pipelinq/organisationRequests",
+						"action": "rotateCredential",
 						"label": "Vraag rotatie aan",
 						"labels": {
 							"en": "Ask for a rotation"
@@ -2953,14 +2953,24 @@
 				"app": "stackiq",
 				"collection": "clientEnvironments",
 				"place": "aside",
-				"display": "rows",
-				"fromRecord": true,
 				"title": "Domein en inloggen",
-				"text": "Adres | {host}\nCertificaat | geldig tot {certificateValidUntil}\nInloggen | {identityProvider}\nGroepen | {groupSync}",
+				"widget": [
+					{
+						"widgetKey": "nlOwnDomain",
+						"props": {
+							"app": "stackiq",
+							"collection": "clientEnvironments"
+						}
+					}
+				],
+				"link": {
+					"label": "Instellingen wijzigen",
+					"route": "/instellingen-wijzigen"
+				},
 				"translations": {
 					"en": {
 						"title": "Domain and sign-in",
-						"text": "Address | {host}\nCertificate | valid until {certificateValidUntil}\nSign-in | {identityProvider}\nGroups | {groupSync}"
+						"label": "Change settings"
 					}
 				}
 			},
@@ -3977,6 +3987,112 @@
 			}
 		},
 		{
+			"route": "/pakketten",
+			"title": "Pakketten",
+			"summary": "Wat je pakket per maand kost.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-plans-nl-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Reken uit wat je pakket kost",
+							"level": 1,
+							"eyebrow": "Pakketten"
+						}
+					},
+					{
+						"id": "cg-plans-nl-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Kies een pakket, het aantal gebruikers en opties. Je ziet direct wat het per maand kost, zonder btw.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-plans-nl-03",
+						"widgetKey": "nlPlanCalculator",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 5,
+						"props": {
+							"source": {
+								"app": "shillinq",
+								"kind": "plans"
+							},
+							"locale": "nl"
+						},
+						"requiresApp": "shillinq"
+					}
+				]
+			}
+		},
+		{
+			"route": "/pakketten",
+			"title": "Packages",
+			"summary": "What your package costs per month.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "cg-plans-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Work out what your package costs",
+							"level": 1,
+							"eyebrow": "Packages"
+						}
+					},
+					{
+						"id": "cg-plans-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Pick a package, the number of users and options. You see at once what it costs per month, without VAT.",
+							"lead": true
+						}
+					},
+					{
+						"id": "cg-plans-en-03",
+						"widgetKey": "nlPlanCalculator",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 5,
+						"props": {
+							"source": {
+								"app": "shillinq",
+								"kind": "plans"
+							},
+							"locale": "en"
+						},
+						"requiresApp": "shillinq"
+					}
+				]
+			}
+		},
+		{
 			"route": "/bestellen",
 			"title": "Bestellen of uitbreiden",
 			"summary": "Meer opslag, meer licenties, een app of een tweede omgeving.",
@@ -4061,16 +4177,84 @@
 							"action": "createRequest",
 							"intro": "Wat wil je aanpassen aan je omgeving?",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
-							"preset": {
-								"category": "Sales"
+							"installed": {
+								"app": "stackiq",
+								"collection": "clientEnvironments",
+								"field": "apps",
+								"option": "appToInstall"
 							},
-							"initial": {
-								"title": "Bestelling: "
+							"preset": {
+								"category": "Sales",
+								"requestType": "aanvraag",
+								"title": "Nieuwe omgeving aanvragen"
+							},
+							"form": {
+								"steps": [
+									{
+										"id": "organisation",
+										"title": "Je organisatie",
+										"description": "Voor wie is de omgeving en welk pakket past bij je?",
+										"fields": [
+											"organisationName",
+											"package"
+										]
+									},
+									{
+										"id": "users",
+										"title": "Gebruikers en adres",
+										"fields": [
+											"userCount",
+											"requestedAddress"
+										]
+									},
+									{
+										"id": "data",
+										"title": "Waar staan je gegevens",
+										"fields": [
+											"dataLocation",
+											"description"
+										],
+										"note": {
+											"title": "Wat er daarna gebeurt",
+											"items": [
+												"Je aanvraag komt bij Conduction binnen.",
+												"Je krijgt een bevestiging en een voorstel in je ticket.",
+												"Je betaalt pas als de omgeving live staat."
+											]
+										}
+									},
+									{
+										"id": "confirm",
+										"title": "Controleer en verstuur",
+										"review": true
+									}
+								],
+								"fields": {
+									"organisationName": {
+										"label": "Naam van je organisatie"
+									},
+									"package": {
+										"label": "Welk pakket?"
+									},
+									"userCount": {
+										"label": "Hoeveel gebruikers?"
+									},
+									"requestedAddress": {
+										"label": "Gewenst adres",
+										"help": "Het deel voor het platformdomein, bijvoorbeeld noorderwaard."
+									},
+									"dataLocation": {
+										"label": "Waar staan je gegevens?"
+									},
+									"description": {
+										"label": "Wil je nog iets kwijt?"
+									}
+								}
 							},
 							"wording": {
 								"signIn": "Log in om iets te bestellen.",
 								"missing": "Je kunt nu niets bestellen vanuit het portaal. Mail support@commonground.nu, dan regelen we het.",
-								"sent": "Je aanvraag staat als ticket klaar. Je krijgt een voorstel in dat ticket.",
+								"sent": "Je aanvraag staat als ticket klaar. Je krijgt een voorstel in dat ticket. Je betaalt pas als de omgeving live staat.",
 								"questions": "Naar je tickets"
 							}
 						}
@@ -4209,15 +4393,77 @@
 							"intro": "What do you want to change in your environment?",
 							"questionsRoute": "/mijn/pipelinq/organisationRequests",
 							"preset": {
-								"category": "Sales"
+								"category": "Sales",
+								"requestType": "aanvraag",
+								"title": "Request for a new environment"
 							},
-							"initial": {
-								"title": "Order: "
+							"form": {
+								"steps": [
+									{
+										"id": "organisation",
+										"title": "Your organisation",
+										"description": "Who is the environment for, and which package fits?",
+										"fields": [
+											"organisationName",
+											"package"
+										]
+									},
+									{
+										"id": "users",
+										"title": "Users and address",
+										"fields": [
+											"userCount",
+											"requestedAddress"
+										]
+									},
+									{
+										"id": "data",
+										"title": "Where your data is stored",
+										"fields": [
+											"dataLocation",
+											"description"
+										],
+										"note": {
+											"title": "What happens next",
+											"items": [
+												"Your request reaches Conduction.",
+												"You get a confirmation and a proposal in your ticket.",
+												"You pay only once the environment is live."
+											]
+										}
+									},
+									{
+										"id": "confirm",
+										"title": "Check and send",
+										"review": true
+									}
+								],
+								"fields": {
+									"organisationName": {
+										"label": "Name of your organisation"
+									},
+									"package": {
+										"label": "Which package?"
+									},
+									"userCount": {
+										"label": "How many users?"
+									},
+									"requestedAddress": {
+										"label": "Address you want",
+										"help": "The part before the platform domain, for example noorderwaard."
+									},
+									"dataLocation": {
+										"label": "Where is your data stored?"
+									},
+									"description": {
+										"label": "Anything else we should know?"
+									}
+								}
 							},
 							"wording": {
 								"signIn": "Log in to order.",
 								"missing": "You cannot order from the portal right now. Mail support@commonground.nu and we sort it out.",
-								"sent": "Your request is a ticket now. You get a proposal in that ticket.",
+								"sent": "Your request is a ticket now. You get a proposal in that ticket. You pay only once the environment is live.",
 								"questions": "Go to your tickets"
 							}
 						}

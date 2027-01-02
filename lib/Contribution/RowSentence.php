@@ -38,9 +38,10 @@ class RowSentence {
 	private const MAX_LENGTH = 200;
 
 	/**
-	 * A place: a field name, then optionally `.key` or `.index` steps.
+	 * A place: a field name, then optionally `.key` or `.index` steps, and optionally `:time`
+	 * (the moment with its clock time, row-sub-line-time).
 	 */
-	private const PLACE = '/\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/';
+	private const PLACE = '/\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})(?::time)?\}/';
 
 	/**
 	 * The trimmed sentence when it fits, else null. A sentence without places

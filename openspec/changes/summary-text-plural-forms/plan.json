@@ -1,0 +1,14 @@
+{
+  "change": "summary-text-plural-forms",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "base_branch": "main",
+  "tracking_issue": 6106,
+  "feature_branch": "feature/6106/summary-text-plural-forms",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Schema and server projection accept {one, other, by}", "status": "done"},
+    {"id": 2, "title": "summaryOf picks the form", "status": "done"},
+    {"id": 3, "title": "mijn-conduction uses the forms", "status": "done"}
+  ]
+}

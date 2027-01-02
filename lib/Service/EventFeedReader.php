@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\EventFeedReaderInterface;
+use OCA\Portaliq\Kernel\Contracts\GuardianAudienceFixtureReaderInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -60,13 +61,13 @@ class EventFeedReader implements EventFeedReaderInterface {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container For resolving OpenRegister services.
-	 * @param GuardianAudienceFixtureReader $audienceReader Resolves the guardian's own audience.
+	 * @param GuardianAudienceFixtureReaderInterface $audienceReader Resolves the guardian's own audience.
 	 * @param LoggerInterface $logger The logger.
 	 * @param LeafLearnerAudienceReader|null $learnerAudience A pupil's own school and groups, for a subject with no guardian audience.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly GuardianAudienceFixtureReader $audienceReader,
+		private readonly GuardianAudienceFixtureReaderInterface $audienceReader,
 		private readonly LoggerInterface $logger,
 		private readonly ?LeafLearnerAudienceReader $learnerAudience=null,
 	) {

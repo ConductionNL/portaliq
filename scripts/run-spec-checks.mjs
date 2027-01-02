@@ -13,10 +13,13 @@
 // merge made every other open PR conflict on it. Now a new check needs only
 // its own `check:<name>` script; nobody edits check:specs.
 //
+// It also fails when a tests/*.spec.mjs file is run by no script and is not
+// listed in the exclusion file, so a new node test cannot stay out of CI.
+//
 // `--list` prints the selected names, one per line, and runs nothing.
 
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -99,6 +102,54 @@ export function specChecks(root) {
 }
 
 /**
+ * The node test files in tests/ that no package.json script names and the
+ * exclusion file does not list (as `tests/<name>.spec.mjs`, with a reason).
+ *
+ * @param {string} root Directory holding package.json, scripts/ and tests/.
+ * @return {string[]} Paths like `tests/<name>.spec.mjs`, sorted.
+ */
+export function unlistedTests(root) {
+	const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+	const excluded = parseExcluded(
+		readFileSync(join(root, 'scripts', 'spec-checks-exclude.txt'), 'utf8'),
+	)
+	const commands = Object.values(pkg.scripts || {})
+	return specFiles(root)
+		.filter((path) => !excluded.has(path))
+		.filter((path) => !commands.some((command) => command.includes(path)))
+}
+
+/**
+ * The node test files in tests/, as `tests/<name>.spec.mjs`, sorted.
+ *
+ * @param {string} root Directory holding tests/.
+ * @return {string[]} The paths; empty when there is no tests/ directory.
+ */
+function specFiles(root) {
+	const dir = join(root, 'tests')
+	return (existsSync(dir) ? readdirSync(dir) : [])
+		.filter((file) => file.endsWith('.spec.mjs'))
+		.map((file) => `tests/${file}`)
+		.sort()
+}
+
+/**
+ * The refusal text for tests no check: script runs.
+ *
+ * @param {string[]} unlisted The unlisted test paths.
+ * @return {string} The message for stderr.
+ */
+function unlistedMessage(unlisted) {
+	return (
+		'\ncheck:specs FAILED: these tests are run by no check: script. '
+		+ 'Add a check:<name> script, or list the file with a reason in '
+		+ 'scripts/spec-checks-exclude.txt:\n  '
+		+ unlisted.join('\n  ')
+		+ '\n'
+	)
+}
+
+/**
  * Entry point.
  *
  * @param {string} root Directory holding package.json and scripts/.
@@ -107,13 +158,26 @@ export function specChecks(root) {
  */
 export function main(root, argv) {
 	const names = specChecks(root)
-
 	if (argv.includes('--list')) {
 		process.stdout.write(names.join('\n') + '\n')
 		return 0
 	}
+	const unlisted = unlistedTests(root)
+	if (unlisted.length > 0) {
+		process.stderr.write(unlistedMessage(unlisted))
+		return 1
+	}
+	return finish(names, runChecks(names, npmRunner(root)))
+}
 
-	const outcome = runChecks(names, npmRunner(root))
+/**
+ * Report the outcome of the run and give its exit code.
+ *
+ * @param {string[]} names The checks that were selected.
+ * @param {{ ran: string[], failed: string|null, status: number }} outcome What runChecks returned.
+ * @return {number} Exit code.
+ */
+function finish(names, outcome) {
 	if (outcome.failed !== null) {
 		process.stderr.write(
 			`\ncheck:specs FAILED at ${outcome.failed} (${outcome.ran.length} of ${names.length} checks run)\n`,

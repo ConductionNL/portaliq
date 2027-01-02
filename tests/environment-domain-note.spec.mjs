@@ -10,10 +10,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import {
-	asideNotesFor,
-	noteForRecord,
-} from '../src/site/components/mijn/blockNotes.js'
+import { asideNotesFor } from '../src/site/components/mijn/blockNotes.js'
+import { domainItems } from '../src/site/widgets/nlOwnDomain/domain.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -22,12 +20,18 @@ const WHERE = {
 	blocks: [{ type: 'detail', collection: 'clientEnvironments' }],
 }
 
+// shaped like stackiq's clientEnvironments row
 const RECORD = {
 	host: 'werkplek.noorderwaard.nl',
+	otherHosts: ['cloud.noorderwaard.nl'],
 	certificateValidUntil: '2027-02-04',
 	identityProvider: 'Entra ID (OpenID Connect)',
 	groupSync: 'Groepen uit Entra ID, elk uur',
+	secondFactorForAdmins: 'Verplicht',
 }
+
+const tr = (key) => key
+const day = (value) => (typeof value === 'string' ? value : '')
 
 /**
  * The site's side-column note titled `title`, in `locale`.
@@ -43,51 +47,49 @@ function sideNote(title, locale) {
 	)
 }
 
-test('Domein en inloggen reads the address, certificate, sign-in and groups from the environment, nl and en', () => {
-	const nl = noteForRecord(sideNote('Domein en inloggen', 'nl'), RECORD, {
-		locale: 'nl',
-	})
-	assert.ok(nl, 'the note is drawn')
-	for (const part of [
-		'werkplek.noorderwaard.nl',
-		'2027',
-		'Entra ID (OpenID Connect)',
-		'Groepen uit Entra ID, elk uur',
+test('Domein en inloggen draws the nlOwnDomain widget on the environment, nl and en', () => {
+	for (const [locale, title] of [
+		['nl', 'Domein en inloggen'],
+		['en', 'Domain and sign-in'],
 	]) {
-		assert.ok(nl.text.includes(part), `the note shows ${part}`)
+		const note = sideNote(title, locale)
+		assert.ok(note, `the ${locale} note is drawn`)
+		assert.equal(note.text, '', 'no hand-written lines remain')
+		assert.deepEqual(
+			note.widgets.map((widget) => [
+				widget.widgetKey,
+				widget.props.app,
+				widget.props.collection,
+			]),
+			[['nlOwnDomain', 'stackiq', 'clientEnvironments']],
+		)
 	}
-	assert.ok(!nl.text.includes('{'), 'no placeholder is left')
-
-	const en = noteForRecord(sideNote('Domain and sign-in', 'en'), RECORD, {
-		locale: 'en',
-	})
-	assert.ok(en, 'the English note is drawn')
-	assert.ok(
-		en.text.includes('valid until'),
-		'the certificate line reads in English',
-	)
 })
 
-test('Domein en inloggen leaves out a line whose value the environment does not have', () => {
-	const note = noteForRecord(
-		sideNote('Domein en inloggen', 'nl'),
-		{ host: 'werkplek.noorderwaard.nl' },
-		{ locale: 'nl' },
+test('the domain widget shows the six facts of the environment', () => {
+	const items = domainItems(RECORD, tr, day)
+	assert.deepEqual(
+		items.map((item) => item.key),
+		[
+			'domain',
+			'aliases',
+			'certificateEnds',
+			'identityProvider',
+			'groupSync',
+			'adminSecondStep',
+		],
 	)
-	assert.ok(note, 'the address alone still draws the note')
-	assert.ok(
-		!note.text.includes('Certificaat'),
-		'no certificate line without a date',
-	)
-	assert.ok(
-		!note.text.includes('Inloggen'),
-		'no sign-in line without a sign-in service',
-	)
+	assert.equal(items[0].value, 'werkplek.noorderwaard.nl')
+	assert.equal(items[1].value, 'cloud.noorderwaard.nl')
+	assert.equal(items[2].value, '2027-02-04')
+	assert.equal(items[5].value, 'Verplicht')
 })
 
-test('Domein en inloggen draws nothing before the environment is read', () => {
-	assert.equal(
-		noteForRecord(sideNote('Domein en inloggen', 'nl'), null, { locale: 'nl' }),
-		null,
+test('the domain widget leaves out a fact the environment does not have and invents none', () => {
+	const items = domainItems({ host: 'werkplek.noorderwaard.nl' }, tr, day)
+	assert.deepEqual(
+		items.map((item) => item.key),
+		['domain'],
 	)
+	assert.deepEqual(domainItems(null, tr, day), [])
 })

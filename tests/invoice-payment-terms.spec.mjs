@@ -45,12 +45,13 @@ test('the invoices page states the payment agreement in Dutch and English', () =
 				'paymentTermDays',
 				'deliveryMethod',
 				'invoiceEmail',
+				'address',
 				'purchaseOrderNumber',
 				'contractNumber',
 			],
 		)
 		assert.ok(facts[0].suffix !== '', 'the term says what the days count from')
-		for (const fact of facts.slice(1, 3)) {
+		for (const fact of facts.slice(1, 4)) {
 			assert.equal(fact.from, null, `${fact.field} reads myBilling itself`)
 		}
 		assert.deepEqual(
@@ -58,7 +59,7 @@ test('the invoices page states the payment agreement in Dutch and English', () =
 			['email', 'none', 'peppol', 'post'],
 			'every way an invoice can arrive has words',
 		)
-		for (const fact of facts.slice(3)) {
+		for (const fact of facts.slice(4)) {
 			assert.deepEqual(fact.from, {
 				app: 'pipelinq',
 				collection: 'clientContracts',

@@ -101,17 +101,25 @@ class PortalHouseStyle {
 
 		$own = trim((string)($portal['theme'] ?? ''));
 		$house = $this->activeSet();
-		if ($house === null || $house === $own) {
+		if ($house === null || $this->follows(own: $own, house: $house) === false) {
 			return $portal;
 		}
 
-		if ($own !== '' && $this->followsEverywhere() === false) {
-			return $portal;
-		}
+		return self::wearing(portal: $portal, house: $house);
+	}//end applyTo()
 
-		// A portal that named a set of its own gives up that set's tweaks
-		// with it; a portal that named none keeps its own logo.
-		if ($own !== '') {
+	/**
+	 * The portal wearing the house style. A portal that named a set of its
+	 * own gives up that set's tweaks with it; a portal that named none keeps
+	 * its own logo.
+	 *
+	 * @param array<string, mixed> $portal The serving portal.
+	 * @param string               $house  The house style's set.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function wearing(array $portal, string $house): array {
+		if (trim((string)($portal['theme'] ?? '')) !== '') {
 			foreach (self::OWN_BRAND_FIELDS as $field) {
 				unset($portal[$field]);
 			}
@@ -120,7 +128,25 @@ class PortalHouseStyle {
 		$portal['theme'] = $house;
 
 		return $portal;
-	}//end applyTo()
+	}//end wearing()
+
+	/**
+	 * Whether a portal takes on the house style: it names another set, and a
+	 * portal that names a set of its own follows only when the instance says
+	 * every portal does.
+	 *
+	 * @param string $own   The set the portal names, or ''.
+	 * @param string $house The house style's set.
+	 *
+	 * @return bool
+	 */
+	private function follows(string $own, string $house): bool {
+		if ($house === $own) {
+			return false;
+		}
+
+		return $own === '' || $this->followsEverywhere() === true;
+	}//end follows()
 
 	/**
 	 * The theme app's active set, when it is a house style a portal can wear:

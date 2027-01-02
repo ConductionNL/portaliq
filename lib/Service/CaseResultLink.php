@@ -71,33 +71,64 @@ class CaseResultLink {
 	 */
 	public function kept(array $case): array {
 		if (in_array(($case[self::FIELD] ?? null), [null, [], ''], true) === true) {
-			unset($case[self::FIELD]);
-			return $case;
+			return $this->without(case: $case);
 		}
 
 		$link = $case[self::FIELD];
-		$url  = '';
-		if (is_array($link) === true && is_string($link['url'] ?? null) === true) {
-			$url = trim($link['url']);
-		}
-
+		$url  = $this->textOf(link: $link, key: 'url');
 		if ($this->trusted(url: $url) === false) {
-			unset($case[self::FIELD]);
-			$this->logger->warning(
-				'Portaliq: a case result link is not https on a trusted domain and is not shown',
-				['case' => (string)($case['id'] ?? ($case['uuid'] ?? '')), 'host' => (string)(parse_url($url, PHP_URL_HOST) ?? '')]
-			);
-			return $case;
+			return $this->refused(case: $case, url: $url);
 		}
 
-		$label = '';
-		if (is_string($link['label'] ?? null) === true) {
-			$label = mb_substr(trim($link['label']), 0, self::MAX_LABEL);
-		}
-
+		$label             = mb_substr($this->textOf(link: $link, key: 'label'), 0, self::MAX_LABEL);
 		$case[self::FIELD] = ['label' => $label, 'url' => $url];
 		return $case;
 	}//end kept()
+
+	/**
+	 * The case without its result link.
+	 *
+	 * @param array<string, mixed> $case The case as read.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function without(array $case): array {
+		unset($case[self::FIELD]);
+		return $case;
+	}//end without()
+
+	/**
+	 * The case without its result link, which is not shown, with the reason logged.
+	 *
+	 * @param array<string, mixed> $case The case as read.
+	 * @param string               $url  The refused url.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function refused(array $case, string $url): array {
+		$this->logger->warning(
+			'Portaliq: a case result link is not https on a trusted domain and is not shown',
+			['case' => (string)($case['id'] ?? ($case['uuid'] ?? '')), 'host' => (string)(parse_url($url, PHP_URL_HOST) ?? '')]
+		);
+
+		return $this->without(case: $case);
+	}//end refused()
+
+	/**
+	 * A text of the declared link, trimmed; empty when it is not there.
+	 *
+	 * @param mixed  $link The declared link.
+	 * @param string $key  The text's key.
+	 *
+	 * @return string
+	 */
+	private function textOf(mixed $link, string $key): string {
+		if (is_array($link) === true && is_string($link[$key] ?? null) === true) {
+			return trim($link[$key]);
+		}
+
+		return '';
+	}//end textOf()
 
 	/**
 	 * Whether a url is https on one of the instance's trusted domains.

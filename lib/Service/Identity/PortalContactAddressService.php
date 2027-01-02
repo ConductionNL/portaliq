@@ -211,21 +211,34 @@ class PortalContactAddressService implements PortalContactAddressServiceInterfac
 			return 'not_written';
 		}
 
+		$this->announceChannel(account: ['contactChannel' => $channel] + $account, subjectRef: $subjectRef);
+
+		return '';
+	}//end chooseChannel()
+
+	/**
+	 * Tell the apps that the account's contact channel changed, and which
+	 * kinds of address it now prefers.
+	 *
+	 * @param array<string, mixed> $account    The account, `contactChannel` the chosen channel.
+	 * @param string               $subjectRef The account's subject.
+	 *
+	 * @return void
+	 */
+	private function announceChannel(array $account, string $subjectRef): void {
 		$entries = $this->book->entries(account: $account);
 		$this->dispatcher->dispatchTyped(
 			new PortalContactDetailsChangedEvent(
 				subjectRef: $subjectRef,
 				organisation: (string)($account['organisation'] ?? ''),
-				channel: $channel,
+				channel: (string)$account['contactChannel'],
 				preferred: [
 					'email' => $this->book->preferred(entries: $entries, kind: 'email') !== '',
 					'phone' => $this->book->preferred(entries: $entries, kind: 'phone') !== '',
 				]
 			)
 		);
-
-		return '';
-	}//end chooseChannel()
+	}//end announceChannel()
 
 	/**
 	 * Write a new address list, and the preferred e-mail into `email`.
