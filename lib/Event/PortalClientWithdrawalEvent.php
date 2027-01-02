@@ -28,14 +28,12 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Event;
 
-use OCP\EventDispatcher\Event;
-
 /**
  * A citizen's withdrawal of their own request.
  *
  * @spec openspec/specs/withdrawing-your-own-case/spec.md
  */
-class PortalClientWithdrawalEvent extends Event {
+class PortalClientWithdrawalEvent extends PortalClientCaseEvent {
 	/**
 	 * The canonical name of this fact, as the spec writes it.
 	 */
@@ -57,49 +55,31 @@ class PortalClientWithdrawalEvent extends Event {
 	 * whole fact; a rule binding to it should need nothing else.
 	 */
 	public function __construct(
-		private readonly string $register,
-		private readonly string $schema,
-		private readonly string $caseId,
+		string $register,
+		string $schema,
+		string $caseId,
 		private readonly string $status,
 		private readonly string $reason,
-		private readonly array $identity,
-		private readonly array $mandate,
-		private readonly string $occurredAt,
+		array $identity,
+		array $mandate,
+		string $occurredAt,
 	) {
-		parent::__construct();
+		parent::__construct(
+			register: $register,
+			schema: $schema,
+			caseId: $caseId,
+			identity: $identity,
+			mandate: $mandate,
+			occurredAt: $occurredAt,
+		);
 	}//end __construct()
-
-	/**
-	 * The register the case lives in.
-	 *
-	 * @return string
-	 */
-	public function getRegister(): string {
-		return $this->register;
-	}//end getRegister()
-
-	/**
-	 * The schema the case lives in.
-	 *
-	 * @return string
-	 */
-	public function getSchema(): string {
-		return $this->schema;
-	}//end getSchema()
-
-	/**
-	 * The case that was withdrawn.
-	 *
-	 * @return string
-	 */
-	public function getCaseId(): string {
-		return $this->caseId;
-	}//end getCaseId()
 
 	/**
 	 * The status the withdrawal landed on.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/withdrawing-your-own-case/spec.md
 	 */
 	public function getStatus(): string {
 		return $this->status;
@@ -109,35 +89,11 @@ class PortalClientWithdrawalEvent extends Event {
 	 * What the applicant said, or ''.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/withdrawing-your-own-case/spec.md
 	 */
 	public function getReason(): string {
 		return $this->reason;
 	}//end getReason()
 
-	/**
-	 * The portal identity that withdrew.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public function getIdentity(): array {
-		return $this->identity;
-	}//end getIdentity()
-
-	/**
-	 * The mandate the withdrawal was made under.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public function getMandate(): array {
-		return $this->mandate;
-	}//end getMandate()
-
-	/**
-	 * The moment of the withdrawal, ISO 8601.
-	 *
-	 * @return string
-	 */
-	public function getOccurredAt(): string {
-		return $this->occurredAt;
-	}//end getOccurredAt()
 }//end class

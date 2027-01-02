@@ -36,14 +36,12 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Event;
 
-use OCP\EventDispatcher\Event;
-
 /**
  * A citizen write on their own case, raised once per act.
  *
  * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
  */
-class PortalClientWriteEvent extends Event {
+class PortalClientWriteEvent extends PortalClientCaseEvent {
 	/**
 	 * The canonical name of this fact, as the spec writes it. Dispatch is
 	 * typed (one dispatch, so a bound rule fires exactly once); this constant
@@ -80,50 +78,24 @@ class PortalClientWriteEvent extends Event {
 	 * @param string $occurredAt The moment of the write, ISO 8601.
 	 */
 	public function __construct(
-		private readonly string $register,
-		private readonly string $schema,
-		private readonly string $caseId,
+		string $register,
+		string $schema,
+		string $caseId,
 		private readonly string $act,
 		private readonly array $fields,
-		private readonly array $identity,
-		private readonly array $mandate,
-		private readonly string $occurredAt,
+		array $identity,
+		array $mandate,
+		string $occurredAt,
 	) {
-		parent::__construct();
+		parent::__construct(
+			register: $register,
+			schema: $schema,
+			caseId: $caseId,
+			identity: $identity,
+			mandate: $mandate,
+			occurredAt: $occurredAt,
+		);
 	}//end __construct()
-
-	/**
-	 * The register the case lives in.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getRegister(): string {
-		return $this->register;
-	}//end getRegister()
-
-	/**
-	 * The schema the case lives in.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getSchema(): string {
-		return $this->schema;
-	}//end getSchema()
-
-	/**
-	 * The case the write landed on.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getCaseId(): string {
-		return $this->caseId;
-	}//end getCaseId()
 
 	/**
 	 * The act: amendment, document or task answer.
@@ -147,37 +119,4 @@ class PortalClientWriteEvent extends Event {
 		return $this->fields;
 	}//end getFields()
 
-	/**
-	 * The portal identity that wrote: subjectRef, audience, trust and jti.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getIdentity(): array {
-		return $this->identity;
-	}//end getIdentity()
-
-	/**
-	 * The mandate the write acted under: the declared action that granted it,
-	 * the audience it was granted to and the assurance level it required.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getMandate(): array {
-		return $this->mandate;
-	}//end getMandate()
-
-	/**
-	 * The moment of the write, ISO 8601.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 */
-	public function getOccurredAt(): string {
-		return $this->occurredAt;
-	}//end getOccurredAt()
 }//end class
