@@ -32,7 +32,7 @@
 			</p>
 
 			<p v-if="given" role="status" data-testid="answer-given">
-				{{ t('Your answer: {answer}', { answer: given }) }}
+				{{ t('Your answer: {answer}', { answer: givenLabel }) }}
 			</p>
 
 			<div v-if="state.options.length > 0 && !given" role="group" data-testid="answer-options">
@@ -97,6 +97,15 @@ export default {
 		 */
 		heading() {
 			return (this.link.action && this.link.action.label) || ''
+		},
+
+		/**
+		 * @return {string} The label of the given answer, else the value.
+		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+		 */
+		givenLabel() {
+			const option = this.state.options.find((candidate) => candidate.value === this.given)
+			return this.t(option ? option.label : this.given)
 		},
 	},
 

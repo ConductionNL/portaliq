@@ -51,6 +51,21 @@ function valuesOf(action, segments) {
 }
 
 /**
+ * Every action of every contribution, with the app it belongs to.
+ *
+ * @param {Array} contributions The contributions the site loaded.
+ * @return {Array<{appId: string, actions: Array, action: object}>} One entry per action.
+ * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+ */
+function actionsOf(contributions) {
+	const list = Array.isArray(contributions) ? contributions : []
+	return list.flatMap((contribution) => {
+		const actions = Array.isArray(contribution?.actions) ? contribution.actions : []
+		return actions.map((action) => ({ appId: String(contribution.appId || contribution.id || ''), actions, action }))
+	})
+}
+
+/**
  * Find the answer link a route opens.
  *
  * The route is `/<path>/<value>/<value>...`, the values read in the order
@@ -64,15 +79,12 @@ function valuesOf(action, segments) {
  */
 export function resolveAnswerLink(contributions, route) {
 	const segments = segmentsOf(route)
-	for (const contribution of Array.isArray(contributions) ? contributions : []) {
-		const actions = Array.isArray(contribution?.actions) ? contribution.actions : []
-		const action = segments.length < 2 ? undefined : actions.find((candidate) => opensWith(candidate, segments))
-		if (action) {
-			const readAction = actions.find((candidate) => candidate?.id === action.answerLink.read) || null
-			return { appId: String(contribution.appId || contribution.id || ''), action, readAction, values: valuesOf(action, segments) }
-		}
+	const found = segments.length < 2 ? undefined : actionsOf(contributions).find((entry) => opensWith(entry.action, segments))
+	if (!found) {
+		return null
 	}
-	return null
+	const readAction = found.actions.find((candidate) => candidate?.id === found.action.answerLink.read) || null
+	return { appId: found.appId, action: found.action, readAction, values: valuesOf(found.action, segments) }
 }
 
 /**
@@ -105,6 +117,36 @@ function optionsOf(action) {
 }
 
 /**
+ * What kind of answer the read gave: refused, failed, closed or open.
+ *
+ * @param {number} status The read's status.
+ * @param {object} body The read's body.
+ * @return {string} The kind.
+ * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+ */
+function kindOf(status, body) {
+	if (status === 403 || status === 401) {
+		return 'refused'
+	}
+	if (status < 200 || status >= 300) {
+		return 'failed'
+	}
+	return body.open === false ? 'closed' : 'open'
+}
+
+/**
+ * The fields the app wants printed.
+ *
+ * @param {object} action The answer action.
+ * @return {Array} The declared `show` list.
+ * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+ */
+function showOf(action) {
+	const show = action?.answerLink?.show
+	return Array.isArray(show) ? show : []
+}
+
+/**
  * What the page shows for the answer of the read action.
  *
  * A refusal (403) or a closed record leaves no answer buttons; the person is
@@ -116,17 +158,11 @@ function optionsOf(action) {
  * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
  */
 export function answerLinkState(answer, action) {
-	const status = Number(answer?.status || 0)
-	const body = answer?.body && typeof answer.body === 'object' ? answer.body : {}
-	if (status === 403 || status === 401) {
-		return { kind: 'refused', rows: [], options: [], body }
-	}
-	if (status < 200 || status >= 300) {
-		return { kind: 'failed', rows: [], options: [], body }
+	const body = typeof answer?.body === 'object' && answer.body !== null ? answer.body : {}
+	const kind = kindOf(Number(answer?.status || 0), body)
+	if (kind === 'refused' || kind === 'failed') {
+		return { kind, rows: [], options: [], body }
 	}
 	const { valueField, options } = optionsOf(action)
-	const closed = body.open === false
-	const show = Array.isArray(action?.answerLink?.show) ? action.answerLink.show : []
-	return { kind: closed ? 'closed' : 'open', rows: rowsOf(body, show), options: closed ? [] : options, body, valueField }
+	return { kind, rows: rowsOf(body, showOf(action)), options: kind === 'closed' ? [] : options, body, valueField }
 }
-
