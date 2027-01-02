@@ -70,6 +70,7 @@ use OCA\Portaliq\Service\Reports\RevealDecision;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)  -- see above.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) -- one guarded route per
  * step of a report's life, for the reporter and for the staff lists.
+ * @SuppressWarnings(PHPMD.TooManyMethods) -- the total is the sum of small private steps; each method stays under the method thresholds.
  */
 class ReportController extends Controller {
 	/**
@@ -549,30 +550,46 @@ class ReportController extends Controller {
 			return new JSONResponse(['error' => 'report_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
+		$reply = ['body' => $body, 'visibleToReporter' => $visibleToReporter, 'isFeedback' => $isFeedback];
+
+		return $this->writeReply(id: $id, report: $report, user: $user, reply: $reply);
+	}//end reply()
+
+	/**
+	 * Write a handler's reply to a report and meet the terms it meets.
+	 *
+	 * @param string               $id     The report's id.
+	 * @param array<string, mixed> $report The report the handler replies to.
+	 * @param IUser                $user   The handler.
+	 * @param array{body: string, visibleToReporter: bool, isFeedback: bool} $reply What they write and how it is marked.
+	 *
+	 * @return JSONResponse
+	 */
+	private function writeReply(string $id, array $report, IUser $user, array $reply): JSONResponse {
 		// Feedback the reporter cannot read meets no term: refused before
 		// anything lands, so the handler can correct the choice.
-		if ($isFeedback === true && $visibleToReporter === false) {
+		if ($reply['isFeedback'] === true && $reply['visibleToReporter'] === false) {
 			return new JSONResponse(['error' => 'feedback_must_be_visible'], Http::STATUS_BAD_REQUEST);
 		}
 
 		$written = $this->threads->write(
 			reportId: $id,
 			author: 'handler',
-			body: $body,
+			body: $reply['body'],
 			// A note is internal unless the handler says otherwise. On this
 			// surface the safe default is the one that does not reach the
 			// reporter.
-			visibleToReporter: $visibleToReporter,
+			visibleToReporter: $reply['visibleToReporter'],
 			authorName: $user->getDisplayName()
 		);
 		if ($written === false) {
 			return new JSONResponse(['error' => 'not_written'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$this->recordReplyTerms(report: $report, visibleToReporter: $visibleToReporter, isFeedback: $isFeedback);
+		$this->recordReplyTerms(report: $report, visibleToReporter: $reply['visibleToReporter'], isFeedback: $reply['isFeedback']);
 
 		return new JSONResponse(['written' => true]);
-	}//end reply()
+	}//end writeReply()
 
 	/**
 	 * Meet the terms a written reply meets: the acknowledgement and the feedback.
