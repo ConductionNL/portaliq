@@ -143,7 +143,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @param string               $agent     The agent writing, or '' for a person.
 	 * @param string               $legacyRef Where a moved article came from, or ''; set by a move, never by a client.
 	 *
-	 * @return array{article?: array<string, mixed>, error?: string, field?: string}
+	 * @return array{article?: array<string, mixed>, error?: string, field?: string, slug?: string}
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/specs/marketing-articles/spec.md#requirement-an-article-holds-its-body-as-markdown-and-its-own-identity
 	 * @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/specs/marketing-articles/spec.md#requirement-an-agent-drafted-article-is-marked-as-such
@@ -173,7 +173,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @param string $slug      The resolved slug.
 	 * @param string $legacyRef The trimmed legacy reference, or ''.
 	 *
-	 * @return array<string, string>|null The refusal, or null when both are free.
+	 * @return array{error: string, field: string, slug?: string}|null The refusal, or null when both are free.
 	 */
 	private function takenRefusal(string $slug, string $legacyRef): ?array {
 		if ($this->taken(field: 'slug', value: $slug, exceptId: '') === true) {
