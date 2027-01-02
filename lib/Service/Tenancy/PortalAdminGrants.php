@@ -89,28 +89,9 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 	public function apply(string $slug, array $groups, string $previousSlug = ''): bool {
 		try {
 			$mapper = $this->container->get(self::SCHEMA_MAPPER);
+			$portal = ['slug' => $slug, 'groups' => $groups, 'previousSlug' => $previousSlug];
 			foreach (self::SCHEMAS as $schemaSlug => $field) {
-				$schema = $mapper->findByApplicationAndSlug(slug: $schemaSlug, application: AppIdentity::APP_ID);
-				if ($schema === null) {
-					continue;
-				}
-
-				$authorization = $schema->getAuthorization();
-				if (is_array($authorization) === false) {
-					$authorization = [];
-				}
-
-				$updated = self::withPortal(
-					authorization: $authorization,
-					field: $field,
-					slug: $slug,
-					groups: $groups,
-					previousSlug: $previousSlug
-				);
-				if ($updated !== $authorization) {
-					$schema->setAuthorization($updated);
-					$mapper->update($schema);
-				}
+				$this->applyToSchema(mapper: $mapper, target: ['schema' => $schemaSlug, 'field' => $field], portal: $portal);
 			}
 		} catch (Throwable $e) {
 			$this->logger->error('Portaliq: the portal administrators were not written into the schema rules', ['reason' => $e->getMessage()]);
@@ -119,6 +100,71 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 
 		return true;
 	}//end apply()
+
+	/**
+	 * Write the portal's administrator groups into one schema's rules; a schema that does not exist is skipped.
+	 *
+	 * @param object               $mapper The schema mapper.
+	 * @param array<string, mixed> $target The schema slug and the rule field.
+	 * @param array<string, mixed> $portal The portal slug, its groups and its previous slug.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
+	 */
+	private function applyToSchema(object $mapper, array $target, array $portal): void {
+		$schema = $mapper->findByApplicationAndSlug(slug: $target['schema'], application: AppIdentity::APP_ID);
+		if ($schema === null) {
+			return;
+		}
+
+		$authorization = $this->rulesOf(schema: $schema);
+		$updated       = $this->withPortalRules(authorization: $authorization, target: $target, portal: $portal);
+		if ($updated !== $authorization) {
+			$schema->setAuthorization($updated);
+			$mapper->update($schema);
+		}
+	}//end applyToSchema()
+
+	/**
+	 * The schema's authorization rules; none stored counts as empty.
+	 *
+	 * @param object $schema The schema.
+	 *
+	 * @return array<string, mixed> The rules.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
+	 */
+	private function rulesOf(object $schema): array {
+		$authorization = $schema->getAuthorization();
+
+		if (is_array($authorization) === false) {
+			return [];
+		}
+
+		return $authorization;
+	}//end rulesOf()
+
+	/**
+	 * The rules with the portal's administrator groups written in.
+	 *
+	 * @param array<string, mixed> $authorization The rules now.
+	 * @param array<string, mixed> $target        The schema slug and the rule field.
+	 * @param array<string, mixed> $portal        The portal slug, its groups and its previous slug.
+	 *
+	 * @return array<string, mixed> The rules.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
+	 */
+	private function withPortalRules(array $authorization, array $target, array $portal): array {
+		return self::withPortal(
+			authorization: $authorization,
+			field: $target['field'],
+			slug: $portal['slug'],
+			groups: $portal['groups'],
+			previousSlug: $portal['previousSlug']
+		);
+	}//end withPortalRules()
 
 	/**
 	 * The authorization block with this portal's rules replaced.
