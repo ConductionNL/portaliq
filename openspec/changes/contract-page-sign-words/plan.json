@@ -1,0 +1,12 @@
+{
+  "change": "contract-page-sign-words",
+  "project": "portaliq",
+  "repo": "ConductionNL/portaliq",
+  "tracking_issue": 6210,
+  "feature_branch": "feature/6210/contract-page-sign-words",
+  "tasks": [
+    {"id": 1, "title": "Head badge for an awaiting contract", "status": "done"},
+    {"id": 2, "title": "Worded In het kort values and one Looptijd row", "status": "done"},
+    {"id": 3, "title": "English label for the contract papers block (pipelinq)", "status": "open"}
+  ]
+}
