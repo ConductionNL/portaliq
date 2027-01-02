@@ -91,31 +91,41 @@ class OidcStateStoreService implements OidcStateStoreServiceInterface {
 			return false;
 		}
 
-		$now = new DateTimeImmutable();
 		$created = $this->writer->createObject(
 			register: self::REGISTER,
 			schema: self::SCHEMA,
 			scopeField: '',
 			subjectRef: '',
 			organisation: '',
-			data: [
-				'state' => $login->state,
-				'nonce' => $login->nonce,
-				'codeVerifier' => $login->codeVerifier,
-				'org' => $login->org,
-				'provider' => $login->provider,
-				'returnTo' => $login->returnTo,
-				'expiresAt' => $now->add(new DateInterval('PT' . self::TTL_SECONDS . 'S'))->format(DATE_ATOM),
-				'used' => false,
-				'silent' => $login->silent,
-				// The portal the login started on; the session is bound to it
-				// (portal-scoping-and-auth Task 4).
-				'portal' => $login->portal,
-			]
+			data: $this->pendingLoginData(login: $login)
 		);
 
 		return $created !== null;
 	}//end create()
+
+	/**
+	 * The stored fields of a pending login, expiring after the state TTL.
+	 *
+	 * @param PendingLogin $login The login that just started.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pendingLoginData(PendingLogin $login): array {
+		return [
+			'state' => $login->state,
+			'nonce' => $login->nonce,
+			'codeVerifier' => $login->codeVerifier,
+			'org' => $login->org,
+			'provider' => $login->provider,
+			'returnTo' => $login->returnTo,
+			'expiresAt' => (new DateTimeImmutable())->add(new DateInterval('PT' . self::TTL_SECONDS . 'S'))->format(DATE_ATOM),
+			'used' => false,
+			'silent' => $login->silent,
+			// The portal the login started on; the session is bound to it
+			// (portal-scoping-and-auth Task 4).
+			'portal' => $login->portal,
+		];
+	}//end pendingLoginData()
 
 	/**
 	 * Store one pending integriq broker login, keyed by `$state`
