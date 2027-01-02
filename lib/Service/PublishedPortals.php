@@ -38,6 +38,8 @@ use Throwable;
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-all-content-must-be-scoped-to-a-portal
  */
 class PublishedPortals implements PublishedPortalsInterface {
+	use RowAsArray;
+
 
 	/**
 	 * OpenRegister's ObjectService FQCN, resolved lazily from the container.
@@ -107,7 +109,7 @@ class PublishedPortals implements PublishedPortalsInterface {
 			return [];
 		}
 
-		$this->publishedPortals = self::asRows(rows: $rows);
+		$this->publishedPortals = array_map(fn (mixed $row): array => $this->asArray(row: $row), $rows);
 
 		return $this->publishedPortals;
 	}//end allPublishedPortals()
@@ -180,24 +182,4 @@ class PublishedPortals implements PublishedPortalsInterface {
 			_multitenancy: false
 		);
 	}//end findPublished()
-
-	/**
-	 * The rows as arrays, an entity serialised.
-	 *
-	 * @param array $rows The raw rows.
-	 *
-	 * @return array The published portal objects.
-	 */
-	private static function asRows(array $rows): array {
-		return array_map(
-			static function ($row) {
-				if (is_array($row) === true) {
-					return $row;
-				}
-
-				return (array)$row->jsonSerialize();
-			},
-			$rows
-		);
-	}//end asRows()
 }//end class

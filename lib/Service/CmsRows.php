@@ -36,6 +36,8 @@ use Throwable;
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-public-content-reads-must-be-cached-keyed-by-audience
  */
 class CmsRows {
+	use RowAsArray;
+
 	/**
 	 * The OpenRegister service every CMS read goes through.
 	 *
@@ -81,7 +83,7 @@ class CmsRows {
 			return [];
 		}
 
-		return $this->asRows(rows: $rows);
+		return array_map(fn (mixed $row): array => $this->asArray(row: $row), $rows);
 	}//end query()
 
 	/**
@@ -132,26 +134,6 @@ class CmsRows {
 			_multitenancy: false
 		);
 	}//end findRows()
-
-	/**
-	 * Every row as a plain array, an entity through its jsonSerialize().
-	 *
-	 * @param array<int, mixed> $rows The rows the object service answered.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function asRows(array $rows): array {
-		return array_map(
-			static function ($row) {
-				if (is_array($row) === true) {
-					return $row;
-				}
-
-				return (array)$row->jsonSerialize();
-			},
-			$rows
-		);
-	}//end query()
 
 	/**
 	 * The identifier of a stored row, flat or inside the `@self` envelope.
