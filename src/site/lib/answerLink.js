@@ -39,14 +39,18 @@ function opensWith(action, segments) {
  *
  * @param {object} action The action.
  * @param {Array<string>} segments The route segments.
- * @return {object} Param name to decoded value.
+ * @return {object|null} Param name to decoded value; null when a segment is not valid percent-encoding.
  * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
  */
 function valuesOf(action, segments) {
 	const values = {}
-	action.answerLink.params.forEach((name, index) => {
-		values[name] = decodeURIComponent(segments[index + 1])
-	})
+	try {
+		action.answerLink.params.forEach((name, index) => {
+			values[name] = decodeURIComponent(segments[index + 1])
+		})
+	} catch {
+		return null
+	}
 	return values
 }
 
@@ -80,11 +84,12 @@ function actionsOf(contributions) {
 export function resolveAnswerLink(contributions, route) {
 	const segments = segmentsOf(route)
 	const found = segments.length < 2 ? undefined : actionsOf(contributions).find((entry) => opensWith(entry.action, segments))
-	if (!found) {
+	const values = found ? valuesOf(found.action, segments) : null
+	if (!values) {
 		return null
 	}
 	const readAction = found.actions.find((candidate) => candidate?.id === found.action.answerLink.read) || null
-	return { appId: found.appId, action: found.action, readAction, values: valuesOf(found.action, segments) }
+	return { appId: found.appId, action: found.action, readAction, values }
 }
 
 /**
@@ -117,6 +122,30 @@ function optionsOf(action) {
 }
 
 /**
+ * The body of a read, or an empty object.
+ *
+ * @param {object} answer The read's status and body.
+ * @return {object} The body.
+ * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+ */
+function bodyOf(answer) {
+	const body = answer?.body
+	return body && typeof body === 'object' ? body : {}
+}
+
+/**
+ * The answers offered: none once the record has closed.
+ *
+ * @param {string} kind The kind of read.
+ * @param {Array} options All options.
+ * @return {Array} The options to offer.
+ * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+ */
+function offeredOptions(kind, options) {
+	return kind === 'closed' ? [] : options
+}
+
+/**
  * What kind of answer the read gave: refused, failed, closed or open.
  *
  * @param {number} status The read's status.
@@ -125,7 +154,7 @@ function optionsOf(action) {
  * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
  */
 function kindOf(status, body) {
-	if (status === 403 || status === 401) {
+	if ([401, 403].includes(status)) {
 		return 'refused'
 	}
 	if (status < 200 || status >= 300) {
@@ -158,11 +187,11 @@ function showOf(action) {
  * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
  */
 export function answerLinkState(answer, action) {
-	const body = typeof answer?.body === 'object' && answer.body !== null ? answer.body : {}
+	const body = bodyOf(answer)
 	const kind = kindOf(Number(answer?.status || 0), body)
-	if (kind === 'refused' || kind === 'failed') {
+	if (['refused', 'failed'].includes(kind)) {
 		return { kind, rows: [], options: [], body }
 	}
 	const { valueField, options } = optionsOf(action)
-	return { kind, rows: rowsOf(body, showOf(action)), options: kind === 'closed' ? [] : options, body, valueField }
+	return { kind, rows: rowsOf(body, showOf(action)), options: offeredOptions(kind, options), body, valueField }
 }

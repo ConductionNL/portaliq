@@ -55,3 +55,7 @@ test('a refused link offers no answers, and neither does a closed round', () => 
 	assert.deepEqual(closed.options, [])
 	assert.equal(answerLinkState({ status: 502, body: {} }, ANSWER).kind, 'failed')
 })
+
+test('a link value that is not valid percent-encoding opens nothing', () => {
+	assert.equal(resolveAnswerLink(CONTRIBUTIONS, '/written-answer/r1/%E0%A4%A'), null)
+})
