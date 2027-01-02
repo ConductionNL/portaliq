@@ -78,8 +78,8 @@ class PortalFormEmailCodeController extends Controller implements PortalProtecte
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
 	public function send(string $route='', string $email='', string $portal=''): JSONResponse {
-		$site = $this->portals->resolve(request: $this->request, portalSlug: $this->slugOrNull(slug: $portal));
-		if ($site === null || $this->formAsksForVerification(site: $site, route: $route) === false) {
+		$site = $this->verifiableSite(portal: $portal, route: $route);
+		if ($site === null) {
 			return new JSONResponse(['error' => 'form_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -113,8 +113,8 @@ class PortalFormEmailCodeController extends Controller implements PortalProtecte
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function check(string $route='', string $email='', string $code='', string $portal=''): JSONResponse {
-		$site = $this->portals->resolve(request: $this->request, portalSlug: $this->slugOrNull(slug: $portal));
-		if ($site === null || $this->formAsksForVerification(site: $site, route: $route) === false) {
+		$site = $this->verifiableSite(portal: $portal, route: $route);
+		if ($site === null) {
 			return new JSONResponse(['error' => 'form_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -125,6 +125,23 @@ class PortalFormEmailCodeController extends Controller implements PortalProtecte
 
 		return new JSONResponse(['verified' => true, 'proof' => $result['proof']]);
 	}//end check()
+
+	/**
+	 * The portal the request is for, when the route is a form of it that verifies its address.
+	 *
+	 * @param string $portal The portal's slug; empty resolves it from the host.
+	 * @param string $route The form page.
+	 *
+	 * @return array<string, mixed>|null The portal, or null when there is no such form.
+	 */
+	private function verifiableSite(string $portal, string $route): ?array {
+		$site = $this->portals->resolve(request: $this->request, portalSlug: $this->slugOrNull(slug: $portal));
+		if ($site === null || $this->formAsksForVerification(site: $site, route: $route) === false) {
+			return null;
+		}
+
+		return $site;
+	}//end verifiableSite()
 
 	/**
 	 * Whether the route is a form of this portal with a field that verifies its address.
