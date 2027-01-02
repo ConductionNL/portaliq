@@ -10,6 +10,7 @@ use OCA\Portaliq\Kernel\Contracts\ExampleSiteRemoverInterface;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteReloadMode;
 use OCA\Portaliq\Service\ExampleSite\ExampleSiteSeedHook;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -19,6 +20,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-12-26-example-site-seed-hook/specs/example-site/spec.md#requirement-the-example-set-installs-the-example-site
  */
 #[CoversClass(ExampleSiteSeedHook::class)]
+#[UsesClass(ExampleSiteReloadMode::class)]
 class ExampleSiteSeedHookTest extends TestCase {
 
 	/**

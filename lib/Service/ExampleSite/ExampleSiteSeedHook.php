@@ -75,10 +75,7 @@ class ExampleSiteSeedHook {
 			throw new RuntimeException('No example site "'.$seed.'".');
 		}
 
-		$mode = ExampleSiteReloadMode::keepingUnrecorded();
-		if (($options['replaceUnrecorded'] ?? false) === true) {
-			$mode = ExampleSiteReloadMode::replacingUnrecorded();
-		}
+		$mode = new ExampleSiteReloadMode(replacesUnrecorded: (($options['replaceUnrecorded'] ?? false) === true));
 
 		$report = $this->installer->install(site: $site, mode: $mode);
 		if ($report['ok'] === false) {
