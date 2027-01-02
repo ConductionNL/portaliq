@@ -420,10 +420,7 @@ class PortalSessionServiceTest extends TestCase {
 		// must be rejected exactly like a revoked one.
 		$service = $this->service();
 		$token = (new PortalJwtService(self::SECRET))->createSession(
-			subjectRef: 's1',
-			audience: 'supplier',
-			organisation: 'org-1',
-			jti: 'never-recorded-jti'
+			subject: ['subjectRef' => 's1', 'audience' => 'supplier', 'organisation' => 'org-1', 'jti' => 'never-recorded-jti']
 		);
 
 		$this->assertNull($service->resolveFromBearer('Bearer ' . $token));
@@ -784,8 +781,8 @@ class PortalSessionServiceTest extends TestCase {
 			$store['uuid-' . $name] = ['uuid' => 'uuid-' . $name, 'subjectRef' => 's1', 'organisation' => 'org-1', 'jti' => $name . '-jti', 'revoked' => false];
 		}
 
-		$old    = $jwt->createSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1', jti: 'old-jti', authTime: (time() - 9 * 3600));
-		$recent = $jwt->createSession(subjectRef: 's1', audience: 'supplier', organisation: 'org-1', jti: 'recent-jti', authTime: (time() - 3600));
+		$old    = $jwt->createSession(subject: ['subjectRef' => 's1', 'audience' => 'supplier', 'organisation' => 'org-1', 'jti' => 'old-jti'], options: ['authTime' => (time() - 9 * 3600)]);
+		$recent = $jwt->createSession(subject: ['subjectRef' => 's1', 'audience' => 'supplier', 'organisation' => 'org-1', 'jti' => 'recent-jti'], options: ['authTime' => (time() - 3600)]);
 
 		$this->assertNull($service->refreshSession('Bearer ' . $old));
 		$this->assertNotNull($service->refreshSession('Bearer ' . $recent));
@@ -924,11 +921,8 @@ class PortalSessionServiceTest extends TestCase {
 
 		$staleAuthTime = (time() - 7200);
 		$token = (new PortalJwtService(self::SECRET))->createSession(
-			subjectRef: 's1',
-			audience: 'supplier',
-			organisation: 'org-1',
-			jti: 'stale-jti',
-			authTime: $staleAuthTime
+			subject: ['subjectRef' => 's1', 'audience' => 'supplier', 'organisation' => 'org-1', 'jti' => 'stale-jti'],
+			options: ['authTime' => $staleAuthTime]
 		);
 		$store['uuid-stale'] = [
 			'uuid' => 'uuid-stale',
@@ -1356,7 +1350,7 @@ class PortalSessionServiceTest extends TestCase {
 		$this->assertNotNull($service->resolveFromBearer('Bearer ' . $issued['token']));
 
 		// The same session, its window already passed: minted 901 seconds ago with the default 900 s window.
-		$lapsed = (new PortalJwtService(self::SECRET))->createSession(subjectRef: 's1', audience: 'client', organisation: 'org-1', jti: $issued['jti'], ttl: -1, authTime: (time() - 901));
+		$lapsed = (new PortalJwtService(self::SECRET))->createSession(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => $issued['jti']], options: ['ttl' => -1, 'authTime' => (time() - 901)]);
 		$this->assertNull($service->resolveFromBearer('Bearer ' . $lapsed));
 
 	}//end testAnUnattendedBearerStopsResolvingAfterTheIdleWindow()
@@ -1397,7 +1391,7 @@ class PortalSessionServiceTest extends TestCase {
 		$this->assertSame(600, $rotated['idleTimeout']);
 
 		// A bearer whose origin login is past the cap is refused, whatever the window.
-		$old = (new PortalJwtService(self::SECRET))->createSession(subjectRef: 's1', audience: 'client', organisation: 'org-1', jti: 'jti-old', authTime: (time() - 3601));
+		$old = (new PortalJwtService(self::SECRET))->createSession(subject: ['subjectRef' => 's1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'jti-old'], options: ['authTime' => (time() - 3601)]);
 		$store['uuid-old'] = ['jti' => 'jti-old', 'revoked' => false, 'uuid' => 'uuid-old', 'subjectRef' => 's1'];
 		$this->assertNull($service->refreshSession('Bearer ' . $old));
 
