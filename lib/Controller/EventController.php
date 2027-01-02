@@ -182,26 +182,36 @@ class EventController extends Controller {
 		array $signupRoles = [],
 	): JSONResponse {
 		$authorRef = $this->requireAuthenticatedStaff();
-
 		if ($title === '' || $start === '' || $this->hasAnyTarget(target: $target) === false) {
 			return new JSONResponse(['error' => 'invalid_target'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->createRow(
-			object: [
-				'title' => $title,
-				'description' => $description,
-				'start' => $start,
-				'end' => $end,
-				'target' => $target,
-				'status' => 'draft',
-				'rsvpEnabled' => $rsvpEnabled,
-				'signupRoles' => $signupRoles,
-				'authorRef' => $authorRef,
-			],
-			failure: 'Portaliq: event create failed'
-		);
+		$fields = compact('title', 'description', 'start', 'end', 'target', 'rsvpEnabled', 'signupRoles');
+
+		return $this->createRow(object: $this->draftEvent(fields: $fields, authorRef: $authorRef), failure: 'Portaliq: event create failed');
 	}//end create()
+
+	/**
+	 * The object stored for a new draft event.
+	 *
+	 * @param array<string, mixed> $fields    The request's title, description, start, end, target, RSVP flag and roles.
+	 * @param string               $authorRef The signed-in staff member, never a value from the request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function draftEvent(array $fields, string $authorRef): array {
+		return [
+			'title' => $fields['title'],
+			'description' => $fields['description'],
+			'start' => $fields['start'],
+			'end' => $fields['end'],
+			'target' => $fields['target'],
+			'status' => 'draft',
+			'rsvpEnabled' => $fields['rsvpEnabled'],
+			'signupRoles' => $fields['signupRoles'],
+			'authorRef' => $authorRef,
+		];
+	}//end draftEvent()
 
 	/**
 	 * Publish an event.

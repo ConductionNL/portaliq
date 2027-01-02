@@ -152,21 +152,49 @@ class MandateController extends Controller implements PortalProtected {
 			return $refusal;
 		}
 
+		$terms = ['email' => $email, 'caseTypes' => $caseTypes, 'label' => $label, 'expiresAt' => $expiresAt];
+
+		return $this->inviteAs(subject: $subject, party: $party, terms: $terms);
+	}//end invite()
+
+	/**
+	 * Record an invitation for a party and mail its secret.
+	 *
+	 * @param array<string, mixed> $subject The signed-in subject who invites.
+	 * @param mixed                $party   The party the invitation is for.
+	 * @param array<string, mixed> $terms   The email, case types, label and expiry.
+	 *
+	 * @return JSONResponse `{sent: true}`, 400 for a refused invitation, 502 when the mail was not sent.
+	 */
+	private function inviteAs(array $subject, mixed $party, array $terms): JSONResponse {
 		$result = $this->mandates->invite(
 			party: $party,
 			organisation: (string)$subject['organisation'],
 			invitedBy: (string)$subject['subjectRef'],
-			terms: ['email' => $email, 'caseTypes' => $caseTypes, 'label' => $label, 'expiresAt' => $expiresAt]
+			terms: $terms
 		);
 		if (is_string($result) === true) {
 			return new JSONResponse(['error' => $result], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->mailInvitation(subject: $subject, email: (string)$terms['email'], token: $result['token']);
+	}//end inviteAs()
+
+	/**
+	 * Mail an invitation's secret, naming the inviter.
+	 *
+	 * @param array<string, mixed> $subject The signed-in subject who invites.
+	 * @param string               $email   The invitee's address as typed.
+	 * @param string               $token   The invitation's secret.
+	 *
+	 * @return JSONResponse `{sent: true}`, or 502 when the mail was not sent.
+	 */
+	private function mailInvitation(array $subject, string $email, string $token): JSONResponse {
 		$inviter = $this->accounts->bySubjectRef(subjectRef: (string)$subject['subjectRef']);
 		$sent    = $this->mailer->send(
 			template: PortalIdentityMailerInterface::TEMPLATE_MANDATE_INVITATION,
 			email: trim($email),
-			secret: $result['token'],
+			secret: $token,
 			organisation: (string)$subject['organisation'],
 			portal: null,
 			details: ['inviter' => (string)($inviter['displayName'] ?? '')]
@@ -176,7 +204,7 @@ class MandateController extends Controller implements PortalProtected {
 		}
 
 		return new JSONResponse(['sent' => true]);
-	}//end invite()
+	}//end mailInvitation()
 
 	/**
 	 * Accept an invitation as the signed-in account.

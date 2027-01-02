@@ -199,6 +199,17 @@ class ObjectAccountController extends Controller {
 		string $nameField = '',
 		array $claimFields = [],
 	): JSONResponse {
+		$ask = compact('register', 'schema', 'objectId', 'portal', 'email', 'displayName', 'audience', 'nameField', 'claimFields');
+
+		return $this->provisionRefusal() ?? $this->provisioned(ask: $ask);
+	}//end create()
+
+	/**
+	 * The refusal of a provision: no staff user, or a staff user the action is not open to.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the caller may provision.
+	 */
+	private function provisionRefusal(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -210,26 +221,25 @@ class ObjectAccountController extends Controller {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$answer = $this->service->provision(
-			ask: [
-				'register'    => $register,
-				'schema'      => $schema,
-				'objectId'    => $objectId,
-				'portal'      => $portal,
-				'email'       => $email,
-				'displayName' => $displayName,
-				'audience'    => $audience,
-				'nameField'   => $nameField,
-				'claimFields' => $claimFields,
-			]
-		);
+		return null;
+	}//end provisionRefusal()
+
+	/**
+	 * Provision the account for an ask and answer with it, or with the refusal.
+	 *
+	 * @param array<string, mixed> $ask The register, schema, object, portal, contact and claim fields.
+	 *
+	 * @return JSONResponse
+	 */
+	private function provisioned(array $ask): JSONResponse {
+		$answer = $this->service->provision(ask: $ask);
 		if (is_string($answer) === true) {
 			return $this->refused(refusal: $answer);
 		}
 
 		$answer['message'] = $this->doneText(answer: $answer);
 		return new JSONResponse($answer);
-	}//end create()
+	}//end provisioned()
 
 	/**
 	 * The sentence the clerk's dialog shows once the account exists.

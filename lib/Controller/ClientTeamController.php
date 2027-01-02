@@ -197,8 +197,23 @@ class ClientTeamController extends Controller implements PortalProtected {
 			return new JSONResponse(data: ['result' => 'invalid_email'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->invitedBy(context: $context, email: $email, role: $role);
+	}//end invite()
+
+	/**
+	 * Invite an address into the team and mail the invitation.
+	 *
+	 * @param array<string, mixed> $context The bearer's context: actor, clientOrganisation, tenant and team.
+	 * @param string               $email   A valid address.
+	 * @param string               $role    The role offered.
+	 *
+	 * @return JSONResponse The answer, or 503 when the mail was not sent.
+	 */
+	private function invitedBy(array $context, string $email, string $role): JSONResponse {
 		$organisation = $context['clientOrganisation'];
 		$tenant       = $context['tenant'];
+		$open         = $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $tenant);
+		$seats        = (count($context['team']) + $open);
 		$invited      = $this->team->invite(
 			actor: $context['actor'],
 			invitation: [
@@ -206,7 +221,7 @@ class ClientTeamController extends Controller implements PortalProtected {
 				'tenant' => $tenant,
 				'email' => $email,
 				'role' => $role,
-				'seatsInUse' => (count($context['team']) + $this->roster->openInvitations(clientOrganisation: $organisation, organisation: $tenant)),
+				'seatsInUse' => $seats,
 				'seatLimit' => $this->seatLimitOf(context: $context),
 			]
 		);
@@ -214,13 +229,23 @@ class ClientTeamController extends Controller implements PortalProtected {
 			return $this->answer(result: $invited['result']);
 		}
 
-		$sent = $this->inviteMail->send(subjectRef: $invited['subjectRef']);
-		if ($sent === false) {
+		return $this->mailInvitation(subjectRef: $invited['subjectRef']);
+	}//end invitedBy()
+
+	/**
+	 * Send the invitation mail of an invited account and answer that it was invited.
+	 *
+	 * @param string $subjectRef The invited account.
+	 *
+	 * @return JSONResponse The invited answer, or 503 when the mail was not sent.
+	 */
+	private function mailInvitation(string $subjectRef): JSONResponse {
+		if ($this->inviteMail->send(subjectRef: $subjectRef) === false) {
 			return new JSONResponse(data: ['result' => 'mail_not_sent'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		return $this->answer(result: ClientTeamService::INVITED);
-	}//end invite()
+	}//end mailInvitation()
 
 	/**
 	 * The acting account, its client organisation, the tenant and the team, all from the bearer.
