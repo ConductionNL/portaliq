@@ -96,6 +96,13 @@ test('"In het kort" lists the terms in the board order, in both languages', () =
 	}
 })
 
+test('"In het kort" sits in the aside beside the signing card (board conduction/PtContractSign)', () => {
+	const detail = portal.blockLayout.find(
+		(entry) => entry.type === 'detail' && entry.collection === 'clientContracts',
+	)
+	assert.equal(detail.place, 'aside')
+})
+
 const contractsPage = {
 	app: 'pipelinq',
 	// The page as pipelinq contributes it: the table, which an open contract hides, and the detail block that stays.

@@ -2999,7 +2999,7 @@
 						}
 					}
 				},
-				"place": "main",
+				"place": "aside",
 				"omit": [
 					"title",
 					"contractNumber",
