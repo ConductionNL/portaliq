@@ -42,11 +42,39 @@ final class CatalogueScopeFilter {
 	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
 	 */
 	public function holds(array $item, CatalogueScope $scope): bool {
+		return $this->ofWantedKind(item: $item, scope: $scope) === true
+			&& $this->inWantedRange(item: $item, scope: $scope) === true;
+	}//end holds()
+
+	/**
+	 * Whether an item is of a wanted type and category, and of the wanted app.
+	 *
+	 * @param array<string, mixed> $item  The item.
+	 * @param CatalogueScope       $scope The scope.
+	 *
+	 * @return bool
+	 */
+	private function ofWantedKind(array $item, CatalogueScope $scope): bool {
 		return ($scope->types === [] || in_array($item['type'] ?? '', $scope->types, true) === true)
 			&& ($scope->app === '' || str_starts_with((string)($item['id'] ?? ''), $scope->app . ':') === true)
-			&& ($scope->categories === [] || in_array((string)($item['category'] ?? ''), $scope->categories, true) === true)
-			&& ($scope->range !== 'schoolYear' || $this->inSchoolYear(item: $item, today: $scope->today) === true);
-	}//end holds()
+			&& ($scope->categories === [] || in_array((string)($item['category'] ?? ''), $scope->categories, true) === true);
+	}//end ofWantedKind()
+
+	/**
+	 * Whether an item is in the wanted range: any, or the school year that holds today.
+	 *
+	 * @param array<string, mixed> $item  The item.
+	 * @param CatalogueScope       $scope The scope.
+	 *
+	 * @return bool
+	 */
+	private function inWantedRange(array $item, CatalogueScope $scope): bool {
+		if ($scope->range !== 'schoolYear') {
+			return true;
+		}
+
+		return $this->inSchoolYear(item: $item, today: $scope->today);
+	}//end inWantedRange()
 
 	/**
 	 * Whether the item's day falls in the school year that holds today
