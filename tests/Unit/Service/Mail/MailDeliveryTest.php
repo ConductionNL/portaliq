@@ -25,36 +25,57 @@ class MailDeliveryTest extends TestCase {
 	/**
 	 * A mailer whose server refuses the given recipients.
 	 *
-	 * @param IEMailTemplate $mail    The mail expected on the message.
+	 * @param IEMailTemplate     $mail    The mail expected on the message.
 	 * @param array<int, string> $refused The recipients the server refuses.
+	 *
+	 * @return IMailer
 	 */
 	private function mailer(IEMailTemplate $mail, array $refused): IMailer {
-		$message = $this->createMock(IMessage::class);
-		$message->expects($this->once())->method('setTo')->with(['a@example.org']);
-		$message->expects($this->once())->method('useTemplate')->with($mail);
+		$message = $this->createMock(type: IMessage::class);
+		$message->expects($this->once())->method('setTo')->with(recipients: ['a@example.org']);
+		$message->expects($this->once())->method('useTemplate')->with(emailTemplate: $mail);
 
-		$mailer = $this->createMock(IMailer::class);
+		$mailer = $this->createMock(type: IMailer::class);
 		$mailer->method('createMessage')->willReturn($message);
-		$mailer->expects($this->once())->method('send')->with($message)->willReturn($refused);
+		$mailer->expects($this->once())->method('send')->with(message: $message)->willReturn($refused);
 
 		return $mailer;
 	}
 
+	/**
+	 * The refused recipients come back as the mail server named them.
+	 *
+	 * @return void
+	 */
 	public function testRefusedNamesTheRecipientsTheServerRefused(): void {
-		$mail = $this->createMock(IEMailTemplate::class);
+		$mail = $this->createMock(type: IEMailTemplate::class);
 
-		$this->assertSame(['a@example.org'], MailDelivery::refused($this->mailer($mail, ['a@example.org']), 'a@example.org', $mail));
+		$mailer = $this->mailer(mail: $mail, refused: ['a@example.org']);
+
+		$this->assertSame(expected: ['a@example.org'], actual: MailDelivery::refused(mailer: $mailer, email: 'a@example.org', mail: $mail));
 	}
 
+	/**
+	 * A mail nobody refused is accepted.
+	 *
+	 * @return void
+	 */
 	public function testAcceptedIsTrueWhenNobodyWasRefused(): void {
-		$mail = $this->createMock(IEMailTemplate::class);
+		$mail = $this->createMock(type: IEMailTemplate::class);
 
-		$this->assertTrue(MailDelivery::accepted($this->mailer($mail, []), 'a@example.org', $mail));
+		$this->assertTrue(condition: MailDelivery::accepted(mailer: $this->mailer(mail: $mail, refused: []), email: 'a@example.org', mail: $mail));
 	}
 
+	/**
+	 * A mail the server refused is not accepted.
+	 *
+	 * @return void
+	 */
 	public function testAcceptedIsFalseWhenTheServerRefusedTheRecipient(): void {
-		$mail = $this->createMock(IEMailTemplate::class);
+		$mail = $this->createMock(type: IEMailTemplate::class);
 
-		$this->assertFalse(MailDelivery::accepted($this->mailer($mail, ['a@example.org']), 'a@example.org', $mail));
+		$mailer = $this->mailer(mail: $mail, refused: ['a@example.org']);
+
+		$this->assertFalse(condition: MailDelivery::accepted(mailer: $mailer, email: 'a@example.org', mail: $mail));
 	}
 }

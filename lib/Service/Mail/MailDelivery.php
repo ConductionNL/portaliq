@@ -27,6 +27,8 @@ use OCP\Mail\IMailer;
 
 /**
  * Hands one finished mail template to the mail server for one recipient.
+ *
+ * @spec exclude Shared mail helper; the @spec of each mail covers what it says and to whom.
  */
 final class MailDelivery {
 
@@ -38,6 +40,8 @@ final class MailDelivery {
 	 * @param IEMailTemplate $mail   The finished mail.
 	 *
 	 * @return array<int, string> The recipients the mail server refused; empty when it took the mail.
+	 *
+	 * @spec exclude Shared mail helper; the @spec of each mail covers what it says and to whom.
 	 */
 	public static function refused(IMailer $mailer, string $email, IEMailTemplate $mail): array {
 		$message = $mailer->createMessage();
@@ -55,6 +59,8 @@ final class MailDelivery {
 	 * @param IEMailTemplate $mail   The finished mail.
 	 *
 	 * @return bool True when the mail server took it.
+	 *
+	 * @spec exclude Shared mail helper; the @spec of each mail covers what it says and to whom.
 	 */
 	public static function accepted(IMailer $mailer, string $email, IEMailTemplate $mail): bool {
 		return (count(self::refused(mailer: $mailer, email: $email, mail: $mail)) === 0);
