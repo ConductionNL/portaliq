@@ -48,6 +48,8 @@ use Throwable;
  * @spec openspec/specs/portal-contribution-contract/spec.md#scoped-file-attachment-on-a-subject-owned-object
  */
 class PortalFileWriter implements PortalFileWriterInterface {
+
+	use RunsInsideWriteContext;
 	use ObjectFileLookup;
 
 	/**
@@ -155,21 +157,4 @@ class PortalFileWriter implements PortalFileWriterInterface {
 		return $this->normalise(file: $file, fileName: $attachment->fileName);
 	}//end addFile()
 
-	/**
-	 * Run an OpenRegister write inside the write context, so the change
-	 * listener knows portaliq itself made it.
-	 *
-	 * @param callable $write The write.
-	 *
-	 * @return mixed What the write returned.
-	 *
-	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-is-not-told-about-their-own-change-req-nap-003
-	 */
-	private function insideWriteContext(callable $write): mixed {
-		if ($this->writeContext === null) {
-			return $write();
-		}
-
-		return $this->writeContext->run(write: $write);
-	}//end insideWriteContext()
 }//end class

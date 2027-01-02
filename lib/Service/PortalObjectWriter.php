@@ -57,6 +57,8 @@ use Throwable;
  */
 class PortalObjectWriter implements PortalObjectWriterInterface {
 
+	use RunsInsideWriteContext;
+
 	/**
 	 * What OpenRegister throws when the owning app's hook stops a write.
 	 */
@@ -817,21 +819,4 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		return $subjectRef;
 	}//end createStamp()
 
-	/**
-	 * Run an OpenRegister write inside the write context, so the change
-	 * listener knows portaliq itself made it.
-	 *
-	 * @param callable $write The write.
-	 *
-	 * @return mixed What the write returned.
-	 *
-	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-is-not-told-about-their-own-change-req-nap-003
-	 */
-	private function insideWriteContext(callable $write): mixed {
-		if ($this->writeContext === null) {
-			return $write();
-		}
-
-		return $this->writeContext->run(write: $write);
-	}//end insideWriteContext()
 }//end class
