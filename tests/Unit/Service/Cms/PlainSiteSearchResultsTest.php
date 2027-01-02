@@ -50,7 +50,8 @@ class PlainSiteSearchResultsTest extends TestCase {
 		);
 
 		$this->assertSame(expected: ['page', 'news', 'product', 'subject', 'publication'], actual: array_column($results, 'kind'));
-		$this->assertSame(expected: ['/afval', '/nieuws/a', '/producten/paspoort', '/onderwerp/afval', '/publicatie/abc-1'], actual: array_column($results, 'href'));
+		$hrefs = ['/afval', '/nieuws/a', '/producten/paspoort', '/onderwerp/afval', '/publicatie/abc-1'];
+		$this->assertSame(expected: $hrefs, actual: array_column($results, 'href'));
 		$this->assertSame(expected: 'Ophalen', actual: $results[0]['text']);
 		$this->assertSame(expected: 'Afval en milieu', actual: $results[3]['title']);
 		$this->assertSame(expected: 'Een besluit', actual: $results[4]['text']);
