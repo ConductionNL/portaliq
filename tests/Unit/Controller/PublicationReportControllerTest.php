@@ -67,6 +67,13 @@ class PublicationReportControllerTest extends TestCase {
 	private PublicationReportFixture $fixture;
 
 	/**
+	 * The body fields the next create call reads.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $params = [];
+
+	/**
 	 * Fresh boundaries, with one published publication.
 	 *
 	 * @return void
@@ -102,7 +109,7 @@ class PublicationReportControllerTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new PublicationReportController(
-			request: $this->createMock(IRequest::class),
+			request: $this->request(),
 			reports: $this->fixture->service(),
 			portals: $portals,
 			userSession: $session,
@@ -118,7 +125,7 @@ class PublicationReportControllerTest extends TestCase {
 	public function testOffAnswers404(): void {
 		$controller = $this->controller(portal: PublicationReportFixture::portal(overrides: ['publicationErrorReports' => false]));
 
-		$response = $controller->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: 'Bijlage 2 is de conceptversie');
+		$response = $this->withParams(controller: $controller, params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Bijlage 2 is de conceptversie'])->create();
 
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 		$this->assertSame(expected: [], actual: $this->fixture->created);
@@ -131,7 +138,7 @@ class PublicationReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownPortalAnswers404(): void {
-		$response = $this->controller(portal: null)->create(portal: 'nergens', publication: self::PUBLISHED, description: 'Fout');
+		$response = $this->withParams(controller: $this->controller(portal: null), params: ['portal' => 'nergens', 'publication' => self::PUBLISHED, 'description' => 'Fout'])->create();
 
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 		$this->assertSame(expected: [], actual: $this->fixture->created);
@@ -144,13 +151,7 @@ class PublicationReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportReachesTheOwnerGroup(): void {
-		$response = $this->controller(portal: PublicationReportFixture::portal())->create(
-			portal: 'zuiddrecht',
-			publication: self::PUBLISHED,
-			description: 'Bijlage 2 is de conceptversie',
-			document: 'Bijlage 2',
-			contactEmail: 'h.bakker@example.nl'
-		);
+		$response = $this->withParams(controller: $this->controller(portal: PublicationReportFixture::portal()), params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Bijlage 2 is de conceptversie', 'document' => 'Bijlage 2', 'contactEmail' => 'h.bakker@example.nl'])->create();
 
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
 		$this->assertSame(expected: 'Thank you. Your report was sent to the people who publish this.', actual: $response->getData()['message']);
@@ -177,8 +178,7 @@ class PublicationReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserOwnerIsNotifiedAlone(): void {
-		$this->controller(portal: PublicationReportFixture::portal(overrides: ['publicationErrorReportOwner' => 'carla']))
-			->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: 'Verkeerde datum');
+		$this->withParams(controller: $this->controller(portal: PublicationReportFixture::portal(overrides: ['publicationErrorReportOwner' => 'carla'])), params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Verkeerde datum'])->create();
 
 		$this->assertSame(expected: ['carla'], actual: array_column($this->fixture->notified, 0));
 	}//end testAUserOwnerIsNotifiedAlone()
@@ -190,8 +190,7 @@ class PublicationReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testADraftIsRefusedAndNothingStored(): void {
-		$response = $this->controller(portal: PublicationReportFixture::portal())
-			->create(portal: 'zuiddrecht', publication: self::DRAFT, description: 'Fout in concept');
+		$response = $this->withParams(controller: $this->controller(portal: PublicationReportFixture::portal()), params: ['portal' => 'zuiddrecht', 'publication' => self::DRAFT, 'description' => 'Fout in concept'])->create();
 
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 		$this->assertSame(expected: [self::DRAFT], actual: $this->fixture->paths);
@@ -208,11 +207,11 @@ class PublicationReportControllerTest extends TestCase {
 	public function testATooLongDescriptionIsRefused(): void {
 		$controller = $this->controller(portal: PublicationReportFixture::portal());
 
-		$tooLong = $controller->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: str_repeat('é', 2001));
+		$tooLong = $this->withParams(controller: $controller, params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => str_repeat('é', 2001)])->create();
 		$this->assertSame(expected: Http::STATUS_REQUEST_ENTITY_TOO_LARGE, actual: $tooLong->getStatus());
 		$this->assertSame(expected: [], actual: $this->fixture->created);
 
-		$atTheLimit = $controller->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: str_repeat('é', 2000));
+		$atTheLimit = $this->withParams(controller: $controller, params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => str_repeat('é', 2000)])->create();
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $atTheLimit->getStatus());
 	}//end testATooLongDescriptionIsRefused()
 
@@ -224,13 +223,26 @@ class PublicationReportControllerTest extends TestCase {
 	public function testAnEmptyDescriptionOrABadAddressIsRefused(): void {
 		$controller = $this->controller(portal: PublicationReportFixture::portal());
 
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $controller->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: '   ')->getStatus());
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->withParams(controller: $controller, params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => '   '])->create()->getStatus());
 		$this->assertSame(
 			expected: Http::STATUS_BAD_REQUEST,
-			actual: $controller->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: 'Fout', contactEmail: 'geen-adres')->getStatus()
+			actual: $this->withParams(controller: $controller, params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Fout', 'contactEmail' => 'geen-adres'])->create()->getStatus()
 		);
 		$this->assertSame(expected: [], actual: $this->fixture->created);
 	}//end testAnEmptyDescriptionOrABadAddressIsRefused()
+
+	/**
+	 * A description that is not a string reads as empty, so the report is refused and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testANonStringDescriptionIsRefused(): void {
+		$controller = $this->controller(portal: PublicationReportFixture::portal());
+		$params     = ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => ['Fout']];
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->withParams(controller: $controller, params: $params)->create()->getStatus());
+		$this->assertSame(expected: [], actual: $this->fixture->created);
+	}//end testANonStringDescriptionIsRefused()
 
 	/**
 	 * The stored report holds the declared fields and nothing of the request:
@@ -239,8 +251,7 @@ class PublicationReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoIpAddressIsStored(): void {
-		$this->controller(portal: PublicationReportFixture::portal())
-			->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: 'Naam niet gelakt', contactEmail: 'h.bakker@example.nl');
+		$this->withParams(controller: $this->controller(portal: PublicationReportFixture::portal()), params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Naam niet gelakt', 'contactEmail' => 'h.bakker@example.nl'])->create();
 
 		$this->assertSame(
 			expected: ['portal', 'publication', 'publicationTitle', 'document', 'description', 'contactEmail', 'reportOwner', 'status', 'receivedAt'],
@@ -256,13 +267,11 @@ class PublicationReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportIsStampedWithItsOwner(): void {
-		$this->controller(portal: PublicationReportFixture::portal())
-			->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: 'Bijlage 2 is de conceptversie', contactEmail: 'h.bakker@example.nl');
+		$this->withParams(controller: $this->controller(portal: PublicationReportFixture::portal()), params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Bijlage 2 is de conceptversie', 'contactEmail' => 'h.bakker@example.nl'])->create();
 		$this->assertSame(expected: 'woo-redactie', actual: $this->fixture->created[0][2]['reportOwner']);
 		$this->assertSame(expected: 'h.bakker@example.nl', actual: $this->fixture->created[0][2]['contactEmail']);
 
-		$this->controller(portal: PublicationReportFixture::portal(overrides: ['publicationErrorReportOwner' => 'carla']))
-			->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: 'Fout');
+		$this->withParams(controller: $this->controller(portal: PublicationReportFixture::portal(overrides: ['publicationErrorReportOwner' => 'carla'])), params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Fout'])->create();
 		$last = $this->fixture->created[array_key_last($this->fixture->created)];
 		$this->assertSame(expected: 'carla', actual: $last[2]['reportOwner']);
 	}//end testAReportIsStampedWithItsOwner()
@@ -276,10 +285,10 @@ class PublicationReportControllerTest extends TestCase {
 	public function testAPublicationTakesTenReportsAnHour(): void {
 		$controller = $this->controller(portal: PublicationReportFixture::portal());
 		for ($i = 0; $i < 10; $i++) {
-			$controller->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: 'Fout ' . $i);
+			$this->withParams(controller: $controller, params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Fout ' . $i])->create();
 		}
 
-		$eleventh = $controller->create(portal: 'zuiddrecht', publication: self::PUBLISHED, description: 'Fout 11');
+		$eleventh = $this->withParams(controller: $controller, params: ['portal' => 'zuiddrecht', 'publication' => self::PUBLISHED, 'description' => 'Fout 11'])->create();
 
 		$this->assertSame(expected: Http::STATUS_TOO_MANY_REQUESTS, actual: $eleventh->getStatus());
 		$this->assertCount(expectedCount: 10, haystack: $this->fixture->created);
@@ -366,14 +375,14 @@ class PublicationReportControllerTest extends TestCase {
 		$portals = $this->createMock(PortalResolverInterface::class);
 		$portals->expects($this->once())->method('resolve')->with($this->anything(), null)->willReturn(PublicationReportFixture::portal());
 		$controller = new PublicationReportController(
-			request: $this->createMock(IRequest::class),
+			request: $this->request(),
 			reports: $reports,
 			portals: $portals,
 			userSession: $this->createMock(IUserSession::class),
 			l10n: $this->createMock(IL10N::class)
 		);
 
-		$response = $controller->create(publication: self::PUBLISHED, description: 'Fout');
+		$response = $this->withParams(controller: $controller, params: ['publication' => self::PUBLISHED, 'description' => 'Fout'])->create();
 
 		$this->assertSame(expected: Http::STATUS_BAD_GATEWAY, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'not_stored'], actual: $response->getData());
@@ -392,4 +401,28 @@ class PublicationReportControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 	}//end testAnotherPortalsReportIsNotFound()
+
+	/**
+	 * A request whose body fields are whatever the next create call was given.
+	 *
+	 * @return IRequest
+	 */
+	private function request(): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default));
+		return $request;
+	}//end request()
+
+	/**
+	 * Give the next create call these body fields, as the route's request would.
+	 *
+	 * @param PublicationReportController $controller The controller to call.
+	 * @param array<string, mixed>        $params     The body fields.
+	 *
+	 * @return PublicationReportController The same controller.
+	 */
+	private function withParams(PublicationReportController $controller, array $params): PublicationReportController {
+		$this->params = $params;
+		return $controller;
+	}//end withParams()
 }//end class

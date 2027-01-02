@@ -79,11 +79,10 @@ class PublicationReportController extends Controller {
 	 * publication took its reports this hour. The address and the user agent
 	 * are never stored.
 	 *
-	 * @param string $portal       The portal slug.
-	 * @param string $publication  The publication id.
-	 * @param string $description  What is wrong.
-	 * @param string $document     The document it is about, if any.
-	 * @param string $contactEmail An address for a reply, if any.
+	 * The request body carries `portal` (the portal slug), `publication` (the
+	 * publication id), `description` (what is wrong), `document` (the document it
+	 * is about, if any) and `contactEmail` (an address for a reply, if any). A
+	 * missing or non-string field reads as an empty string.
 	 *
 	 * @return JSONResponse
 	 *
@@ -93,23 +92,35 @@ class PublicationReportController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 5, period: 60)]
 	#[BruteForceProtection(action: 'portaliq-publication-report')]
-	public function create(
-		string $portal='',
-		string $publication='',
-		string $description='',
-		string $document='',
-		string $contactEmail=''
-	): JSONResponse {
-		$record = $this->portals->resolve(request: $this->request, portalSlug: self::slugOrNull(portal: $portal));
+	public function create(): JSONResponse {
+		$input  = $this->reportInput();
+		$record = $this->portals->resolve(request: $this->request, portalSlug: self::slugOrNull(portal: $input['portal']));
 		if ($record === null) {
 			return $this->notFound();
 		}
 
-		$input  = compact('publication', 'description', 'document', 'contactEmail');
+		unset($input['portal']);
 		$result = $this->reports->submit(portal: $record, input: $input);
 
 		return $this->createAnswer(outcome: $result['outcome']);
 	}//end create()
+
+	/**
+	 * The fields of a report, read from the request; a missing or non-string field is an empty string.
+	 *
+	 * @return array{portal: string, publication: string, description: string, document: string, contactEmail: string}
+	 */
+	private function reportInput(): array {
+		$input = ['portal' => '', 'publication' => '', 'description' => '', 'document' => '', 'contactEmail' => ''];
+		foreach (array_keys($input) as $key) {
+			$value = $this->request->getParam($key, '');
+			if (is_string($value) === true) {
+				$input[$key] = $value;
+			}
+		}
+
+		return $input;
+	}//end reportInput()
 
 	/**
 	 * The answer for the outcome of a submitted report.
