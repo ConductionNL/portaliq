@@ -37,6 +37,16 @@ use PHPUnit\Framework\TestCase;
  */
 class MailLogTest extends TestCase {
 	/**
+	 * A send the mailer took is logged as delivered, any other as failed.
+	 *
+	 * @return void
+	 */
+	public function testAStatusIsDeliveredOrFailed(): void {
+		self::assertSame('delivered', MailLog::statusFor(sent: true));
+		self::assertSame('failed', MailLog::statusFor(sent: false));
+	}//end testAStatusIsDeliveredOrFailed()
+
+	/**
 	 * An address keeps its first letter and its domain, nothing else.
 	 *
 	 * @return void
