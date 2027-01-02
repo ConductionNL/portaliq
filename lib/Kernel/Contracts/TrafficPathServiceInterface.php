@@ -40,31 +40,17 @@ interface TrafficPathServiceInterface {
 	/**
 	 * The explorer for a portal, a period and a segment.
 	 *
-	 * @param string              $portal  The portal slug.
-	 * @param string              $from    The first day, YYYY-MM-DD.
-	 * @param string              $to      The last day, YYYY-MM-DD.
-	 * @param string              $segment The segment id, '' for all visits.
-	 * @param string              $mode    `start` or `end`.
-	 * @param string              $anchor  The page, '' for a visit's start or end.
-	 * @param int                 $steps   The steps after step 0.
-	 * @param array<int, ?string> $trail   The chosen page per step.
+	 * @param string $portal  The portal slug.
+	 * @param array<string, mixed> $request The request, each value validated by the controller:
+	 *                                      from and to (first and last day, YYYY-MM-DD), segment
+	 *                                      (id, '' for all visits), mode (`start` or `end`), anchor
+	 *                                      (the page, '' for a visit's start or end), steps (int,
+	 *                                      after step 0) and trail (the chosen page per step).
 	 *
 	 * @return array<string, mixed> The explorer and what it covers, or `['error' => reason]`.
 	 *
 	 * @spec openspec/specs/portal-traffic-path-explorer/spec.md#requirement-the-explorer-must-say-when-it-shows-less-than-the-chosen-period
 	 * @spec openspec/specs/portal-traffic-path-explorer/spec.md#requirement-the-explorer-must-follow-the-pages-portal-period-and-segment
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- the eight are the
-	 * request's eight parameters, each validated by the controller.
 	 */
-	public function explore(
-		string $portal,
-		string $from,
-		string $to,
-		string $segment,
-		string $mode,
-		string $anchor,
-		int $steps,
-		array $trail
-	): array;
+	public function explore(string $portal, array $request): array;
 }//end interface
