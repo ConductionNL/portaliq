@@ -91,23 +91,24 @@ class PublicPublicationRead {
 			return ['status' => self::NOT_FOUND, 'body' => null];
 		}
 
-		try {
-			$response = $this->loopback->request(
-				method: 'GET',
-				path: self::PATH . rawurlencode($id),
-				options: ['headers' => ['Accept' => 'application/json'], 'http_errors' => false, 'timeout' => 10]
-			);
-			$status = (int)$response->getStatusCode();
-			$body   = json_decode((string)$response->getBody(), true);
-		} catch (Throwable $failure) {
-			$this->logger->warning('Portaliq: the public publication read failed', ['exception' => $failure->getMessage()]);
+		$fetched = $this->fetched(id: $id);
+		if ($fetched === null || is_array($fetched['body']) === false) {
 			return ['status' => self::NOT_FOUND, 'body' => null];
 		}
 
-		if (is_array($body) === false) {
-			return ['status' => self::NOT_FOUND, 'body' => null];
-		}
+		return $this->answerFor(status: $fetched['status'], body: $fetched['body'], id: $id);
+	}//end read()
 
+	/**
+	 * What the public gets for a decoded loopback answer: the publication, its tombstone, or not found.
+	 *
+	 * @param int                  $status The loopback status.
+	 * @param array<string, mixed> $body   The decoded body.
+	 * @param string               $id     The publication id asked for.
+	 *
+	 * @return array{status: int, body: array<string, mixed>|null} The answer.
+	 */
+	private function answerFor(int $status, array $body, string $id): array {
 		if ($status === self::GONE) {
 			return ['status' => self::GONE, 'body' => self::tombstone(body: $body)];
 		}
@@ -117,7 +118,28 @@ class PublicPublicationRead {
 		}
 
 		return ['status' => self::NOT_FOUND, 'body' => null];
-	}//end read()
+	}//end answerFor()
+
+	/**
+	 * The loopback answer for one publication, or null when the request failed.
+	 *
+	 * @param string $id The publication id.
+	 *
+	 * @return array{status: int, body: mixed}|null The status and the decoded body.
+	 */
+	private function fetched(string $id): ?array {
+		try {
+			$response = $this->loopback->request(
+				method: 'GET',
+				path: self::PATH . rawurlencode($id),
+				options: ['headers' => ['Accept' => 'application/json'], 'http_errors' => false, 'timeout' => 10]
+			);
+			return ['status' => (int)$response->getStatusCode(), 'body' => json_decode((string)$response->getBody(), true)];
+		} catch (Throwable $failure) {
+			$this->logger->warning('Portaliq: the public publication read failed', ['exception' => $failure->getMessage()]);
+			return null;
+		}
+	}//end fetched()
 
 	/**
 	 * The withdrawal as the site may show it: the date, the public reason and
