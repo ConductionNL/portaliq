@@ -54,6 +54,8 @@ use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PortalPlansController extends Controller implements PortalProtected {
+	use BearerSubjectAccess;
+	use PlanOutcomeResponses;
 
 	/**
 	 * The fields a request may change on a plan.
@@ -158,11 +160,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 			contactIds: array_values($contactIds),
 			today: $this->today()
 		);
-		if ($result['status'] !== PortalPlanServiceInterface::OK) {
-			return $this->answer(result: $result['status']);
-		}
-
-		return new JSONResponse(['id' => $result['id']], Http::STATUS_CREATED);
+		return $this->created(result: $result);
 	}//end start()
 
 	/**
@@ -421,17 +419,6 @@ class PortalPlansController extends Controller implements PortalProtected {
 	}//end file()
 
 	/**
-	 * The answer for a service outcome.
-	 *
-	 * @param string $result One of the PortalPlanService outcomes.
-	 *
-	 * @return JSONResponse
-	 */
-	private function answer(string $result): JSONResponse {
-		return (new PlanOutcomeAnswer())->for(result: $result);
-	}//end answer()
-
-	/**
 	 * The fields of the request that the route allows, nothing else.
 	 *
 	 * @param array<int, string> $allowed The field names.
@@ -461,22 +448,4 @@ class PortalPlansController extends Controller implements PortalProtected {
 
 		return (string)($this->portals->resolve(request: $this->request, portalSlug: $slug)['slug'] ?? '');
 	}//end portalSlug()
-
-	/**
-	 * The 401 answer.
-	 *
-	 * @return JSONResponse
-	 */
-	private function unauthenticated(): JSONResponse {
-		return (new SignedInSubject())->unauthenticated();
-	}//end unauthenticated()
-
-	/**
-	 * The subject behind the bearer, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return (new SignedInSubject())->resolve(session: $this->session, request: $this->request);
-	}//end subject()
 }//end class

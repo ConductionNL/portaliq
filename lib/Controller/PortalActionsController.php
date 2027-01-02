@@ -31,7 +31,6 @@ use OCA\Portaliq\Kernel\Contracts\PortalActionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalPlanServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -47,6 +46,8 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-11-25-personal-action-list/specs/resident-actions/spec.md
  */
 class PortalActionsController extends Controller implements PortalProtected {
+	use BearerSubjectAccess;
+	use PlanOutcomeResponses;
 
 	/**
 	 * The fields a request may send for an action.
@@ -106,11 +107,7 @@ class PortalActionsController extends Controller implements PortalProtected {
 		}
 
 		$result = $this->actions->create(subject: $subject, data: $this->sent());
-		if ($result['status'] !== PortalPlanServiceInterface::OK) {
-			return $this->answer(result: $result['status']);
-		}
-
-		return new JSONResponse(['id' => $result['id']], Http::STATUS_CREATED);
+		return $this->created(result: $result);
 	}//end create()
 
 	/**
@@ -231,17 +228,6 @@ class PortalActionsController extends Controller implements PortalProtected {
 	}//end file()
 
 	/**
-	 * The answer for a service outcome.
-	 *
-	 * @param string $result One of the PortalPlanService outcomes.
-	 *
-	 * @return JSONResponse
-	 */
-	private function answer(string $result): JSONResponse {
-		return (new PlanOutcomeAnswer())->for(result: $result);
-	}//end answer()
-
-	/**
 	 * The action fields of the request, nothing else.
 	 *
 	 * @return array<string, mixed>
@@ -249,22 +235,4 @@ class PortalActionsController extends Controller implements PortalProtected {
 	private function sent(): array {
 		return array_intersect_key($this->request->getParams(), array_flip(self::FIELDS));
 	}//end sent()
-
-	/**
-	 * The 401 answer.
-	 *
-	 * @return JSONResponse
-	 */
-	private function unauthenticated(): JSONResponse {
-		return (new SignedInSubject())->unauthenticated();
-	}//end unauthenticated()
-
-	/**
-	 * The subject behind the bearer, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return (new SignedInSubject())->resolve(session: $this->session, request: $this->request);
-	}//end subject()
 }//end class
