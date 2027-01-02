@@ -91,7 +91,7 @@ class PortalImageChoice implements PortalImageChoiceInterface {
 				continue;
 			}
 
-			$id   = substr((string)$value, strlen(MediaReferences::PREFIX));
+			$id   = substr((string)$value, strlen(MediaReferencePrefix::VALUE));
 			$item = $this->library->item(portal: $slug, id: $id);
 			if ($item === null) {
 				return $this->l10n->t('The %s is not a published item of this portal\'s media library.', [$field]);

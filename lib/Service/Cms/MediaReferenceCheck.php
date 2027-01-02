@@ -41,6 +41,6 @@ final class MediaReferenceCheck {
 	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 	 */
 	public function isReference(mixed $value): bool {
-		return is_string($value) === true && str_starts_with($value, MediaReferences::PREFIX) === true;
+		return is_string($value) === true && str_starts_with($value, MediaReferencePrefix::VALUE) === true;
 	}//end isReference()
 }//end class
