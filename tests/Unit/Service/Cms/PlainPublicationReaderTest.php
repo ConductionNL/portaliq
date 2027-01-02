@@ -37,6 +37,7 @@ use RuntimeException;
 
 #[CoversClass(PlainPublicationReader::class)]
 #[CoversClass(PlainPublicationRows::class)]
+#[CoversClass(\OCA\Portaliq\Service\Cms\PlainAnonymousRequest::class)]
 class PlainPublicationReaderTest extends TestCase {
 
 	/**
