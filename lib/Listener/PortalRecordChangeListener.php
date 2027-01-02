@@ -226,12 +226,13 @@ class PortalRecordChangeListener implements IEventListener {
 		$data = $change->newData;
 		if (($rule['recipientClaim'] ?? '') !== '') {
 			return ($this->ruleNotices?->recipients(
-				appId: $rule['app'],
-				field: $rule['recipientField'],
-				claim: $rule['recipientClaim'],
-				collection: $this->rules->details(entry: $rule)['collection'],
-				data: $data,
-				record: ['id' => $change->recordId, 'organisation' => $change->organisation]
+				rule: [
+					'appId' => $rule['app'],
+					'field' => $rule['recipientField'],
+					'claim' => $rule['recipientClaim'],
+					'collection' => $this->rules->details(entry: $rule)['collection'],
+				],
+				record: ['id' => $change->recordId, 'organisation' => $change->organisation, 'data' => $data]
 			) ?? []);
 		}
 
