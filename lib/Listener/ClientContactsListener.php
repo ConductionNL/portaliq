@@ -85,10 +85,7 @@ class ClientContactsListener implements IEventListener {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (is_a($event, self::EVENT) === false
-			|| method_exists($event, 'getClientOrganisationId') === false
-			|| method_exists($event, 'answer') === false
-		) {
+		if ($this->isAnswerable(event: $event) === false) {
 			return;
 		}
 
@@ -97,22 +94,45 @@ class ClientContactsListener implements IEventListener {
 			return;
 		}
 
-		$only = [];
-		if (method_exists($event, 'getSubjectRefs') === true) {
-			$only = array_values(
-				array_filter(
-					(array)call_user_func([$event, 'getSubjectRefs']),
-					static fn (mixed $ref): bool => is_string($ref) === true && $ref !== ''
-				)
-			);
-		}
-
 		try {
-			call_user_func([$event, 'answer'], $this->contacts(clientId: $clientId, only: $only));
+			call_user_func([$event, 'answer'], $this->contacts(clientId: $clientId, only: $this->subjectRefsOf(event: $event)));
 		} catch (Throwable $failure) {
 			$this->logger->warning('Portaliq could not answer the client contacts', ['exception' => $failure]);
 		}
 	}//end handle()
+
+	/**
+	 * Whether the event is the client-contacts question and offers the getter and the answer method.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool
+	 */
+	private function isAnswerable(Event $event): bool {
+		return is_a($event, self::EVENT) === true
+			&& method_exists($event, 'getClientOrganisationId') === true
+			&& method_exists($event, 'answer') === true;
+	}//end isAnswerable()
+
+	/**
+	 * The non-empty subject refs the event asks about; empty when it names none.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return array<int, string> The refs.
+	 */
+	private function subjectRefsOf(Event $event): array {
+		if (method_exists($event, 'getSubjectRefs') === false) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				(array)call_user_func([$event, 'getSubjectRefs']),
+				static fn (mixed $ref): bool => is_string($ref) === true && $ref !== ''
+			)
+		);
+	}//end subjectRefsOf()
 
 	/**
 	 * The client's accounts as keepiq reads them.
