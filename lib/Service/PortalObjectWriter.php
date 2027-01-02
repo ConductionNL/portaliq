@@ -142,6 +142,23 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 
 		$data = $this->stamp(schema: $schema, scopeField: $scopeField, subjectRef: $subjectRef, organisation: $organisation, data: $data);
 
+		return $this->saveCreated(objectService: $objectService, register: $register, schema: $schema, data: $data);
+	}//end createObject()
+
+	/**
+	 * Save a new, already stamped row and return it normalised. A refusal by
+	 * the store is logged and recorded as the last failure, and answers null.
+	 *
+	 * @param object               $objectService OpenRegister's ObjectService, acting for the tenant.
+	 * @param string               $register      The register slug/id.
+	 * @param string               $schema        The schema slug.
+	 * @param array<string, mixed> $data          The stamped row.
+	 *
+	 * @return array<string, mixed>|null The created object, or null on failure.
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T06
+	 */
+	private function saveCreated(object $objectService, string $register, string $schema, array $data): ?array {
 		try {
 			$saved = $this->insideWriteContext(write: static fn () => $objectService->saveObject(
 				object: $data,
@@ -156,7 +173,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		}
 
 		return $this->normalise(row: $saved);
-	}//end createObject()
+	}//end saveCreated()
 
 	/**
 	 * Create an object with NO ownership stamp — the anonymous sibling of
@@ -296,32 +313,44 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 			return null;
 		}
 
-		// (1) VERIFY OWNERSHIP FIRST — re-read the row by id and confirm it is
+		// VERIFY OWNERSHIP FIRST — re-read the row by id and confirm it is
 		// the subject's. No write happens unless this returns the owned row.
-		$existing = $this->fetchOwnedObject(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			scopeField: $scopeField,
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			id: $id
-		);
+		$scope    = compact('register', 'schema', 'scopeField', 'subjectRef', 'organisation', 'id');
+		$existing = $this->verifiedRow(objectService: $objectService, scope: $scope);
 		if ($existing === null) {
 			return null;
 		}
 
-		// A callable decides the fields from the row just verified as the
-		// subject's own, so a write that depends on the stored value (the
-		// first read moment) cannot race a second read.
-		$data = $this->fieldsOf(data: $data, existing: $existing);
+		return $this->saveUpdate(objectService: $objectService, scope: $scope, existing: $existing, data: $data);
+	}//end updateObject()
 
-		$merged = $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef);
+	/**
+	 * Merge the client's fields into a row already verified as the subject's
+	 * own, save it and return it normalised, or null when the store refuses.
+	 *
+	 * A callable decides the fields from the verified row, so a write that
+	 * depends on the stored value (the first read moment) cannot race a
+	 * second read.
+	 *
+	 * @param object                        $objectService OpenRegister's ObjectService.
+	 * @param array<string, string>         $scope         register, schema, scopeField, subjectRef, organisation and id.
+	 * @param array<string, mixed>          $existing      The verified, owned row.
+	 * @param array<string, mixed>|\Closure $data          The client's fields, or a closure returning them.
+	 *
+	 * @return array<string, mixed>|null The updated object, or null on failure.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
+	 */
+	private function saveUpdate(object $objectService, array $scope, array $existing, array|\Closure $data): ?array {
+		$data   = $this->fieldsOf(data: $data, existing: $existing);
+		$merged = $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scope['scopeField'], subjectRef: $scope['subjectRef']);
 		$saved  = $this->saveMerged(
 			objectService: $objectService,
 			write: [
-				...compact('register', 'schema', 'id'),
-				'row' => $this->rowAsWritten(schema: $schema, merge: ['row' => $merged, 'written' => $data]),
+				'register' => $scope['register'],
+				'schema'   => $scope['schema'],
+				'id'       => $scope['id'],
+				'row'      => $this->rowAsWritten(schema: $scope['schema'], merge: ['row' => $merged, 'written' => $data]),
 			]
 		);
 		if ($saved === null) {
@@ -329,7 +358,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		}
 
 		return $this->normalise(row: $saved);
-	}//end updateObject()
+	}//end saveUpdate()
 
 	/**
 	 * A merged row as the store takes it back: a text property the store read
@@ -556,22 +585,55 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 			return false;
 		}
 
-		$existing = $this->fetchOwnedObject(
+		$existing = $this->verifiedRow(
 			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			scopeField: $scopeField,
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			id: $id
+			scope: compact('register', 'schema', 'scopeField', 'subjectRef', 'organisation', 'id')
 		);
 		if ($this->isMissingOrShared(existing: $existing, scopeField: $scopeField, subjectRef: $subjectRef) === true) {
 			return false;
 		}
 
-		$uuid = (string)($existing['@self']['uuid'] ?? $existing['@self']['id'] ?? $existing['uuid'] ?? $existing['id'] ?? $id);
+		$uuid = $this->rowUuid(row: $existing, fallback: $id);
 		return $this->deleteRow(objectService: $objectService, uuid: $uuid, register: $register, schema: $schema);
 	}//end deleteObject()
+
+	/**
+	 * The identifier a row is stored under: its `@self` uuid or id, else its
+	 * own uuid or id, else the id the client sent.
+	 *
+	 * @param array<string, mixed> $row      The row.
+	 * @param string               $fallback The id to use when the row names none.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
+	 */
+	private function rowUuid(array $row, string $fallback): string {
+		return (string)($row['@self']['uuid'] ?? $row['@self']['id'] ?? $row['uuid'] ?? $row['id'] ?? $fallback);
+	}//end rowUuid()
+
+	/**
+	 * The ownership re-read of fetchOwnedObject(), taking the target and the
+	 * subject as one scope so the update and the delete share one call.
+	 *
+	 * @param object                $objectService OpenRegister's ObjectService.
+	 * @param array<string, string> $scope         register, schema, scopeField, subjectRef, organisation and id.
+	 *
+	 * @return array<string, mixed>|null The owned row, or null.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-direct-scope-field-must-match-a-single-value-or-strict-list-membership
+	 */
+	private function verifiedRow(object $objectService, array $scope): ?array {
+		return $this->fetchOwnedObject(
+			objectService: $objectService,
+			register: $scope['register'],
+			schema: $scope['schema'],
+			scopeField: $scope['scopeField'],
+			subjectRef: $scope['subjectRef'],
+			organisation: $scope['organisation'],
+			id: $scope['id']
+		);
+	}//end verifiedRow()
 
 	/**
 	 * Whether a delete is refused before anything is read: no id, no scope
