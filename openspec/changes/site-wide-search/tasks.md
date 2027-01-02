@@ -5,3 +5,4 @@
 - [x] Make `headerSearch.route` lead to the site search page.
 - [x] `lib/Settings/sites/zuiddrecht.json`: a site search page on `/zoeken`, the Woo search moved to its own route, the menus and the "Woo-publicaties" quick link pointed there, and a redirect from the old Woo search address with a query to the new one.
 - [x] Tests and an e2e scenario.
+- [x] The plain page draws the site search (`PlainSiteSearch`, `PlainSiteSearchReader`, `PlainSiteSearchResults`, registered in `PlainReadWidgets`), with PHPUnit tests.

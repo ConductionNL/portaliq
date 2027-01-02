@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Nothing found for this search term.": "Er is niets gevonden voor deze zoekterm.",
+        "Part of the website could not be searched right now. Try again later.": "Een deel van de website kon nu niet doorzocht worden. Probeer het later opnieuw.",
+        "The website cannot be searched here right now.": "De website kan hier nu niet doorzocht worden.",
+        "Product": "Product",
         "From row": "Uit rij",
         "Shows the distinct names the row's `field` holds over the counted rows (a text or a list of texts), joined as a list in the page language (\"Anna, Bram en Cor\"), '–' when there are none (board commonground/PtCredentials \"Wie mag bekijken\").": "Toont de verschillende namen die het veld `field` van de getelde rijen bevat (een tekst of een lijst teksten), samengevoegd als opsomming in de taal van de pagina (\"Anna, Bram en Cor\"), '–' als er geen zijn (board commonground/PtCredentials \"Wie mag bekijken\").",
         "The row field whose value picks the row, such as `status`.": "Het rijveld waarvan de waarde de rij kiest, zoals `status`.",

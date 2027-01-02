@@ -301,7 +301,8 @@ class PortalPageControllerPlainTest extends TestCase {
 			new PlainReadWidgets(
 				new PlainPublicationSearch($publications, $words, new PlainDates()),
 				new PlainPublicationDetail($publications, $words, new PlainDates(), new PlainCategoryNames()),
-				new PlainPublicRecords($recordReader, $words)
+				new PlainPublicRecords($recordReader, $words),
+				new \OCA\Portaliq\Service\Cms\PlainSiteSearch($this->createMock(\OCA\Portaliq\Service\Cms\PlainSiteSearchReader::class), new \OCA\Portaliq\Service\Cms\PlainSiteSearchResults(), $words, new \OCA\Portaliq\Service\Cms\PlainProps())
 			)
 		);
 

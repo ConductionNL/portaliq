@@ -63,6 +63,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PlainRecordPager::class)]
 #[UsesClass(PlainQuery::class)]
 #[UsesClass(PlainReadWidgets::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\PlainSiteSearch::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\PlainSiteSearchReader::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\PlainSiteSearchResults::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\PlainProps::class)]
+#[UsesClass(\OCA\Portaliq\Service\Cms\PlainAnonymousRequest::class)]
 #[UsesClass(\OCA\Portaliq\Service\Cms\PlainPublicationReader::class)]
 class PlainPageRendererTest extends TestCase {
 
@@ -373,7 +378,8 @@ class PlainPageRendererTest extends TestCase {
 			new PlainReadWidgets(
 				new PlainPublicationSearch($this->publications, $words, new PlainDates()),
 				new PlainPublicationDetail($this->publications, $words, new PlainDates(), new PlainCategoryNames()),
-				new PlainPublicRecords($this->createMock(PublicRecordReaderInterface::class), $words)
+				new PlainPublicRecords($this->createMock(PublicRecordReaderInterface::class), $words),
+				new \OCA\Portaliq\Service\Cms\PlainSiteSearch($this->createMock(\OCA\Portaliq\Service\Cms\PlainSiteSearchReader::class), new \OCA\Portaliq\Service\Cms\PlainSiteSearchResults(), $words, new \OCA\Portaliq\Service\Cms\PlainProps())
 			)
 		);
 	}//end renderer()

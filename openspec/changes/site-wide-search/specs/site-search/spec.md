@@ -51,3 +51,19 @@ A Woo publication in the site search results SHALL link to its publication page,
 - **WHEN** the visitor opens it
 - **THEN** the publication page opens, and a link "Zoek in alle Woo-publicaties" leads to the Woo search with the same term
 - @e2e exclude unit-tested: `tests/site-wide-search.spec.mjs`; the rig's publications come from a catalogue the e2e stack does not seed
+
+### Requirement: The site search works without JavaScript
+
+The plain page renderer SHALL draw the `nlSiteSearch` block as plain HTML: a GET search form, and for the submitted term the matches of the content search, the subjects read and the publications read, each with its kind, title, short text and link. It SHALL read the same public endpoints as the JavaScript block, anonymously, and SHALL add no visibility rule of its own. When every read fails it SHALL say so instead of reporting no results.
+
+#### Scenario: The plain site search lists every kind
+- **GIVEN** the `/zoeken` page with an `nlSiteSearch` block
+- **WHEN** the plain renderer draws `/zoeken?_search=afval`
+- **THEN** it lists the matches of the content search, the subjects read and the publications read, each with its kind, title, short text and link, as the JavaScript block does
+- @e2e exclude unit-tested: `tests/Unit/Service/Cms/PlainSiteSearchTest.php`
+
+#### Scenario: Only what the visitor may read
+- **GIVEN** an anonymous visitor
+- **WHEN** the plain renderer searches
+- **THEN** it calls the same public reads without a cookie or Authorization header and adds no visibility rule of its own
+- @e2e exclude unit-tested: `tests/Unit/Service/Cms/PlainSiteSearchReaderTest.php`

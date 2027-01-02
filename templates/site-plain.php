@@ -139,6 +139,9 @@ if ($headTitle === '') {
             <?php if ((string)($block['state'] ?? '') !== 'ok') { ?>
             <p class="utrecht-paragraph" role="status"><?php p((string)$block['sentence']); ?> <a class="utrecht-link" href="<?php p((string)$block['fullUrl']); ?>" aria-label="<?php p((string)$block['fullLabel']); ?>"><?php p((string)$block['fullLabel']); ?></a></p>
             <?php } else { ?>
+            <?php if ((string)($block['notice'] ?? '') !== '') { ?>
+            <p class="utrecht-paragraph" role="status"><?php p((string)$block['notice']); ?></p>
+            <?php } ?>
             <p class="utrecht-paragraph" role="status"><?php p((string)$block['totalText']); ?></p>
             <?php if ((string)($block['empty'] ?? '') !== '') { ?>
             <p class="utrecht-paragraph"><?php p((string)$block['empty']); ?></p>
@@ -147,6 +150,9 @@ if ($headTitle === '') {
             <ol class="pq-plain__results">
                 <?php foreach ((array)$block['results'] as $result) { ?>
                 <li>
+                    <?php if ((string)($result['kind'] ?? '') !== '') { ?>
+                    <p class="utrecht-paragraph pq-plain__kind"><?php p((string)$result['kind']); ?></p>
+                    <?php } ?>
                     <?php if ((string)$result['href'] !== '') { ?>
                     <h3 class="utrecht-heading-3"><a class="utrecht-link" href="<?php p((string)$result['href']); ?>" aria-label="<?php p((string)$result['title']); ?>"><?php p((string)$result['title']); ?></a></h3>
                     <?php } else { ?>
