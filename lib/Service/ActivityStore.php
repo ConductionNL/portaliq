@@ -138,27 +138,6 @@ class ActivityStore implements ActivityStoreInterface {
 	}//end readAll()
 
 	/**
-	 * The rows normalised, leaving out what does not normalise.
-	 *
-	 * @param array<int|string, mixed> $rows The rows read.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-09-28-extracurricular-activity-offer/design.md#d6-a-store-class-instead-of-openregister-calls-in-every-service
-	 */
-	private function normalisedRows(array $rows): array {
-		$normalised = [];
-		foreach ($rows as $row) {
-			$row = $this->normalise(row: $row);
-			if ($row !== null) {
-				$normalised[] = $row;
-			}
-		}
-
-		return $normalised;
-	}//end normalisedRows()
-
-	/**
 	 * One row of a schema by its id, uuid or slug, or null.
 	 *
 	 * @param string $schema One of the schema constants.

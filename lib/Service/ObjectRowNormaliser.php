@@ -53,4 +53,25 @@ trait ObjectRowNormaliser {
 
 		return $row;
 	}//end normalise()
+
+	/**
+	 * The rows that normalise; the rest are left out.
+	 *
+	 * @param array<int|string, mixed> $rows The raw rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec exclude Shared row helper; the @spec of each calling method covers the behaviour it reads for.
+	 */
+	private function normalisedRows(array $rows): array {
+		$normalised = [];
+		foreach ($rows as $row) {
+			$row = $this->normalise(row: $row);
+			if ($row !== null) {
+				$normalised[] = $row;
+			}
+		}
+
+		return $normalised;
+	}//end normalisedRows()
 }//end trait

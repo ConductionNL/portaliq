@@ -143,7 +143,7 @@ class MessageStore {
 			return [];
 		}
 
-		return $this->normalisedMessagingRows(rows: $rows);
+		return $this->normalisedRows(rows: $rows);
 	}//end findAll()
 
 	/**
@@ -166,27 +166,6 @@ class MessageStore {
 			return null;
 		}
 	}//end messagingRows()
-
-	/**
-	 * The rows normalised, leaving out what does not normalise.
-	 *
-	 * @param array<int, mixed> $rows The rows read.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-09-28-guardian-direct-messages/design.md#messaging-leaf-interface
-	 */
-	private function normalisedMessagingRows(array $rows): array {
-		$normalised = [];
-		foreach ($rows as $row) {
-			$row = $this->normalise(row: $row);
-			if ($row !== null) {
-				$normalised[] = $row;
-			}
-		}
-
-		return $normalised;
-	}//end normalisedMessagingRows()
 
 	/**
 	 * The row's id/uuid, from a flat property or its `@self` envelope.
