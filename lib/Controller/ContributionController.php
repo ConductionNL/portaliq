@@ -4346,6 +4346,20 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'pdf_failed'], Http::STATUS_BAD_GATEWAY);
 		}
 
+		$this->auditDownload(subject: $subject, target: $target);
+
+		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
+	}//end pdfResponse()
+
+	/**
+	 * Record that the subject downloaded the row.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{register: string, schema: string, id: string} $target What the audit entry names.
+	 *
+	 * @return void
+	 */
+	private function auditDownload(array $subject, array $target): void {
 		$this->auditHook->download(
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
 			organisation: (string)($subject['organisation'] ?? ''),
@@ -4353,9 +4367,7 @@ class ContributionController extends Controller implements PortalProtected {
 			schema: $target['schema'],
 			id: $target['id']
 		);
-
-		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
-	}//end pdfResponse()
+	}//end auditDownload()
 
 	/**
 	 * Render the collection's rows as a PDF titled with its label, the organisation and today's date.
