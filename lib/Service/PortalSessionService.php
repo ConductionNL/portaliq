@@ -619,11 +619,31 @@ class PortalSessionService implements PortalSessionServiceInterface {
 		$now        = new DateTimeImmutable();
 		$expiresAt  = $now->add(new DateInterval('PT' . PortalJwtService::REFERENCE_TTL . 'S'));
 
-		$token = $this->jwt->createReferenceSession(subjectRef: $subjectRef, organisation: $organisation, caseReference: $caseReference, register: $register, schema: $schema, jti: $identity['jti']);
+		$token = $this->referenceToken(jwt: $this->jwt, identity: $identity, case: [$caseReference, $register, $schema]);
 		$this->storeReferenceSession(identity: $identity, times: [$now, $expiresAt]);
 
 		return ['token' => $token, 'jti' => $identity['jti'], 'expiresAt' => $expiresAt->format(DATE_ATOM)];
 	}//end issueReferenceSession()
+
+	/**
+	 * The signed token of a reference session.
+	 *
+	 * @param PortalJwtService                                            $jwt      The token signer.
+	 * @param array{subjectRef: string, organisation: string, jti: string} $identity The session's subject, organisation and id.
+	 * @param array{0: string, 1: string, 2: string}                      $case     The case reference, its register and schema.
+	 *
+	 * @return string
+	 */
+	private function referenceToken(PortalJwtService $jwt, array $identity, array $case): string {
+		return $jwt->createReferenceSession(
+			subjectRef: $identity['subjectRef'],
+			organisation: $identity['organisation'],
+			caseReference: $case[0],
+			register: $case[1],
+			schema: $case[2],
+			jti: $identity['jti']
+		);
+	}//end referenceToken()
 
 	/**
 	 * Store a reference session's row and record its login.
