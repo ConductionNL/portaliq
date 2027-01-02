@@ -660,11 +660,13 @@ class SessionController extends Controller {
 	private function exchangedIdToken(OidcLoginRun $run): string {
 		$tokenResponse = $this->oidc->exchangeCode(
 			tokenEndpoint: $run->endpoints['token_endpoint'],
-			code: $run->code,
-			codeVerifier: $run->pending['codeVerifier'],
-			clientId: (string)$run->config['clientId'],
-			clientSecret: (string)$run->config['clientSecret'],
-			redirectUri: $this->signInReturn()->oidcRedirectUri()
+			grant: [
+				'code' => $run->code,
+				'codeVerifier' => $run->pending['codeVerifier'],
+				'clientId' => (string)$run->config['clientId'],
+				'clientSecret' => (string)$run->config['clientSecret'],
+				'redirectUri' => $this->signInReturn()->oidcRedirectUri(),
+			]
 		);
 		return (string)($tokenResponse['id_token'] ?? '');
 	}//end exchangedIdToken()

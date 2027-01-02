@@ -332,34 +332,25 @@ class OidcClientService implements OidcClientServiceInterface {
 	 * answer about one login, such as `invalid_grant`, is not reported.
 	 *
 	 * @param string $tokenEndpoint The broker's token endpoint.
-	 * @param string $code The authorization code from the callback.
-	 * @param string $codeVerifier The PKCE code verifier matching the original challenge.
-	 * @param string $clientId This RP's client id.
-	 * @param string $clientSecret This RP's client secret (never logged/returned).
-	 * @param string $redirectUri The SAME redirect_uri used at `start`.
+	 * @param array{code: string, codeVerifier: string, clientId: string, clientSecret: string, redirectUri: string} $grant The callback's
+	 *        authorization code, the matching PKCE code verifier, this RP's client id and secret (never logged/returned)
+	 *        and the SAME redirect_uri used at `start`.
 	 *
 	 * @return array<string, mixed>|null The decoded token response, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T03
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-portaliq-conn-003-a-broker-call-reports-what-the-broker-answered-throttled
 	 */
-	public function exchangeCode(
-		string $tokenEndpoint,
-		string $code,
-		string $codeVerifier,
-		string $clientId,
-		string $clientSecret,
-		string $redirectUri,
-	): ?array {
+	public function exchangeCode(string $tokenEndpoint, array $grant): ?array {
 		$response = $this->tokenResponse(
 			tokenEndpoint: $tokenEndpoint,
 			form: [
 				'grant_type' => 'authorization_code',
-				'code' => $code,
-				'redirect_uri' => $redirectUri,
-				'client_id' => $clientId,
-				'client_secret' => $clientSecret,
-				'code_verifier' => $codeVerifier,
+				'code' => $grant['code'],
+				'redirect_uri' => $grant['redirectUri'],
+				'client_id' => $grant['clientId'],
+				'client_secret' => $grant['clientSecret'],
+				'code_verifier' => $grant['codeVerifier'],
 			]
 		);
 		if ($response === null) {
