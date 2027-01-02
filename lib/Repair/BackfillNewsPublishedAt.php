@@ -125,14 +125,10 @@ class BackfillNewsPublishedAt extends RegisterRepairStep implements IRepairStep 
 	 * @spec openspec/changes/archive/2026-10-07-news-publish-date/tasks.md#T3
 	 */
 	private function stampRows(object $objectService, array $rows): int {
-		$stamped = 0;
-		foreach ($rows as $row) {
-			if ($this->stamp(objectService: $objectService, row: $row) === true) {
-				$stamped++;
-			}
-		}
-
-		return $stamped;
+		return $this->countWritten(
+			rows: $rows,
+			write: fn (array $row): bool => $this->stamp(objectService: $objectService, row: $row)
+		);
 	}//end stampRows()
 
 	/**

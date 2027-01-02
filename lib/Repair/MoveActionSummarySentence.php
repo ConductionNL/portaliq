@@ -139,14 +139,10 @@ class MoveActionSummarySentence extends RegisterRepairStep implements IRepairSte
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	private function moveRows(object $objectService, array $rows): int {
-		$moved = 0;
-		foreach ($rows as $row) {
-			if ($this->move(objectService: $objectService, row: $row) === true) {
-				$moved++;
-			}
-		}
-
-		return $moved;
+		return $this->countWritten(
+			rows: $rows,
+			write: fn (array $row): bool => $this->move(objectService: $objectService, row: $row)
+		);
 	}//end moveRows()
 
 	/**
