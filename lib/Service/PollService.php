@@ -71,62 +71,56 @@ class PollService implements PollServiceInterface {
 	/**
 	 * Create a poll as the calling staff member.
 	 *
-	 * @param string $question What is being asked.
-	 * @param array<int, array<string, string>> $options Each `{id, label}`.
-	 * @param string $audience Which portal audience this poll addresses.
-	 * @param string $organisation The tenant this poll is addressed within.
-	 * @param string $closesAt ISO 8601, or '' for no close date.
-	 * @param string $createdBy The calling staff member's Nextcloud uid.
+	 * @param PollDraft $draft The poll to create.
 	 *
 	 * @return array{poll: array<string, mixed>}|array{error: string}
 	 *
 	 * @spec openspec/specs/parent-polls/spec.md#requirement-a-poll-is-created-by-staff-addressed-to-one-audience-and-organisation
 	 */
-	public function create(
-		string $question,
-		array $options,
-		string $audience,
-		string $organisation,
-		string $closesAt = '',
-		string $createdBy = '',
-	): array {
-		if ($this->isIncompletePoll(question: $question, audience: $audience, organisation: $organisation, createdBy: $createdBy) === true) {
+	public function create(PollDraft $draft): array {
+		if ($this->isIncompletePoll(draft: $draft) === true) {
 			return ['error' => 'refused'];
 		}
 
-		$validOptions = $this->validOptions(options: $options);
+		$validOptions = $this->validOptions(options: $draft->options);
 		if (count($validOptions) < 2) {
 			return ['error' => 'needs_two_options'];
 		}
 
-		return $this->stored(
-			organisation: $organisation,
-			data: [
-				'question' => $question,
-				'options' => $validOptions,
-				'audience' => $audience,
-				'organisation' => $organisation,
-				'closesAt' => $closesAt,
-				'createdBy' => $createdBy,
-				'createdAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-			]
-		);
+		return $this->stored(organisation: $draft->organisation, data: $this->pollData(draft: $draft, options: $validOptions));
 	}//end create()
+
+	/**
+	 * The stored fields of a new poll.
+	 *
+	 * @param PollDraft $draft   The submitted poll.
+	 * @param array<int, array{id: string, label: string}> $options The valid options.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pollData(PollDraft $draft, array $options): array {
+		return [
+			'question'     => $draft->question,
+			'options'      => $options,
+			'audience'     => $draft->audience,
+			'organisation' => $draft->organisation,
+			'closesAt'     => $draft->closesAt,
+			'createdBy'    => $draft->createdBy,
+			'createdAt'    => (new DateTimeImmutable())->format(DATE_ATOM),
+		];
+	}//end pollData()
 
 	/**
 	 * Whether a poll misses its question, audience, organisation or creator.
 	 *
-	 * @param string $question     The question.
-	 * @param string $audience     The audience.
-	 * @param string $organisation The organisation.
-	 * @param string $createdBy    The creator.
+	 * @param PollDraft $draft The submitted poll.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/parent-polls/spec.md#requirement-a-poll-is-created-by-staff-addressed-to-one-audience-and-organisation
 	 */
-	private function isIncompletePoll(string $question, string $audience, string $organisation, string $createdBy): bool {
-		return $question === '' || $audience === '' || $organisation === '' || $createdBy === '';
+	private function isIncompletePoll(PollDraft $draft): bool {
+		return $draft->question === '' || $draft->audience === '' || $draft->organisation === '' || $draft->createdBy === '';
 	}//end isIncompletePoll()
 
 	/**

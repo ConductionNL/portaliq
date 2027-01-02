@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Kernel\Contracts;
 
+use OCA\Portaliq\Service\PollDraft;
+
 /**
  * Contract of PollService.
  *
@@ -40,25 +42,13 @@ interface PollServiceInterface {
 	/**
 	 * Create a poll as the calling staff member.
 	 *
-	 * @param string $question What is being asked.
-	 * @param array<int, array<string, string>> $options Each `{id, label}`.
-	 * @param string $audience Which portal audience this poll addresses.
-	 * @param string $organisation The tenant this poll is addressed within.
-	 * @param string $closesAt ISO 8601, or '' for no close date.
-	 * @param string $createdBy The calling staff member's Nextcloud uid.
+	 * @param PollDraft $draft The poll to create.
 	 *
 	 * @return array{poll: array<string, mixed>}|array{error: string}
 	 *
 	 * @spec openspec/specs/parent-polls/spec.md#requirement-a-poll-is-created-by-staff-addressed-to-one-audience-and-organisation
 	 */
-	public function create(
-		string $question,
-		array $options,
-		string $audience,
-		string $organisation,
-		string $closesAt = '',
-		string $createdBy = '',
-	): array;
+	public function create(PollDraft $draft): array;
 
 	/**
 	 * Every poll for the subject's own audience and organisation, each
