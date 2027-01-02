@@ -219,12 +219,9 @@ class TrafficPathController extends Controller {
 			return 'missing-portal';
 		}
 
-		if ($this->isDay(value: $query->from) === false || $this->isDay(value: $query->to) === false || $query->from > $query->to) {
-			return 'invalid-range';
-		}
-
-		if ((strtotime($query->to) - strtotime($query->from)) / 86400 >= self::MAX_DAYS) {
-			return 'range-too-long';
+		$rangeRefusal = $this->rangeRefusal(query: $query);
+		if ($rangeRefusal !== null) {
+			return $rangeRefusal;
 		}
 
 		if ($query->segment !== '' && preg_match('/^[A-Za-z0-9_-]{1,64}$/', $query->segment) !== 1) {
@@ -233,6 +230,25 @@ class TrafficPathController extends Controller {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Why the query's day range is refused, or null when it is fine.
+	 *
+	 * @param PathQuery $query The query.
+	 *
+	 * @return string|null The refusal code, or null.
+	 */
+	private function rangeRefusal(PathQuery $query): ?string {
+		if ($this->isDay(value: $query->from) === false || $this->isDay(value: $query->to) === false || $query->from > $query->to) {
+			return 'invalid-range';
+		}
+
+		if ((strtotime($query->to) - strtotime($query->from)) / 86400 >= self::MAX_DAYS) {
+			return 'range-too-long';
+		}
+
+		return null;
+	}//end rangeRefusal()
 
 
 	/**
@@ -251,7 +267,7 @@ class TrafficPathController extends Controller {
 			return 'invalid-anchor';
 		}
 
-		if (preg_match('/^\d{1,2}$/', $query->steps) !== 1 || (int)$query->steps < 1 || (int)$query->steps > TrafficPathsInterface::MAX_STEPS) {
+		if ($this->stepsValid(steps: $query->steps) === false) {
 			return 'invalid-steps';
 		}
 
@@ -261,6 +277,21 @@ class TrafficPathController extends Controller {
 
 		return null;
 	}//end explorerRefusal()
+
+	/**
+	 * Whether the steps value is a whole number from 1 up to the most steps allowed.
+	 *
+	 * @param string $steps The steps value.
+	 *
+	 * @return bool
+	 */
+	private function stepsValid(string $steps): bool {
+		if (preg_match('/^\d{1,2}$/', $steps) !== 1) {
+			return false;
+		}
+
+		return (int)$steps >= 1 && (int)$steps <= TrafficPathsInterface::MAX_STEPS;
+	}//end stepsValid()
 
 
 	/**
@@ -282,10 +313,8 @@ class TrafficPathController extends Controller {
 			return null;
 		}
 
-		foreach ($parsed as $choice) {
-			if ($this->isChoice(choice: $choice) === false) {
-				return null;
-			}
+		if (array_filter($parsed, fn ($choice): bool => $this->isChoice(choice: $choice) === false) !== []) {
+			return null;
 		}
 
 		return $parsed;

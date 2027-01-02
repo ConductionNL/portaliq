@@ -81,19 +81,31 @@ class PagePortalGuardListener implements IEventListener {
 		};
 
 		$portal = ((array)($entity->getObject() ?? []))['portal'] ?? '';
-		if (is_string($portal) === false || $portal === '' || $this->isPage(schema: (string)$entity->getSchema()) === false) {
-			return;
-		}
-
-		if ($this->keepsItsPortal(event: $event, portal: $portal) === true
-			|| (new PortalSlugLookup(reader: $this->portals))->find(slug: $portal) !== null
-		) {
+		if ($this->portalIsFine(event: $event, entity: $entity, portal: $portal) === true) {
 			return;
 		}
 
 		$event->stopPropagation();
 		$event->setErrors(['message' => $this->l10n->t('There is no portal %s. Choose one of the existing portals.', [$portal])]);
 	}//end handle()
+
+	/**
+	 * Whether the write needs no refusal: not a page with a portal, or the portal exists or is kept.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event.
+	 * @param object                                  $entity The object written.
+	 * @param mixed                                   $portal The portal slug on the object.
+	 *
+	 * @return bool
+	 */
+	private function portalIsFine(ObjectCreatingEvent|ObjectUpdatingEvent $event, object $entity, mixed $portal): bool {
+		if (is_string($portal) === false || $portal === '' || $this->isPage(schema: (string)$entity->getSchema()) === false) {
+			return true;
+		}
+
+		return $this->keepsItsPortal(event: $event, portal: $portal) === true
+			|| (new PortalSlugLookup(reader: $this->portals))->find(slug: $portal) !== null;
+	}//end portalIsFine()
 
 	/**
 	 * Whether the object belongs to portaliq's page schema. A schema that
