@@ -128,4 +128,39 @@ class TrafficDimensionCountsTest extends TestCase {
 		$perSession = $counts->custom($sessions, [['id' => 'plan', 'scope' => 'session']]);
 		$this->assertSame(['plan' => ['b' => 2]], $perSession);
 	}//end testCustom()
+
+	/**
+	 * The source fields come back in record order, each keyed by its dimension.
+	 *
+	 * @return void
+	 */
+	public function testSessionSourcesKeepRecordOrderAndCountPerSession(): void {
+		$sessions = [
+			['events' => [['referrerHost' => 'a.nl', 'channel' => 'web', 'deviceType' => 'mobile', 'browser' => 'ff']]],
+			['events' => [['referrerHost' => 'a.nl', 'channel' => 'web', 'deviceType' => 'mobile', 'browser' => 'ch']]],
+		];
+
+		$sources = (new TrafficDimensionCounts())->sessionSources($sessions);
+
+		$this->assertSame(['referrers', 'campaigns', 'devices', 'browsers', 'os', 'languages', 'regions'], array_keys($sources));
+		$this->assertSame([['host' => 'a.nl', 'channel' => 'web', 'count' => 2]], $sources['referrers']);
+		$this->assertSame(['mobile' => 2], $sources['devices']);
+	}//end testSessionSourcesKeepRecordOrderAndCountPerSession()
+
+	/**
+	 * The event fields are counted per event name, in record order.
+	 *
+	 * @return void
+	 */
+	public function testEventSourcesCountEventsByName(): void {
+		$sessions = [
+			['events' => [['name' => 'search', 'searchTerm' => 'tax'], ['name' => 'outbound_click', 'linkUrl' => 'https://x.nl']]],
+		];
+
+		$sources = (new TrafficDimensionCounts())->eventSources($sessions);
+
+		$this->assertSame(['searches', 'zeroResultSearches', 'searchesWithoutCount', 'downloads', 'outbound'], array_keys($sources));
+		$this->assertSame('tax', $sources['searches'][0]['term']);
+		$this->assertSame('https://x.nl', $sources['outbound'][0]['url']);
+	}//end testEventSourcesCountEventsByName()
 }//end class

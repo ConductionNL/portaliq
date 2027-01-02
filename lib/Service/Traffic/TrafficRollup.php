@@ -151,25 +151,7 @@ class TrafficRollup {
 	 * @spec openspec/changes/archive/2026-11-04-portal-traffic-analytics/specs/portal-traffic-analytics/spec.md#requirement-daily-rollups-must-be-readable-through-the-ordinary-object-api
 	 */
 	private function sessionSources(array $sessions): array {
-		return [
-			'referrers' => $this->dimensions->perSession(
-				sessions: $sessions,
-				keys: ['referrerHost', 'channel'],
-				names: ['host', 'channel'],
-				countKey: 'count'
-			),
-			'campaigns' => $this->dimensions->perSession(
-				sessions: $sessions,
-				keys: ['campaign', 'source', 'medium'],
-				names: ['campaign', 'source', 'medium'],
-				countKey: 'sessions'
-			),
-			'devices' => $this->dimensions->perSessionMap(sessions: $sessions, key: 'deviceType'),
-			'browsers' => $this->dimensions->perSessionMap(sessions: $sessions, key: 'browser'),
-			'os' => $this->dimensions->perSessionMap(sessions: $sessions, key: 'os'),
-			'languages' => $this->dimensions->perSessionMap(sessions: $sessions, key: 'language'),
-			'regions' => $this->dimensions->perSessionMap(sessions: $sessions, key: 'region'),
-		];
+		return $this->dimensions->sessionSources(sessions: $sessions);
 	}
 
 	/**
@@ -183,22 +165,7 @@ class TrafficRollup {
 	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-the-roll-up-counts-searches-that-found-nothing-req-pzr-001
 	 */
 	private function eventSources(array $sessions): array {
-		$zeroResults = $this->dimensions->zeroResults(sessions: $sessions);
-
-		return [
-			'searches' => $this->dimensions->perEvent(sessions: $sessions, name: 'search', keys: ['searchTerm', 'params.search_term'], label: 'term'),
-			// What the public searched for and did not find
-			// (portal-traffic-zero-result-searches).
-			'zeroResultSearches' => $zeroResults['rows'],
-			'searchesWithoutCount' => $zeroResults['withoutCount'],
-			'downloads' => $this->dimensions->perEvent(
-				sessions: $sessions,
-				name: 'file_download',
-				keys: ['fileName', 'linkUrl', 'params.file_name'],
-				label: 'file'
-			),
-			'outbound' => $this->dimensions->perEvent(sessions: $sessions, name: 'outbound_click', keys: ['linkUrl', 'params.link_url'], label: 'url'),
-		];
+		return $this->dimensions->eventSources(sessions: $sessions);
 	}
 
 	/**
