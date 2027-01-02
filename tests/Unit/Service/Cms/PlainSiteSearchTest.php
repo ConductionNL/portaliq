@@ -50,7 +50,7 @@ class PlainSiteSearchTest extends TestCase {
 			],
 			'afval'
 		)->willReturn(['failed' => [], 'answers' => [
-			'content'      => [['route' => '/afval', 'title' => 'Afval']],
+			'content'      => [['route' => '/afval', 'title' => 'Afval', 'summary' => 'Ophalen']],
 			'subjects'     => ['results' => [['slug' => 'afval', 'name' => 'Afval en milieu']]],
 			'publications' => ['results' => [['@self' => ['id' => 'abc-1'], 'name' => 'Besluit']]],
 		]]);
