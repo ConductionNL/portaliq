@@ -412,31 +412,24 @@ class TrafficEventStore implements TrafficEventStoreInterface {
 	 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-a-segment-must-be-a-saved-filter-over-sessions
 	 */
 	public function deleteDaily(string $uuid): bool {
-		$objectService = $this->objectService();
-		if ($objectService === null || $uuid === '') {
+		if ($uuid === '') {
 			return false;
 		}
 
-		try {
-			if ($this->context->apply(objectService: $objectService, schemaSlug: self::DAILY_SCHEMA) === false) {
-				return false;
-			}
-
-			$objectService->deleteObject(
-				new ObjectDeletion(
-					uuid: $uuid,
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::DAILY_SCHEMA)
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-
-			return true;
-		} catch (Throwable $e) {
-			$this->logger->error('Portaliq: traffic rollup delete failed', ['uuid' => $uuid, 'reason' => $e->getMessage()]);
-
-			return false;
-		}
+		return $this->inDailySchema(
+			act: static function (object $objectService) use ($uuid): void {
+				$objectService->deleteObject(
+					new ObjectDeletion(
+						uuid: $uuid,
+						target: new ObjectFindTarget(register: self::REGISTER, schema: self::DAILY_SCHEMA)
+					),
+					_rbac: false,
+					_multitenancy: false
+				);
+			},
+			failedLog: 'Portaliq: traffic rollup delete failed',
+			logContext: ['uuid' => $uuid]
+		);
 	}
 
 	/**
@@ -453,6 +446,33 @@ class TrafficEventStore implements TrafficEventStoreInterface {
 	 * @spec openspec/changes/archive/2026-11-04-portal-traffic-analytics/specs/portal-traffic-analytics/spec.md#requirement-daily-rollups-must-be-readable-through-the-ordinary-object-api
 	 */
 	public function saveDaily(array $rollup, ?string $uuid): bool {
+		return $this->inDailySchema(
+			act: static function (object $objectService) use ($rollup, $uuid): void {
+				$objectService->saveObject(
+					object: $rollup,
+					options: new ObjectSaveOptions(
+						target: new ObjectFindTarget(register: self::REGISTER, schema: self::DAILY_SCHEMA),
+						uuid: $uuid
+					),
+					_rbac: false,
+					_multitenancy: false
+				);
+			},
+			failedLog: 'Portaliq: traffic rollup save failed',
+			logContext: ['portal' => $rollup['portal'] ?? '']
+		);
+	}
+
+	/**
+	 * Run a write on the daily rollup schema: true when it ran, false when OpenRegister or the schema is not there or the write failed.
+	 *
+	 * @param callable(object): void $act        The write, given OpenRegister's object service.
+	 * @param string                 $failedLog  The line logged when the write throws.
+	 * @param array<string, mixed>   $logContext What the log line says besides the reason.
+	 *
+	 * @return bool True when the write ran.
+	 */
+	private function inDailySchema(callable $act, string $failedLog, array $logContext): bool {
 		$objectService = $this->objectService();
 		if ($objectService === null) {
 			return false;
@@ -463,19 +483,11 @@ class TrafficEventStore implements TrafficEventStoreInterface {
 				return false;
 			}
 
-			$objectService->saveObject(
-				object: $rollup,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::DAILY_SCHEMA),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$act($objectService);
 
 			return true;
 		} catch (Throwable $e) {
-			$this->logger->error('Portaliq: traffic rollup save failed', ['portal' => $rollup['portal'] ?? '', 'reason' => $e->getMessage()]);
+			$this->logger->error($failedLog, $logContext + ['reason' => $e->getMessage()]);
 
 			return false;
 		}
