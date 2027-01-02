@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * second consumption of the SAME state — the replay case — also fails.
  *
  * @spec openspec/changes/portal-oidc-broker-login/tasks.md#T02
- * @spec openspec/specs/supplier-portal/spec.md#every-validation-failure-is-an-identical-generic-error
+ * @spec openspec/specs/supplier-portal/spec.md#scenario-every-validation-failure-is-an-identical-generic-error
  */
 class OidcStateStoreServiceTest extends TestCase {
 
