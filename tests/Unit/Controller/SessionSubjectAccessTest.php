@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GuardianSubjectAccess: the subject behind the bearer and the 401 answer.
+ * SessionSubjectAccess: the subject behind the bearer and the 401 answer.
  *
  * @category Test
  * @package  OCA\Portaliq\Tests\Unit\Controller
@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
-use OCA\Portaliq\Controller\GuardianSubjectAccess;
+use OCA\Portaliq\Controller\SessionSubjectAccess;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The bearer header goes to the session, and a missing subject answers 401.
  */
-class GuardianSubjectAccessTest extends TestCase {
+class SessionSubjectAccessTest extends TestCase {
 	/**
 	 * A controller-like object that exposes the trait.
 	 *
@@ -43,7 +43,7 @@ class GuardianSubjectAccessTest extends TestCase {
 	 */
 	private static function guardian(BearerSessionResolverInterface $session, IRequest $request): object {
 		return new class ($session, $request) {
-			use GuardianSubjectAccess;
+			use SessionSubjectAccess;
 
 			/**
 			 * Constructor.
@@ -89,7 +89,7 @@ class GuardianSubjectAccessTest extends TestCase {
 	}//end testTheBearerHeaderResolvesTheSubject()
 
 	/**
-	 * Without a signed-in guardian the answer is 401 with the unauthorized error.
+	 * Without a signed-in subject the answer is 401 with the unauthorized error.
 	 *
 	 * @return void
 	 */

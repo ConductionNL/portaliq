@@ -57,6 +57,8 @@ use OCP\IRequest;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)  -- see above.
  */
 class PortalIntakeStatusController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
+
 	/**
 	 * Takes the payment for a submission and reads its state; built on first use.
 	 *
@@ -247,15 +249,6 @@ class PortalIntakeStatusController extends Controller implements PortalProtected
 
 		return $this->payments()->start(subject: $subject, site: $this->site(portal: $portal), reference: $reference, returnRoute: $returnRoute);
 	}//end pay()
-
-	/**
-	 * The subject behind the bearer, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 
 	/**
 	 * The portal being visited, or null.

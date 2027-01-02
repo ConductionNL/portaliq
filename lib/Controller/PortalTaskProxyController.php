@@ -61,6 +61,7 @@ use OCP\IRequest;
  * @spec openspec/specs/portal-task-delivery/spec.md#requirement-the-task-proxy-is-the-only-path-and-the-assertion-never-reaches-the-browser
  */
 class PortalTaskProxyController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
 
 	/**
 	 * Constructor.
@@ -308,17 +309,6 @@ class PortalTaskProxyController extends Controller implements PortalProtected {
 
 		return false;
 	}//end hasAnsweredState()
-
-	/**
-	 * Resolve the subject from the bearer (fail-closed). PortalAuthMiddleware
-	 * has already gated protected access; this re-derives the subject reliably
-	 * for the handler, the ContributionController pattern.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 
 	/**
 	 * Translate the gateway's answer for the resident (design D-3).

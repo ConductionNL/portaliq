@@ -53,6 +53,8 @@ use Throwable;
  *   (NoAdminRequired, NoCSRFRequired, ...) a controller declares.
  */
 class PushSubscriptionController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
+
 	use ObjectRowNormaliser;
 	use ObjectServiceLookup;
 	use PagedObjectReads;
@@ -332,13 +334,4 @@ class PushSubscriptionController extends Controller implements PortalProtected {
 
 		return null;
 	}//end rowId()
-
-	/**
-	 * Resolve the subject from the bearer (fail-closed).
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class

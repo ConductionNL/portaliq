@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Portaliq Guardian Subject Access
+ * Portaliq Session Subject Access
  *
  * @category Controller
  * @package  OCA\Portaliq\Controller
@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec exclude Shared sign-in helper of the guardian controllers; the @spec of each route covers what it answers.
+ * @spec exclude Shared sign-in helper of the controllers; the @spec of each route covers what it answers.
  */
 
 declare(strict_types=1);
@@ -26,13 +26,13 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
- * The guardian behind the bearer, and the 401 answer when there is none.
+ * The subject behind the bearer session, and the 401 answer when there is none.
  *
  * The using controller provides `$session` (BearerSessionResolverInterface) and `$request`.
  *
- * @spec exclude Shared sign-in helper of the guardian controllers; the @spec of each route covers what it answers.
+ * @spec exclude Shared sign-in helper of the controllers; the @spec of each route covers what it answers.
  */
-trait GuardianSubjectAccess {
+trait SessionSubjectAccess {
 	/**
 	 * The subject behind the bearer, or null.
 	 *
@@ -43,7 +43,7 @@ trait GuardianSubjectAccess {
 	}//end subject()
 
 	/**
-	 * The 401 answer of a request without a signed-in guardian.
+	 * The 401 answer of a request without a signed-in subject.
 	 *
 	 * @return JSONResponse
 	 */

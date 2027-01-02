@@ -54,6 +54,7 @@ use OCP\IRequest;
  * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
  */
 class PortalAccountSelfController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
 
 	/**
 	 * Constructor.
@@ -380,13 +381,4 @@ class PortalAccountSelfController extends Controller implements PortalProtected 
 
 		return new JSONResponse(['requests' => $this->accessRequests->madeBy(subjectRef: (string)($subject['subjectRef'] ?? ''))]);
 	}//end myAccessRequests()
-
-	/**
-	 * The subject behind the bearer, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 }//end class

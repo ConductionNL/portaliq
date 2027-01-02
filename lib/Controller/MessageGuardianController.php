@@ -55,7 +55,7 @@ use OCP\IRequest;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each dependency is one optional reader of the resident's messaging.
  */
 class MessageGuardianController extends Controller implements PortalProtected {
-	use GuardianSubjectAccess;
+	use SessionSubjectAccess;
 
 	/**
 	 * The longest first message.

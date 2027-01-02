@@ -49,7 +49,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-10-09-news-and-newsletter-authoring/design.md#api-design
  */
 class NewsGuardianController extends Controller implements PortalProtected {
-	use GuardianSubjectAccess;
+	use SessionSubjectAccess;
 
 	/**
 	 * Constructor.

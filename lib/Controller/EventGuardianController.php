@@ -49,7 +49,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-09-28-events-and-signups/design.md#api-design
  */
 class EventGuardianController extends Controller implements PortalProtected {
-	use GuardianSubjectAccess;
+	use SessionSubjectAccess;
 
 	/**
 	 * Constructor.

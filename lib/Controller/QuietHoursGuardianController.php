@@ -44,7 +44,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-09-28-push-notifications-quiet-hours/design.md#api-design
  */
 class QuietHoursGuardianController extends Controller implements PortalProtected {
-	use GuardianSubjectAccess;
+	use SessionSubjectAccess;
 
 	/**
 	 * Constructor.

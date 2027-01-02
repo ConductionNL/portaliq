@@ -84,6 +84,8 @@ use OCA\Portaliq\Kernel\Contracts\DestinationMappingInterface;
  * the one trust ordering every portal gate shares.
  */
 class PortalIntakeController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
+
 	/**
 	 * The checks between a validated form and a recorded submission.
 	 *
@@ -586,15 +588,6 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		return $this->checks->decideStep(render: $render, step: $step, answers: $answers);
 	}//end decide()
-
-	/**
-	 * The subject behind the bearer, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 
 	/**
 	 * The portal being visited, or null.

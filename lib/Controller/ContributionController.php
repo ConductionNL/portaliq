@@ -153,6 +153,8 @@ use OCA\Portaliq\Kernel\Contracts\PublicIndexKindsInterface;
  * routed endpoint keeps its own guard beside it.
  */
 class ContributionController extends Controller implements PortalProtected {
+	use SessionSubjectAccess;
+
 	/**
 	 * HTTP methods an endpoint action may declare (contract v2, A6).
 	 */
@@ -387,17 +389,6 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return $updated;
 	}//end writeScoped()
-
-	/**
-	 * Resolve the subject from the bearer (fail-closed). PortalAuthMiddleware
-	 * has already gated protected access; this re-derives the subject reliably
-	 * for the handler without depending on request-scoped DI sharing.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
-	}//end subject()
 
 	/**
 	 * List the contributions the authenticated subject may see — or, when no
