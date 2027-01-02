@@ -727,14 +727,40 @@ class ContentController extends Controller {
 		$locales = array_values((array)($portal['locales'] ?? []));
 		$default = $this->defaultLocale(portal: $portal);
 
-		if ($requested === null || $requested === '') {
-			$requested = (new PortalLocales())->forBrowser(portal: $portal, locale: $this->browserLocale());
-		}
+		$requested = $this->requestedOrBrowser(portal: $portal, requested: $requested);
 
 		if (in_array($requested, $locales, true) === true) {
 			return $requested;
 		}
 
+		return $this->candidateForBase(locales: $locales, requested: $requested) ?? $default;
+	}//end locale()
+
+	/**
+	 * The requested locale, or the browser's best match when none was requested.
+	 *
+	 * @param array<string, mixed> $portal    The portal.
+	 * @param string|null          $requested The requested locale.
+	 *
+	 * @return string
+	 */
+	private function requestedOrBrowser(array $portal, ?string $requested): string {
+		if ($requested === null || $requested === '') {
+			return (new PortalLocales())->forBrowser(portal: $portal, locale: $this->browserLocale());
+		}
+
+		return $requested;
+	}//end requestedOrBrowser()
+
+	/**
+	 * The portal locale whose code equals the first two letters of the requested one.
+	 *
+	 * @param array<int, mixed> $locales   The portal's locales.
+	 * @param string            $requested The requested locale.
+	 *
+	 * @return string|null
+	 */
+	private function candidateForBase(array $locales, string $requested): ?string {
 		$base = strtolower(substr($requested, 0, 2));
 		foreach ($locales as $candidate) {
 			if (is_string($candidate) === true && strtolower($candidate) === $base) {
@@ -742,8 +768,8 @@ class ContentController extends Controller {
 			}
 		}
 
-		return $default;
-	}//end locale()
+		return null;
+	}//end candidateForBase()
 
 	/**
 	 * The first language range of the request's `Accept-Language`, or ''.
