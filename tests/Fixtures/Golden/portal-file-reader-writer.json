@@ -749,8 +749,7 @@
                         "tags": [
                             "t"
                         ],
-                        "_schema": "sch",
-                        "_register": "reg"
+                        "share": false
                     }
                 }
             ]
@@ -783,8 +782,7 @@
                         "fileName": "upload.pdf",
                         "content": "abc",
                         "tags": [],
-                        "_schema": "sch",
-                        "_register": "reg"
+                        "share": false
                     }
                 }
             ]
