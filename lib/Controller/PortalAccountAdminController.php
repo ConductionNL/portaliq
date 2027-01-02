@@ -109,15 +109,26 @@ class PortalAccountAdminController extends Controller {
 		bool $verifiedEmail = false,
 		string $displayName = '',
 	): JSONResponse {
+		$ask = compact('audience', 'organisation', 'identityType', 'identityRef', 'email', 'verifiedEmail', 'displayName');
+
+		return $this->provisionAsClerk(ask: $ask);
+	}//end provision()
+
+	/**
+	 * Refuse a caller who may not provision, else provision the ask for them.
+	 *
+	 * @param array<string, mixed> $ask The audience, organisation, identity, email, verified flag and display name.
+	 *
+	 * @return JSONResponse The account, or the refusal.
+	 */
+	private function provisionAsClerk(array $ask): JSONResponse {
 		$user = $this->provisioningClerk();
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}
 
-		$ask = compact('audience', 'organisation', 'identityType', 'identityRef', 'email', 'verifiedEmail', 'displayName');
-
 		return $this->provisionedFor(user: $user, ask: $ask);
-	}//end provision()
+	}//end provisionAsClerk()
 
 	/**
 	 * Provision the pending account for an ask and answer with it, or with a refusal.
