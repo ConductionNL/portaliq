@@ -29,6 +29,7 @@ namespace OCA\Portaliq\Service\Availability;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\Portaliq\Kernel\AvailabilityCheck;
 use OCA\Portaliq\Kernel\Contracts\AvailabilityRollupInterface;
 use Throwable;
 
@@ -60,29 +61,27 @@ class AvailabilityRollup implements AvailabilityRollupInterface {
 	/**
 	 * Fold one check into the portal's days and outage.
 	 *
-	 * @param string $portal The portal slug.
-	 * @param DateTimeImmutable $checkedAt When the check ran.
-	 * @param string $status AVAILABLE, DEGRADED or DOWN.
-	 * @param string $cause Why it was not available ('' when it was).
-	 * @param array<string, array<string, mixed>> $days The stored daily
-	 *                                                  records by date that
-	 *                                                  the check and the gap
-	 *                                                  before it touch.
-	 * @param array<string, mixed>|null $openOutage The portal's open outage.
+	 * @param AvailabilityCheck $check The check: portal, when it ran, status and cause.
+	 * @param array{days: array<string, array<string, mixed>>, open: array<string, mixed>|null} $stored The stored daily
+	 *                                                  records by date that the check and the gap before it
+	 *                                                  touch (`days`), and the portal's open outage (`open`).
 	 *
 	 * @return array{days: array<string, array<string, mixed>>, open: array<string, mixed>|null, closed: array<int, array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-interval-without-a-check-counts-as-down-req-oar-002
 	 */
-	public function record(string $portal, DateTimeImmutable $checkedAt, string $status, string $cause, array $days, ?array $openOutage): array {
-		$checkedAt = $checkedAt->setTimezone(new DateTimeZone('UTC'));
-		$state = ['days' => $days, 'open' => $openOutage, 'closed' => []];
+	public function record(AvailabilityCheck $check, array $stored): array {
+		$checkedAt = $check->at->setTimezone(new DateTimeZone('UTC'));
+		$days      = $stored['days'];
+		$state     = ['days' => $days, 'open' => ($stored['open'] ?? null), 'closed' => []];
 
 		foreach ($this->missedIntervals(checkedAt: $checkedAt, last: $this->lastCheckAt(days: $days)) as $start) {
-			$state = $this->fold(state: $state, portal: $portal, start: $start, status: self::DOWN, cause: 'no-check');
+			$missed = new AvailabilityCheck(portal: $check->portal, at: $start, status: self::DOWN, cause: 'no-check');
+			$state  = $this->fold(state: $state, interval: $missed);
 		}
 
-		$state = $this->fold(state: $state, portal: $portal, start: $checkedAt, status: $status, cause: $cause);
+		$current = new AvailabilityCheck(portal: $check->portal, at: $checkedAt, status: $check->status, cause: $check->cause);
+		$state   = $this->fold(state: $state, interval: $current);
 		$state['days'][$checkedAt->format('Y-m-d')]['lastCheckAt'] = $checkedAt->format(DATE_ATOM);
 
 		if ($state['open'] !== null) {
@@ -154,25 +153,23 @@ class AvailabilityRollup implements AvailabilityRollupInterface {
 	/**
 	 * Count one interval on its day and move the outage along.
 	 *
-	 * @param array<string, mixed> $state The state so far: `days`, `open`, `closed`.
-	 * @param string $portal The portal slug.
-	 * @param DateTimeImmutable $start The interval's start.
-	 * @param string $status AVAILABLE, DEGRADED or DOWN.
-	 * @param string $cause Why it was not available.
+	 * @param array<string, mixed> $state    The state so far: `days`, `open`, `closed`.
+	 * @param AvailabilityCheck    $interval The interval: portal, its start, status and cause.
 	 *
 	 * @return array{days: array<string, array<string, mixed>>, open: array<string, mixed>|null, closed: array<int, array<string, mixed>>}
 	 */
-	private function fold(array $state, string $portal, DateTimeImmutable $start, string $status, string $cause): array {
-		$date = $start->format('Y-m-d');
-		$day = $this->countedDay(day: ($state['days'][$date] ?? ['portal' => $portal, 'date' => $date]), status: $status, cause: $cause);
+	private function fold(array $state, AvailabilityCheck $interval): array {
+		$date  = $interval->at->format('Y-m-d');
+		$fresh = ['portal' => $interval->portal, 'date' => $date];
+		$day   = $this->countedDay(day: ($state['days'][$date] ?? $fresh), status: $interval->status, cause: $interval->cause);
 
 		$state['days'][$date] = $day;
 
-		if ($status === self::AVAILABLE) {
-			return $this->closedOutage(state: $state, start: $start);
+		if ($interval->status === self::AVAILABLE) {
+			return $this->closedOutage(state: $state, start: $interval->at);
 		}
 
-		return $this->openedOutage(state: $state, portal: $portal, start: $start, cause: $cause);
+		return $this->openedOutage(state: $state, portal: $interval->portal, start: $interval->at, cause: $interval->cause);
 	}//end fold()
 
 	/**
