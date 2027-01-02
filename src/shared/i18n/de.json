@@ -714,5 +714,11 @@
 	"The answer page could not be loaded. Try again later.": "Die Antwortseite konnte nicht geladen werden. Versuchen Sie es später erneut.",
 	"This round has closed, so it takes no more answers.": "Diese Runde ist geschlossen und nimmt keine Antworten mehr an.",
 	"Your answer: {answer}": "Ihre Antwort: {answer}",
-	"Your answer was not saved. Try again.": "Ihre Antwort wurde nicht gespeichert. Versuchen Sie es erneut."
+	"Your answer was not saved. Try again.": "Ihre Antwort wurde nicht gespeichert. Versuchen Sie es erneut.",
+	"Proposed decision": "Vorgeschlagener Beschluss",
+	"Body": "Gremium",
+	"Answered": "Beantwortet",
+	"Result": "Ergebnis",
+	"Abstain": "Enthalten",
+	"Ask for a meeting": "Um eine Sitzung bitten"
 }

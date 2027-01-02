@@ -714,5 +714,11 @@
 	"The answer page could not be loaded. Try again later.": "De antwoordpagina kon niet worden geladen. Probeer het later opnieuw.",
 	"This round has closed, so it takes no more answers.": "Deze ronde is gesloten en neemt geen antwoorden meer aan.",
 	"Your answer: {answer}": "Jouw antwoord: {answer}",
-	"Your answer was not saved. Try again.": "Je antwoord is niet opgeslagen. Probeer het opnieuw."
+	"Your answer was not saved. Try again.": "Je antwoord is niet opgeslagen. Probeer het opnieuw.",
+	"Proposed decision": "Voorgestelde beslissing",
+	"Body": "Orgaan",
+	"Answered": "Beantwoord",
+	"Result": "Uitkomst",
+	"Abstain": "Onthouden",
+	"Ask for a meeting": "Om een vergadering vragen"
 }

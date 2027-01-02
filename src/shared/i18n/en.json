@@ -714,5 +714,11 @@
 	"The answer page could not be loaded. Try again later.": "The answer page could not be loaded. Try again later.",
 	"This round has closed, so it takes no more answers.": "This round has closed, so it takes no more answers.",
 	"Your answer: {answer}": "Your answer: {answer}",
-	"Your answer was not saved. Try again.": "Your answer was not saved. Try again."
+	"Your answer was not saved. Try again.": "Your answer was not saved. Try again.",
+	"Proposed decision": "Proposed decision",
+	"Body": "Body",
+	"Answered": "Answered",
+	"Result": "Result",
+	"Abstain": "Abstain",
+	"Ask for a meeting": "Ask for a meeting"
 }

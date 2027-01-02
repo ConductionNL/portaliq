@@ -2359,7 +2359,7 @@ export default {
 		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
 		 */
 		answerLink() {
-			return resolveAnswerLink(this.contributions, this.route)
+			return resolveAnswerLink(this.answerLinkSources(), this.route)
 		},
 
 		/**
@@ -2841,6 +2841,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The contributions an answer link may be declared in: the signed-in
+		 * person's own aggregate first (member actions are offered there
+		 * only), then the public ones.
+		 *
+		 * @return {Array} The contributions.
+		 *
+		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
+		 */
+		answerLinkSources() {
+			return [
+				...(this.account?.contributions?.contributions || []),
+				...(this.contributions || []),
+			]
+		},
+
 		/**
 		 * The DigiD way in a form's introduction offers to a visitor who is not
 		 * signed in (board FormStart), or null once the visitor is signed in or
@@ -4122,7 +4138,7 @@ export default {
 			// A contributed page renders from the contributions already
 			// loaded; an unknown app or page is the site's not-found state
 			// (REQ-PTB-011).
-			if (resolveAnswerLink(this.contributions, route) !== null) {
+			if (resolveAnswerLink(this.answerLinkSources(), route) !== null) {
 				this.openSharedDossierRoute()
 				this.error = null
 				return true
