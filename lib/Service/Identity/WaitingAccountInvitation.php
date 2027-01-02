@@ -383,11 +383,7 @@ class WaitingAccountInvitation implements WaitingAccountInvitationInterface {
 		try {
 			return $this->claims->claim(
 				account: $account,
-				waitingId: $waitingId,
-				secret: $secret,
-				moment: $moment,
-				lookup: $lookup,
-				subject: $subject
+				attempt: ['waitingId' => $waitingId, 'secret' => $secret, 'moment' => $moment, 'lookup' => $lookup, 'subject' => $subject]
 			);
 		} finally {
 			$this->lock->release(accountId: $waitingId);

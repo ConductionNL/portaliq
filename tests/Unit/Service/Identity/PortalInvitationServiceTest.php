@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use DateTimeImmutable;
 use OCA\Portaliq\Service\Identity\PortalInvitationService;
 use OCA\Portaliq\Service\PortalAccountService;
@@ -98,16 +99,7 @@ class PortalInvitationServiceTest extends TestCase {
 		$accounts = $this->accounts();
 		$accounts->expects($this->once())
 			->method('provision')
-			->with(
-				$this->equalTo('client'),
-				$this->equalTo('gemeente-x'),
-				$this->equalTo(''),
-				$this->equalTo(''),
-				$this->equalTo('ans@example.org'),
-				$this->equalTo(true),
-				$this->equalTo('clerk-anna'),
-				$this->equalTo('')
-			)
+			->with($this->equalTo(new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', identityType: '', identityRef: '', email: 'ans@example.org', verifiedEmail: true, provisionedBy: 'clerk-anna', displayName: '')))
 			->willReturn(['subjectRef' => 'subject-1', 'isNew' => true, 'status' => 'pending']);
 		$service = $this->service(accounts: $accounts);
 		$invited = $service->invite(email: 'ans@example.org', organisation: 'gemeente-x', audience: 'client', invitedBy: 'clerk-anna');

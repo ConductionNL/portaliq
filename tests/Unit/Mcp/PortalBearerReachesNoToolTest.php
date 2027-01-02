@@ -74,11 +74,8 @@ class PortalBearerReachesNoToolTest extends TestCase {
 	 */
 	private function validBearer(): string {
 		return 'Bearer ' . (new PortalJwtService(signingSecret: self::SECRET))->createSession(
-			subjectRef: 'resident-1',
-			audience: 'client',
-			organisation: 'org-1',
-			jti: 'live',
-			trust: 'substantial'
+			subject: ['subjectRef' => 'resident-1', 'audience' => 'client', 'organisation' => 'org-1', 'jti' => 'live'],
+			options: ['trust' => 'substantial']
 		);
 	}//end validBearer()
 

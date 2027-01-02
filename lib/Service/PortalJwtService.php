@@ -125,23 +125,15 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	/**
 	 * Mint a portal session token.
 	 *
-	 * @param string $subjectRef Server-derived subject reference (e.g. supplierRef).
-	 * @param string $audience External audience ("supplier"|"client").
-	 * @param string $organisation Tenant (OpenRegister Organisation) the session is scoped to.
-	 * @param string $jti Unique token id (for revocation).
-	 * @param string $trust Assurance level (e.g. "EH3"); empty when not applicable.
-	 * @param array<int, string> $roles Roles carried inside the session.
-	 * @param int|null $ttl Override the default TTL (seconds).
-	 * @param int|null $authTime Unix timestamp of the ORIGINAL login this session
-	 *                           chain descends from (portal-session-hardening-v2).
-	 *                           Carried forward unchanged across a refresh rotation
-	 *                           so the absolute session lifetime can be enforced from
-	 *                           the true origin, not the most recent mint. Defaults to
-	 *                           `$iat` (a fresh login) when not supplied.
-	 * @param array{number?: string, restricted?: bool, provider?: string, kvk?: string, portal?: string} $context The login's context: the branch in
-	 *                                                                             effect, whether the login restricted
-	 *                                                                             the session to it, and the OIDC
-	 *                                                                             provider the session came through.
+	 * @param array{subjectRef: string, audience: string, organisation: string, jti: string} $subject Who the session is for: the
+	 *        server-derived subject reference, the external audience ("supplier"|"client"), the tenant the session is scoped to and
+	 *        the unique token id (for revocation).
+	 * @param array{trust?: string, roles?: array<int, string>, ttl?: int|null, authTime?: int|null, context?: array<string, mixed>} $options How:
+	 *        the assurance level (e.g. "EH3", '' when not applicable); the roles carried inside the session; a TTL override in
+	 *        seconds; the unix time of the ORIGINAL login this session chain descends from, carried forward unchanged across a
+	 *        refresh rotation so the absolute lifetime is enforced from the true origin (portal-session-hardening-v2, defaults to
+	 *        the issue time); and the login's context (the branch in effect, whether the login restricted the session to it, the
+	 *        OIDC provider, the KvK number and the portal).
 	 *
 	 * @return string Compact JWT string.
 	 *
@@ -149,34 +141,25 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T01
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
 	 */
-	public function createSession(
-		string $subjectRef,
-		string $audience,
-		string $organisation,
-		string $jti,
-		string $trust = '',
-		array $roles = [],
-		?int $ttl = null,
-		?int $authTime = null,
-		array $context = [],
-	): string {
-		$iat = time();
-		$exp = ($iat + ($ttl ?? self::DEFAULT_TTL));
+	public function createSession(array $subject, array $options=[]): string {
+		$iat     = time();
+		$exp     = ($iat + ($options['ttl'] ?? self::DEFAULT_TTL));
+		$context = ($options['context'] ?? []);
 
 		$claims = [
-			'sub' => $subjectRef,
-			'audience' => $audience,
-			'organisation' => $organisation,
-			'trust' => $trust,
-			'roles' => array_values($roles),
-			'jti' => $jti,
+			'sub' => $subject['subjectRef'],
+			'audience' => $subject['audience'],
+			'organisation' => $subject['organisation'],
+			'trust' => ($options['trust'] ?? ''),
+			'roles' => array_values($options['roles'] ?? []),
+			'jti' => $subject['jti'],
 			'iat' => $iat,
 			'exp' => $exp,
 			'iss' => self::ISSUER,
 			// The ORIGIN login's timestamp — unchanged by refresh — so the
 			// absolute session lifetime cap is measured from the true start of
 			// the session chain (portal-session-hardening-v2, design.md).
-			'authTime' => ($authTime ?? $iat),
+			'authTime' => ($options['authTime'] ?? $iat),
 		];
 
 		return $this->signed(

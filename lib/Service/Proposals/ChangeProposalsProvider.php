@@ -275,7 +275,7 @@ class ChangeProposalsProvider implements RefIntegrationProvider {
 			throw new InvalidArgumentException('not_readable');
 		}
 
-		$result = $this->proposals->propose(
+		$result = $this->proposals->proposeChange(request: new ChangeProposalRequest(
 			subject: ['register' => $register, 'schema' => $schema, 'id' => $objectId],
 			changes: $this->listOf(value: ($payload['changes'] ?? [])),
 			proposable: array_map('strval', $this->listOf(value: ($payload['proposable'] ?? []))),
@@ -283,7 +283,7 @@ class ChangeProposalsProvider implements RefIntegrationProvider {
 			proposedBy: $user->getUID(),
 			channel: 'staff',
 			note: (string)($payload['note'] ?? '')
-		);
+		));
 		if (isset($result['proposal']) === false) {
 			throw new InvalidArgumentException((string)($result['error'] ?? 'refused'));
 		}

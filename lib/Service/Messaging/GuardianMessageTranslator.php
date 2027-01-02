@@ -98,23 +98,38 @@ class GuardianMessageTranslator implements GuardianMessageTranslatorInterface {
 			return $messages;
 		}
 
-		$remaining = $budget ?? self::NEW_PER_REQUEST;
+		$state = [
+			'budget'    => ($budget ?? self::NEW_PER_REQUEST),
+			'readerRef' => $readerRef,
+			'language'  => $language,
+			'fields'    => ['schema' => $schema, 'title' => $titleField, 'text' => $textField],
+		];
 		foreach ($messages as $index => $message) {
-			if ($this->needsNoTranslation(message: $message, readerRef: $readerRef, textField: $textField) === true) {
-				continue;
-			}
-
-			$messages[$index] = $this->withTranslation(
-				message: $message,
-				language: $language,
-				fields: ['schema' => $schema, 'title' => $titleField, 'text' => $textField],
-				budget: $remaining
-			);
+			$messages[$index] = $this->translatedMessage(message: $message, state: $state);
 		}
 
-		$budget = $remaining;
+		$budget = $state['budget'];
 		return $messages;
 	}//end forReader()
+
+	/**
+	 * One message, carrying its translation unless it is the reader's own or has no text.
+	 *
+	 * @param array<string, mixed> $message The message.
+	 * @param array<string, mixed> $state   The reader, language, fields and the remaining `budget`, spent in place.
+	 *
+	 * @return array<string, mixed> The message.
+	 */
+	private function translatedMessage(array $message, array &$state): array {
+		if ($this->needsNoTranslation(message: $message, readerRef: $state['readerRef'], textField: $state['fields']['text']) === true) {
+			return $message;
+		}
+
+		$budget  = $state['budget'];
+		$message = $this->withTranslation(message: $message, language: $state['language'], fields: $state['fields'], budget: $budget);
+		$state['budget'] = $budget;
+		return $message;
+	}//end translatedMessage()
 
 	/**
 	 * Whether a message is the reader's own, or has no text to translate.

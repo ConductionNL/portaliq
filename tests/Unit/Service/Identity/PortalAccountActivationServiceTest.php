@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Identity;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use DateTimeImmutable;
 use OCA\Portaliq\Service\Identity\PortalAccountActivationService;
 use OCA\Portaliq\Service\PortalAccountService;
@@ -65,7 +66,7 @@ class PortalAccountActivationServiceTest extends TestCase {
 
 	public function testAStaffProvisionedAccountGetsNoActivationLink(): void {
 		$accounts = $this->accounts();
-		$made = $accounts->provision(audience: 'client', organisation: 'gemeente-x', email: 'desk@example.org', provisionedBy: 'clerk-1');
+		$made = $accounts->provision(run: new AccountProvisionRun(audience: 'client', organisation: 'gemeente-x', email: 'desk@example.org', provisionedBy: 'clerk-1'));
 
 		$this->assertNull($this->service()->issue(subjectRef: (string)$made['subjectRef']));
 		$this->assertArrayNotHasKey('activationTokenHash', $this->account());
@@ -94,14 +95,14 @@ class PortalAccountActivationServiceTest extends TestCase {
 	 * @return string The account's subjectRef.
 	 */
 	private function register(): string {
-		$made = $this->accounts()->provision(
+		$made = $this->accounts()->provision(run: new AccountProvisionRun(
 			audience: 'client',
 			organisation: 'gemeente-x',
 			email: 'ans@example.org',
 			verifiedEmail: false,
 			provisionedBy: PortalAccountService::SELF_REGISTRATION,
 			displayName: 'Ans'
-		);
+		));
 
 		return (string)$made['subjectRef'];
 	}//end register()

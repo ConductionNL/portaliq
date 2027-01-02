@@ -11,6 +11,7 @@ use OCA\Portaliq\Service\Reports\ReportIntakeService;
 use OCA\Portaliq\Service\Reports\ReportProjection;
 use OCA\Portaliq\Service\Reports\ReportTermsService;
 use OCA\Portaliq\Service\Reports\ReportThreadService;
+use OCA\Portaliq\Service\Reports\RevealDecision;
 use OCA\Portaliq\Service\Reports\RevealService;
 use OCA\Portaliq\Tests\Unit\Service\Identity\PortalIdentityStoreTrait;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -244,7 +245,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 		[$reveals, $request, $report, $declaration] = $this->pendingRequest();
 		// In no group at all, which is what an instance administrator who was
 		// never named as custodian is here.
-		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('admin', inGroup: false), caseType: $declaration, allow: true);
+		$outcome = $reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('admin', inGroup: false), caseType: $declaration, allow: true));
 
 		$this->assertSame('not_custodian', $outcome['error']);
 		$this->assertArrayNotHasKey('contact', $outcome);
@@ -256,7 +257,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	public function testTheCustodianRevealsAndTheRecordNamesEverybody(): void {
 		[$reveals, $request, $report, $declaration] = $this->pendingRequest();
 
-		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true, reason: 'Nodig voor wederhoor.');
+		$outcome = $reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true, reason: 'Nodig voor wederhoor.'));
 
 		$this->assertSame('allowed', $outcome['state']);
 		$this->assertSame('sanne@example.org', $outcome['contact']['email']);
@@ -280,7 +281,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	public function testARefusalIsRecordedAndRevealsNothing(): void {
 		[$reveals, $request, $report, $declaration] = $this->pendingRequest();
 
-		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: false, reason: 'Niet noodzakelijk.');
+		$outcome = $reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: false, reason: 'Niet noodzakelijk.'));
 
 		$this->assertSame(['state' => 'refused'], $outcome);
 		$closed = $this->storedRows('portalRevealRequest')[0];
@@ -295,7 +296,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 		[$reveals, $request, $report, $declaration] = $this->pendingRequest();
 		$request['state'] = 'allowed';
 
-		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('admin', inGroup: false), caseType: $declaration, allow: true);
+		$outcome = $reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('admin', inGroup: false), caseType: $declaration, allow: true));
 
 		$this->assertSame(['error' => 'not_pending'], $outcome);
 		$this->assertSame('pending', $this->storedRows('portalRevealRequest')[0]['state']);
@@ -306,7 +307,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	public function testTheEventCarriesTheRequestAndTheMomentOnTheRecord(): void {
 		[$reveals, $request, $report, $declaration] = $this->pendingRequest();
 
-		$reveals->decide(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true);
+		$reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true));
 
 		$closed = $this->storedRows('portalRevealRequest')[0];
 		$this->assertSame('', $closed['decisionReason']);
@@ -321,7 +322,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 		[$reveals, $request, $report, $declaration] = $this->pendingRequest();
 		unset($request['uuid']);
 
-		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true);
+		$outcome = $reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true));
 
 		$this->assertSame('allowed', $outcome['state']);
 		$this->assertSame(['name' => 'Sanne Bakker', 'email' => 'sanne@example.org'], $outcome['contact']);
@@ -334,7 +335,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 		[$reveals, $request, $report, $declaration] = $this->pendingRequest();
 		$report['contactRef'] = '';
 
-		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true);
+		$outcome = $reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true));
 
 		$this->assertSame(['state' => 'allowed', 'contact' => []], $outcome);
 		$this->assertSame([], $this->storedRows('portalRevealRequest')[0]['revealedFields']);
@@ -355,7 +356,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 		$groups->method('isInGroup')->willReturn(true);
 		$reveals = new RevealService($reader, $this->fakeWriter(), $groups, $this->createMock(IEventDispatcher::class));
 
-		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true);
+		$outcome = $reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: $declaration, allow: true));
 
 		$this->assertSame(['state' => 'allowed', 'contact' => []], $outcome);
 	}//end testAContactListWithoutAReadableRowRevealsNothing()
@@ -363,7 +364,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	public function testACaseTypeThatNamedNoCustodianHasNobodyWhoMayReveal(): void {
 		[$reveals, $request, $report] = $this->pendingRequest();
 
-		$outcome = $reveals->decide(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: [ReportTermsService::DECLARATION => ['acknowledgementDays' => 7]], allow: true);
+		$outcome = $reveals->decideRequest(decision: new RevealDecision(request: $request, report: $report, custodian: $this->user('vertrouwenspersoon-lena'), caseType: [ReportTermsService::DECLARATION => ['acknowledgementDays' => 7]], allow: true));
 
 		$this->assertSame('not_custodian', $outcome['error']);
 

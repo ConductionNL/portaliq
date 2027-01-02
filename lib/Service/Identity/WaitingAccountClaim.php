@@ -83,24 +83,15 @@ class WaitingAccountClaim {
 	 * invites again: a secret that worked twice would be worse.
 	 *
 	 * @param array<string, mixed> $account The caller's account.
-	 * @param string $waitingId The waiting account the secret opened a moment ago.
-	 * @param string $secret The secret.
-	 * @param DateTimeImmutable $moment The moment.
-	 * @param PortalAccountLookup $lookup The account finder.
-	 * @param array<string, mixed> $subject The session.
+	 * @param array{waitingId: string, secret: string, moment: DateTimeImmutable, lookup: PortalAccountLookup, subject: array} $attempt The
+	 *        waiting account the secret opened a moment ago, the secret, the moment, the account finder and the session.
 	 *
 	 * @return string CLAIMED, NOT_VALID or CONFLICT.
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
-	public function claim(
-		array $account,
-		string $waitingId,
-		#[SensitiveParameter] string $secret,
-		DateTimeImmutable $moment,
-		PortalAccountLookup $lookup,
-		array $subject,
-	): string {
+	public function claim(array $account, #[SensitiveParameter] array $attempt): string {
+		['waitingId' => $waitingId, 'secret' => $secret, 'moment' => $moment, 'lookup' => $lookup, 'subject' => $subject] = $attempt;
 		// Read again inside the lock: a request that held it a moment ago
 		// may have spent this secret.
 		$waiting = $this->reread(secret: $secret, account: $account, moment: $moment, lookup: $lookup, waitingId: $waitingId);

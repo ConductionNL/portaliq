@@ -443,15 +443,13 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	private function issueBearer(PortalJwtService $jwt, array $identity, array $claims, string $jti, int $authTime, array $context): array {
 		$idleTimeout = $this->idleTimeoutSeconds();
 		$token = $jwt->createSession(
-			subjectRef: $identity['subjectRef'],
-			audience: $identity['audience'],
-			organisation: $identity['organisation'],
-			jti: $jti,
-			trust: $claims['trust'],
-			roles: $claims['roles'],
-			ttl: $idleTimeout,
-			authTime: $authTime,
-			context: $context
+			subject: [
+				'subjectRef' => $identity['subjectRef'],
+				'audience' => $identity['audience'],
+				'organisation' => $identity['organisation'],
+				'jti' => $jti,
+			],
+			options: ['trust' => $claims['trust'], 'roles' => $claims['roles'], 'ttl' => $idleTimeout, 'authTime' => $authTime, 'context' => $context]
 		);
 
 		return ['token' => $token, 'expiresAt' => (int)($jwt->validate($token)['exp'] ?? 0), 'idleTimeout' => $idleTimeout];

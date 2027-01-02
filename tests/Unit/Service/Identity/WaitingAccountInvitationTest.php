@@ -928,11 +928,13 @@ class WaitingAccountInvitationTest extends TestCase {
 
 		$result = $this->claim($writer)->claim(
 			account: $this->rows[$account],
-			waitingId: $waiting,
-			secret: $issued['token'],
-			moment: new DateTimeImmutable(),
-			lookup: new \OCA\Portaliq\Service\Identity\PortalAccountLookup(reader: $this->fakeReader()),
-			subject: $this->subject()
+			attempt: [
+				'waitingId' => $waiting,
+				'secret' => $issued['token'],
+				'moment' => new DateTimeImmutable(),
+				'lookup' => new \OCA\Portaliq\Service\Identity\PortalAccountLookup(reader: $this->fakeReader()),
+				'subject' => $this->subject(),
+			]
 		);
 
 		$this->assertSame(WaitingAccountInvitation::NOT_VALID, $result);
@@ -961,11 +963,13 @@ class WaitingAccountInvitationTest extends TestCase {
 
 		$result = $this->claim($writer)->claim(
 			account: $this->rows[$account],
-			waitingId: $waiting,
-			secret: $issued['token'],
-			moment: new DateTimeImmutable(),
-			lookup: new \OCA\Portaliq\Service\Identity\PortalAccountLookup(reader: $this->fakeReader()),
-			subject: $this->subject()
+			attempt: [
+				'waitingId' => $waiting,
+				'secret' => $issued['token'],
+				'moment' => new DateTimeImmutable(),
+				'lookup' => new \OCA\Portaliq\Service\Identity\PortalAccountLookup(reader: $this->fakeReader()),
+				'subject' => $this->subject(),
+			]
 		);
 
 		$this->assertSame(WaitingAccountInvitation::NOT_VALID, $result);

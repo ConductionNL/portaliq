@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\ProposalController;
 use OCA\Portaliq\Service\PortalObjectReader;
+use OCA\Portaliq\Service\Proposals\ChangeProposalRequest;
 use OCA\Portaliq\Service\Proposals\ProposalService;
 use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCA\Portaliq\Service\Tasks\PortalCaseAccessGuard;
@@ -36,16 +37,12 @@ class ProposalControllerTest extends TestCase {
 	public function testAPortalSubjectProposesAgainstTheContributionsAllowList(): void {
 		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x', 'audience' => 'client']);
 		$this->doubles['proposals']->expects($this->once())
-			->method('propose')
-			->with(
-				$this->equalTo(['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']),
-				$this->anything(),
-				$this->equalTo(['applicantPhone']),
-				$this->equalTo(['applicantPhone' => '0612345678']),
-				$this->equalTo('subject-1'),
-				$this->equalTo('portal'),
-				$this->anything()
-			)
+			->method('proposeChange')
+			->with($this->callback(static fn (ChangeProposalRequest $request): bool => $request->subject == ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']
+				&& $request->proposable == ['applicantPhone']
+				&& $request->subjectRow == ['applicantPhone' => '0612345678']
+				&& $request->proposedBy == 'subject-1'
+				&& $request->channel == 'portal'))
 			->willReturn(['proposal' => ['state' => 'queued']]);
 
 		$response = $controller->proposeFromPortal(
@@ -61,7 +58,7 @@ class ProposalControllerTest extends TestCase {
 
 	public function testACallerWithNoSessionProposesNothing(): void {
 		$controller = $this->controller(subject: null);
-		$this->doubles['proposals']->expects($this->never())->method('propose');
+		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getStatus());
 
@@ -72,7 +69,7 @@ class ProposalControllerTest extends TestCase {
 			subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x'],
 			aggregate: ['contributions' => [['app' => 'dossiq', 'actions' => []]]]
 		);
-		$this->doubles['proposals']->expects($this->never())->method('propose');
+		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getStatus());
 
@@ -83,7 +80,7 @@ class ProposalControllerTest extends TestCase {
 			subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x'],
 			aggregate: ['contributions' => [['app' => 'dossiq', 'actions' => [['type' => 'propose-change', 'register' => 'dossiq', 'schema' => 'zaak', 'proposable' => []]]]]]
 		);
-		$this->doubles['proposals']->expects($this->never())->method('propose');
+		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getStatus());
 
@@ -91,7 +88,7 @@ class ProposalControllerTest extends TestCase {
 
 	public function testARecordThatIsNotTheSubjectsProposesNothing(): void {
 		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x'], subjectRow: null);
-		$this->doubles['proposals']->expects($this->never())->method('propose');
+		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getStatus());
 
@@ -128,7 +125,7 @@ class ProposalControllerTest extends TestCase {
 
 	public function testARefusedPropertyIsUnprocessable(): void {
 		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
-		$this->doubles['proposals']->method('propose')->willReturn(['error' => 'property_not_proposable', 'property' => 'status']);
+		$this->doubles['proposals']->method('proposeChange')->willReturn(['error' => 'property_not_proposable', 'property' => 'status']);
 
 		$response = $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1', changes: [['property' => 'status']]);
 
@@ -139,16 +136,10 @@ class ProposalControllerTest extends TestCase {
 	public function testAColleagueProposesAsThemselvesOnTheStaffChannel(): void {
 		$controller = $this->controller(subject: null, user: $this->user('colleague-bob'), mayReview: false);
 		$this->doubles['proposals']->expects($this->once())
-			->method('propose')
-			->with(
-				$this->anything(),
-				$this->anything(),
-				$this->equalTo(['applicantPhone']),
-				$this->anything(),
-				$this->equalTo('colleague-bob'),
-				$this->equalTo('staff'),
-				$this->anything()
-			)
+			->method('proposeChange')
+			->with($this->callback(static fn (ChangeProposalRequest $request): bool => $request->proposable == ['applicantPhone']
+				&& $request->proposedBy == 'colleague-bob'
+				&& $request->channel == 'staff'))
 			->willReturn(['proposal' => ['state' => 'queued']]);
 
 		$response = $controller->proposeAsColleague(
@@ -173,16 +164,10 @@ class ProposalControllerTest extends TestCase {
 	public function testAColleaguesProposalSnapshotsTheRecordAsItStands(): void {
 		$controller = $this->controller(subject: null, user: $this->user('colleague-bob'), mayReview: false, subjectRow: ['applicantPhone' => '0612345678']);
 		$this->doubles['proposals']->expects($this->once())
-			->method('propose')
-			->with(
-				$this->anything(),
-				$this->anything(),
-				$this->anything(),
-				$this->equalTo(['applicantPhone' => '0612345678']),
-				$this->equalTo('colleague-bob'),
-				$this->equalTo('staff'),
-				$this->anything()
-			)
+			->method('proposeChange')
+			->with($this->callback(static fn (ChangeProposalRequest $request): bool => $request->subjectRow == ['applicantPhone' => '0612345678']
+				&& $request->proposedBy == 'colleague-bob'
+				&& $request->channel == 'staff'))
 			->willReturn(['proposal' => ['state' => 'queued']]);
 
 		$response = $controller->proposeAsColleague(
@@ -205,7 +190,7 @@ class ProposalControllerTest extends TestCase {
 	 */
 	public function testAColleagueWhoCannotReadTheRecordProposesNothing(): void {
 		$controller = $this->controller(subject: null, user: $this->user('colleague-bob'), mayReview: false, mayRead: false);
-		$this->doubles['proposals']->expects($this->never())->method('propose');
+		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
 		$response = $controller->proposeAsColleague(
 			register: 'dossiq',
@@ -227,17 +212,15 @@ class ProposalControllerTest extends TestCase {
 	public function testAColleagueProposesAgainstTheDeclaredAllowListNotTheRequests(): void {
 		$controller = $this->controller(subject: null, user: $this->user('colleague-bob'), mayReview: false);
 		$this->doubles['proposals']->expects($this->once())
-			->method('propose')
-			->with(
-				$this->equalTo(['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']),
-				$this->equalTo([['property' => 'status', 'proposedValue' => 'closed']]),
-				$this->equalTo(['applicantPhone']),
-				// The snapshot is the record as it stands (T07 live: an empty one read as drift on accept).
-				$this->equalTo(['applicantPhone' => '0612345678']),
-				$this->equalTo('colleague-bob'),
-				$this->equalTo('staff'),
-				$this->equalTo('Klopt niet')
-			)
+			->method('proposeChange')
+			// The snapshot is the record as it stands (T07 live: an empty one read as drift on accept).
+			->with($this->callback(static fn (ChangeProposalRequest $request): bool => $request->subject == ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']
+				&& $request->changes == [['property' => 'status', 'proposedValue' => 'closed']]
+				&& $request->proposable == ['applicantPhone']
+				&& $request->subjectRow == ['applicantPhone' => '0612345678']
+				&& $request->proposedBy == 'colleague-bob'
+				&& $request->channel == 'staff'
+				&& $request->note == 'Klopt niet'))
 			->willReturn(['error' => 'property_not_proposable', 'property' => 'status']);
 
 		$method = new \ReflectionMethod(ProposalController::class, 'proposeAsColleague');
@@ -269,7 +252,7 @@ class ProposalControllerTest extends TestCase {
 			mayReview: false,
 			aggregate: ['contributions' => [['app' => 'dossiq', 'actions' => [['type' => 'propose-change', 'register' => 'dossiq', 'schema' => 'other', 'proposable' => ['applicantPhone']]]]]]
 		);
-		$this->doubles['proposals']->expects($this->never())->method('propose');
+		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
 		$response = $controller->proposeAsColleague(
 			register: 'dossiq',
@@ -581,7 +564,7 @@ class ProposalControllerTest extends TestCase {
 	 */
 	public function testAColleagueProposalWithoutAUserIsUnauthorised(): void {
 		$controller = $this->controller(subject: null, user: null);
-		$this->doubles['proposals']->expects($this->never())->method('propose');
+		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
 		$response = $controller->proposeAsColleague(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
 
@@ -614,7 +597,7 @@ class ProposalControllerTest extends TestCase {
 
 		$proposals = $this->getMockBuilder(ProposalService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['propose', 'accept', 'reject', 'withdraw', 'forSubject', 'mine', 'titled'])
+			->onlyMethods(['proposeChange', 'accept', 'reject', 'withdraw', 'forSubject', 'mine', 'titled'])
 			->getMock();
 		$proposals->method('titled')->willReturnArgument(0);
 

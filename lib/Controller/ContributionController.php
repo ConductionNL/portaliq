@@ -2675,12 +2675,27 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-refusal-by-the-records-own-app-must-read-as-no-longer-possible-req-orr-001
 	 */
 	private function createFrom(array $subject, array $match, string $register, string $schema, array $carried=[], ?string $party=null): JSONResponse {
-		$action = $match['action'];
-		$data   = $this->checkedBody(subject: $subject, match: $match + ['carried' => $carried]);
+		$data = $this->checkedBody(subject: $subject, match: $match + ['carried' => $carried]);
 		if ($data instanceof JSONResponse) {
 			return $data;
 		}
 
+		$stamped = $this->withParty(subject: $subject, action: $match['action'], data: $data, party: $party);
+
+		return $this->createScoped(subject: $subject, match: $match, target: ['register' => $register, 'schema' => $schema], data: $stamped);
+	}//end createFrom()
+
+	/**
+	 * The body with the party the session files for, over the client's own values.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The matched create action.
+	 * @param array<string, mixed> $data    The checked body.
+	 * @param string|null          $party   The party a create under a mandate files for; null files for the session.
+	 *
+	 * @return array<string, mixed> The body with the party stamped.
+	 */
+	private function withParty(array $subject, array $action, array $data, ?string $party): array {
 		// The party the session files for lands in the field the action names,
 		// over the client's body (session-party-reaches-the-case-app).
 		$data = (new SessionPartyField())->stamp(action: $action, subject: $subject, data: $data);
@@ -2688,13 +2703,43 @@ class ContributionController extends Controller implements PortalProtected {
 			$data = $this->mandatedFiling->stamp(action: $action, data: $data, party: $party);
 		}
 
+		return $data;
+	}//end withParty()
+
+	/**
+	 * Resolve the scope value of a create and write it, or refuse when the scope claim is absent.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string} $match The matched create action.
+	 * @param array{register: string, schema: string} $target Where to write.
+	 * @param array<string, mixed> $data The checked body with the session party stamped.
+	 *
+	 * @return JSONResponse The created object, or the refusal.
+	 */
+	private function createScoped(array $subject, array $match, array $target, array $data): JSONResponse {
 		// The scope field carries the declared `scopeClaim` resolved server
 		// side, else the subjectRef; an absent claim refuses the write
 		// (claim-scoped-create-stamps-the-claim).
-		$stamp = (new ActionScopeResolver(reader: $this->reader))->createStamp(action: $action, subject: $subject, appId: $match['app']);
+		$stamp = (new ActionScopeResolver(reader: $this->reader))->createStamp(action: $match['action'], subject: $subject, appId: $match['app']);
 		if ($stamp === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
+
+		return $this->createStamped(subject: $subject, match: $match, target: $target + ['stamp' => $stamp], data: $data);
+	}//end createScoped()
+
+	/**
+	 * Write a checked, stamped create: land it on the branch, send a live draft or create the object, then audit it.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string} $match The matched create action.
+	 * @param array{register: string, schema: string, stamp: string} $target Where to write and the scope value to stamp.
+	 * @param array<string, mixed> $data The checked body with the session party stamped.
+	 *
+	 * @return JSONResponse The created object, or the refusal.
+	 */
+	private function createStamped(array $subject, array $match, array $target, array $data): JSONResponse {
+		$action = $match['action'];
 
 		// Change signin-eherkenning-branch D2: a case filed in a branch session
 		// lands on that branch.
@@ -2702,33 +2747,60 @@ class ContributionController extends Controller implements PortalProtected {
 
 		// A saved draft of this action is the object itself, in status draft:
 		// sending it moves it out of draft instead of writing a second object.
-		$sent = $this->sendLiveDraft(subject: $subject, action: $action, stamp: $stamp, data: $branched);
+		$sent = $this->sendLiveDraft(subject: $subject, action: $action, stamp: $target['stamp'], data: $branched);
 		if ($sent instanceof JSONResponse) {
 			return $sent;
 		}
 
-		$created = ($sent ?? $this->writer->createObject(
-			register: $register,
-			schema: $schema,
-			scopeField: (string)($action['scopeField'] ?? 'subjectRef'),
-			subjectRef: $stamp,
-			organisation: (string)($subject['organisation'] ?? ''),
-			data: $branched
-		));
-
+		$created = ($sent ?? $this->storeCreate(subject: $subject, action: $action, target: $target, data: $branched));
 		if ($created === null) {
 			return $this->failedCreate(data: $data);
 		}
 
+		return $this->confirmCreated(subject: $subject, match: $match, target: $target, created: ['row' => $created, 'data' => $data]);
+	}//end createStamped()
+
+	/**
+	 * Create the object in the action's register and schema, stamped with the scope value.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The matched create action.
+	 * @param array{register: string, schema: string, stamp: string} $target Where to write and the scope value to stamp.
+	 * @param array<string, mixed> $data    The body, on its branch.
+	 *
+	 * @return array<string, mixed>|null The created object, or null when the store did not take it.
+	 */
+	private function storeCreate(array $subject, array $action, array $target, array $data): ?array {
+		return $this->writer->createObject(
+			register: $target['register'],
+			schema: $target['schema'],
+			scopeField: (string)($action['scopeField'] ?? 'subjectRef'),
+			subjectRef: $target['stamp'],
+			organisation: (string)($subject['organisation'] ?? ''),
+			data: $data
+		);
+	}//end storeCreate()
+
+	/**
+	 * Audit and acknowledge a create that was taken.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{action: array<string, mixed>, app: string} $match The matched create action.
+	 * @param array{register: string, schema: string, stamp: string} $target Where it was written.
+	 * @param array{row: array<string, mixed>, data: array<string, mixed>} $created The object that was created and the body it came from.
+	 *
+	 * @return JSONResponse The created object.
+	 */
+	private function confirmCreated(array $subject, array $match, array $target, array $created): JSONResponse {
 		$this->afterCreate(
 			subject: $subject,
 			match: $match,
-			target: ['register' => $register, 'schema' => $schema, 'id' => $this->extractId(row: $created)],
-			data: $data
+			target: ['register' => $target['register'], 'schema' => $target['schema'], 'id' => $this->extractId(row: $created['row'])],
+			data: $created['data']
 		);
 
-		return new JSONResponse(['object' => $created]);
-	}//end createFrom()
+		return new JSONResponse(['object' => $created['row']]);
+	}//end confirmCreated()
 
 	/**
 	 * The answer for a create the store did not take.
@@ -4346,6 +4418,20 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'pdf_failed'], Http::STATUS_BAD_GATEWAY);
 		}
 
+		$this->auditDownload(subject: $subject, target: $target);
+
+		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
+	}//end pdfResponse()
+
+	/**
+	 * Record that the subject downloaded the row.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array{register: string, schema: string, id: string} $target What the audit entry names.
+	 *
+	 * @return void
+	 */
+	private function auditDownload(array $subject, array $target): void {
 		$this->auditHook->download(
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
 			organisation: (string)($subject['organisation'] ?? ''),
@@ -4353,9 +4439,7 @@ class ContributionController extends Controller implements PortalProtected {
 			schema: $target['schema'],
 			id: $target['id']
 		);
-
-		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
-	}//end pdfResponse()
+	}//end auditDownload()
 
 	/**
 	 * Render the collection's rows as a PDF titled with its label, the organisation and today's date.

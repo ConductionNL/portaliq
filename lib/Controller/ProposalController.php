@@ -36,6 +36,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\ProposalServiceInterface;
+use OCA\Portaliq\Service\Proposals\ChangeProposalRequest;
 use OCA\Portaliq\Service\Proposals\DeclaredProposableProperties;
 use OCA\Portaliq\Service\Proposals\ProposalViews;
 use OCP\AppFramework\Controller;
@@ -172,7 +173,7 @@ class ProposalController extends Controller {
 		return $this->respond(
 			statuses: ['property_not_proposable' => Http::STATUS_UNPROCESSABLE_ENTITY],
 			fallback: Http::STATUS_BAD_REQUEST,
-			result: $this->proposals->propose(
+			result: $this->proposals->proposeChange(request: new ChangeProposalRequest(
 				subject: ['register' => $register, 'schema' => $schema, 'id' => $id],
 				changes: $changes,
 				proposable: $proposable,
@@ -187,7 +188,7 @@ class ProposalController extends Controller {
 				proposedBy: $user->getUID(),
 				channel: 'staff',
 				note: $note
-			)
+			))
 		);
 	}//end proposeAsColleague()
 
@@ -656,7 +657,7 @@ class ProposalController extends Controller {
 	 * @return array<string, mixed> What the service answered.
 	 */
 	private function proposed(array $proposal, array $edit): array {
-		return $this->proposals->propose(
+		return $this->proposals->proposeChange(request: new ChangeProposalRequest(
 			subject: $proposal['record'],
 			changes: $edit['changes'],
 			proposable: $proposal['match']['proposable'],
@@ -664,7 +665,7 @@ class ProposalController extends Controller {
 			proposedBy: $edit['proposedBy'],
 			channel: 'portal',
 			note: $edit['note']
-		);
+		));
 	}//end proposed()
 
 	/**

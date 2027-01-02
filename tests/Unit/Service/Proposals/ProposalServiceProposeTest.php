@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Proposals;
 
 use OCA\Portaliq\Service\PortalObjectWriter;
+use OCA\Portaliq\Service\Proposals\ChangeProposalRequest;
 use OCA\Portaliq\Service\Proposals\ProposalQueueReader;
 use OCA\Portaliq\Service\Proposals\ProposalService;
 use OCA\Portaliq\Service\Proposals\ReviewerObjectWriter;
@@ -36,24 +37,24 @@ class ProposalServiceProposeTest extends TestCase {
 		$subject = ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1'];
 		$changes = [['property' => 'a', 'proposedValue' => 1]];
 
-		$this->assertSame(['error' => 'refused'], $service->propose(subject: $subject, changes: $changes, proposable: ['a'], subjectRow: [], proposedBy: ''));
-		$this->assertSame(['error' => 'refused'], $service->propose(subject: ['id' => ''], changes: $changes, proposable: ['a'], subjectRow: [], proposedBy: 'p'));
-		$this->assertSame(['error' => 'refused'], $service->propose(subject: [], changes: $changes, proposable: ['a'], subjectRow: [], proposedBy: 'p'));
+		$this->assertSame(['error' => 'refused'], $service->proposeChange(request: new ChangeProposalRequest(subject: $subject, changes: $changes, proposable: ['a'], subjectRow: [], proposedBy: '')));
+		$this->assertSame(['error' => 'refused'], $service->proposeChange(request: new ChangeProposalRequest(subject: ['id' => ''], changes: $changes, proposable: ['a'], subjectRow: [], proposedBy: 'p')));
+		$this->assertSame(['error' => 'refused'], $service->proposeChange(request: new ChangeProposalRequest(subject: [], changes: $changes, proposable: ['a'], subjectRow: [], proposedBy: 'p')));
 		$this->assertSame(
 			['error' => 'property_not_proposable', 'property' => 'b'],
-			$service->propose(
+			$service->proposeChange(request: new ChangeProposalRequest(
 				subject: $subject,
 				changes: [['property' => 'a'], 'not an array', ['property' => ''], ['property' => 'b'], ['property' => 'c']],
 				proposable: ['a'],
 				subjectRow: [],
 				proposedBy: 'p'
-			)
+			))
 		);
 		$this->assertSame(
 			['error' => 'nothing_proposed'],
-			$service->propose(subject: $subject, changes: ['x', ['proposedValue' => 1], ['property' => '']], proposable: ['a'], subjectRow: [], proposedBy: 'p')
+			$service->proposeChange(request: new ChangeProposalRequest(subject: $subject, changes: ['x', ['proposedValue' => 1], ['property' => '']], proposable: ['a'], subjectRow: [], proposedBy: 'p'))
 		);
-		$this->assertSame(['error' => 'nothing_proposed'], $service->propose(subject: $subject, changes: [], proposable: [], subjectRow: [], proposedBy: 'p'));
+		$this->assertSame(['error' => 'nothing_proposed'], $service->proposeChange(request: new ChangeProposalRequest(subject: $subject, changes: [], proposable: [], subjectRow: [], proposedBy: 'p')));
 		$this->assertSame([], $this->storedRows('changeProposal'));
 
 	}//end testRefusalsWriteNothing()
@@ -64,7 +65,7 @@ class ProposalServiceProposeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheProposalRowRecordsTheSnapshot(): void {
-		$result = $this->service()->propose(
+		$result = $this->service()->proposeChange(request: new ChangeProposalRequest(
 			subject: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1'],
 			changes: [
 				['property' => 'phone', 'proposedValue' => '06'],
@@ -77,7 +78,7 @@ class ProposalServiceProposeTest extends TestCase {
 			proposedBy: 'subject-1',
 			channel: 'staff',
 			note: 'Graag aanpassen'
-		);
+		));
 
 		$row = $this->storedRows('changeProposal')[0];
 		$this->assertSame($row, $result['proposal']);
@@ -110,7 +111,7 @@ class ProposalServiceProposeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultsAreAPortalProposalWithoutANote(): void {
-		$this->service()->propose(subject: ['id' => 'zaak-1'], changes: [['property' => 'a']], proposable: ['a'], subjectRow: [], proposedBy: 'p');
+		$this->service()->proposeChange(request: new ChangeProposalRequest(subject: ['id' => 'zaak-1'], changes: [['property' => 'a']], proposable: ['a'], subjectRow: [], proposedBy: 'p'));
 
 		$row = $this->storedRows('changeProposal')[0];
 		$this->assertSame(['', '', 'zaak-1', 'portal', ''], [$row['subjectRegister'], $row['subjectSchema'], $row['subjectId'], $row['channel'], $row['note']]);
@@ -129,7 +130,7 @@ class ProposalServiceProposeTest extends TestCase {
 			->getMock();
 		$writer->expects($this->once())->method('createObject')->willReturn(null);
 
-		$result = $this->service($writer)->propose(subject: ['id' => 'z'], changes: [['property' => 'a']], proposable: ['a'], subjectRow: [], proposedBy: 'p');
+		$result = $this->service($writer)->proposeChange(request: new ChangeProposalRequest(subject: ['id' => 'z'], changes: [['property' => 'a']], proposable: ['a'], subjectRow: [], proposedBy: 'p'));
 
 		$this->assertSame(['error' => 'not_recorded'], $result);
 

@@ -78,13 +78,33 @@ final class AccountProvisionRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $audience     The external audience.
-	 * @param string $organisation The tenant slug.
+	 * @param string $audience      The external audience.
+	 * @param string $organisation  The tenant slug.
+	 * @param string $identityType  One of the register's identityType enum, or ''.
+	 * @param string $identityRef   The identity reference, or ''.
+	 * @param string $email         A contact address, or ''.
+	 * @param bool   $verifiedEmail Whether that address was verified out of band.
+	 * @param string $provisionedBy The staff user id or app id that asked.
+	 * @param string $displayName   The name to greet the person by, or ''.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `verifiedEmail` is a field of the account, not a mode.
 	 */
 	public function __construct(
 		public readonly string $audience,
 		public readonly string $organisation,
+		string $identityType='',
+		string $identityRef='',
+		string $email='',
+		bool $verifiedEmail=false,
+		string $provisionedBy='',
+		string $displayName='',
 	) {
+		$this->identityType  = $identityType;
+		$this->identityRef   = $identityRef;
+		$this->email         = $email;
+		$this->verifiedEmail = $verifiedEmail;
+		$this->provisionedBy = $provisionedBy;
+		$this->displayName   = $displayName;
 	}//end __construct()
 
 	/**

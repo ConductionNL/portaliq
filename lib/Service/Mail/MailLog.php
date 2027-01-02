@@ -89,21 +89,34 @@ class MailLog implements MailLogInterface {
 		}
 
 		return $this->write(
-			row: [
-				'kind' => 'mail',
-				'portal' => $portal,
-				'templateKey' => $templateKey,
-				'recipientMasked' => self::mask(email: $email),
-				'recipientHash' => hash('sha256', strtolower(trim($email))),
-				'subjectRef' => $subjectRef,
-				'caseRef' => $caseRef,
-				'status' => $status,
-				'failureReason' => $failureReason,
-				'sentAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-				'retryOf' => $retryOf,
-			]
+			row: $this->mailRow(
+				fields: compact('portal', 'templateKey', 'email', 'status', 'caseRef', 'subjectRef', 'failureReason', 'retryOf')
+			)
 		);
 	}//end record()
+
+	/**
+	 * The log row of one mail: the recipient masked and hashed, the time now.
+	 *
+	 * @param array<string, string> $fields The values `record` received, by name.
+	 *
+	 * @return array<string, string> The row to store.
+	 */
+	private function mailRow(array $fields): array {
+		return [
+			'kind' => 'mail',
+			'portal' => $fields['portal'],
+			'templateKey' => $fields['templateKey'],
+			'recipientMasked' => self::mask(email: $fields['email']),
+			'recipientHash' => hash('sha256', strtolower(trim($fields['email']))),
+			'subjectRef' => $fields['subjectRef'],
+			'caseRef' => $fields['caseRef'],
+			'status' => $fields['status'],
+			'failureReason' => $fields['failureReason'],
+			'sentAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+			'retryOf' => $fields['retryOf'],
+		];
+	}//end mailRow()
 
 	/**
 	 * Queue a new send of a failed one: a `queued` row that points back at it.

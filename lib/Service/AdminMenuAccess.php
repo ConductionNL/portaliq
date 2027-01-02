@@ -32,7 +32,8 @@ namespace OCA\Portaliq\Service;
 use OCA\Portaliq\Kernel\Contracts\AdminMenuAccessInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\AccessRequestStaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 
 /**
  * The four access flags the app menu reads.
@@ -87,8 +88,8 @@ class AdminMenuAccess implements AdminMenuAccessInterface {
 		return [
 			'admin'          => $this->groups->isAdmin($user->getUID()),
 			'pages'          => $this->pageEditor->mayEdit(user: $user),
-			'accounts'       => $this->actions->can(user: $user, action: StaffAction::PROVISION),
-			'accessRequests' => $this->actions->can(user: $user, action: StaffAction::ANSWER_ACCESS_REQUEST),
+			'accounts'       => $this->actions->can(user: $user, action: ProvisionStaffAction::PROVISION),
+			'accessRequests' => $this->actions->can(user: $user, action: AccessRequestStaffAction::ANSWER_ACCESS_REQUEST),
 		];
 	}//end forCurrentUser()
 

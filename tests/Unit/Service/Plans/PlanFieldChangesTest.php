@@ -26,7 +26,7 @@ class PlanFieldChangesTest extends TestCase {
 		$c = new PlanFieldChanges();
 
 		foreach (['title', 'endDate', 'status'] as $field) {
-			$this->assertSame(PortalPlanService::FORBIDDEN, $c->change([], 'u', false, $field, 'x', '2026-05-01')['status']);
+			$this->assertSame(PortalPlanService::FORBIDDEN, $c->change([], ['editor' => 'u', 'isOwner' => false, 'field' => $field, 'value' => 'x', 'today' => '2026-05-01'])['status']);
 		}
 	}//end testOwnerOnlyFields()
 
@@ -38,21 +38,21 @@ class PlanFieldChangesTest extends TestCase {
 	public function testTextFields(): void {
 		$c = new PlanFieldChanges();
 
-		$this->assertSame(['goal' => 'x'], $c->change([], 'u', false, 'goal', ' x ', '2026-05-01')['data']);
-		$this->assertSame(['goalDetail' => 'y'], $c->change([], 'u', true, 'goalDetail', 'y', '2026-05-01')['data']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', false, 'goal', 5, '2026-05-01')['status']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', false, 'goal', str_repeat('a', 2001), '2026-05-01')['status']);
+		$this->assertSame(['goal' => 'x'], $c->change([], ['editor' => 'u', 'isOwner' => false, 'field' => 'goal', 'value' => ' x ', 'today' => '2026-05-01'])['data']);
+		$this->assertSame(['goalDetail' => 'y'], $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'goalDetail', 'value' => 'y', 'today' => '2026-05-01'])['data']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => false, 'field' => 'goal', 'value' => 5, 'today' => '2026-05-01'])['status']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => false, 'field' => 'goal', 'value' => str_repeat('a', 2001), 'today' => '2026-05-01'])['status']);
 
-		$this->assertSame(['title' => 'T'], $c->change([], 'u', true, 'title', ' T ', '2026-05-01')['data']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', true, 'title', '  ', '2026-05-01')['status']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', true, 'title', str_repeat('a', 201), '2026-05-01')['status']);
+		$this->assertSame(['title' => 'T'], $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'title', 'value' => ' T ', 'today' => '2026-05-01'])['data']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'title', 'value' => '  ', 'today' => '2026-05-01'])['status']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'title', 'value' => str_repeat('a', 201), 'today' => '2026-05-01'])['status']);
 
-		$note = $c->change([], 'jan', false, 'note', ' hello ', '2026-05-01');
+		$note = $c->change([], ['editor' => 'jan', 'isOwner' => false, 'field' => 'note', 'value' => ' hello ', 'today' => '2026-05-01']);
 		$this->assertSame(PortalPlanService::OK, $note['status']);
 		$this->assertSame('hello', $note['data']['note']['text']);
 		$this->assertSame('jan', $note['data']['note']['editedBy']);
 		$this->assertNotEmpty($note['data']['note']['editedAt']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', false, 'note', str_repeat('a', 5001), '2026-05-01')['status']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => false, 'field' => 'note', 'value' => str_repeat('a', 5001), 'today' => '2026-05-01'])['status']);
 	}//end testTextFields()
 
 	/**
@@ -63,15 +63,15 @@ class PlanFieldChangesTest extends TestCase {
 	public function testEndDate(): void {
 		$c = new PlanFieldChanges();
 
-		$moved = $c->change(['endDate' => '2026-06-01T00:00:00+00:00'], 'u', true, 'endDate', '2026-07-01', '2026-05-01');
+		$moved = $c->change(['endDate' => '2026-06-01T00:00:00+00:00'], ['editor' => 'u', 'isOwner' => true, 'field' => 'endDate', 'value' => '2026-07-01', 'today' => '2026-05-01']);
 		$this->assertSame(['endDate' => '2026-07-01', 'endReminderSentAt' => null], $moved['data']);
 
-		$same = $c->change(['endDate' => '2026-07-01T10:00:00+00:00'], 'u', true, 'endDate', '2026-07-01', '2026-05-01');
+		$same = $c->change(['endDate' => '2026-07-01T10:00:00+00:00'], ['editor' => 'u', 'isOwner' => true, 'field' => 'endDate', 'value' => '2026-07-01', 'today' => '2026-05-01']);
 		$this->assertSame(['endDate' => '2026-07-01'], $same['data']);
 
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', true, 'endDate', 'soon', '2026-05-01')['status']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', true, 'endDate', '2026-07-01T10:00', '2026-05-01')['status']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', true, 'endDate', 20260701, '2026-05-01')['status']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'endDate', 'value' => 'soon', 'today' => '2026-05-01'])['status']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'endDate', 'value' => '2026-07-01T10:00', 'today' => '2026-05-01'])['status']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'endDate', 'value' => 20260701, 'today' => '2026-05-01'])['status']);
 	}//end testEndDate()
 
 	/**
@@ -82,10 +82,10 @@ class PlanFieldChangesTest extends TestCase {
 	public function testStatusAndUnknown(): void {
 		$c = new PlanFieldChanges();
 
-		$done = $c->change([], 'u', true, 'status', 'done', '2026-05-01');
+		$done = $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'status', 'value' => 'done', 'today' => '2026-05-01']);
 		$this->assertSame('done', $done['data']['status']);
 		$this->assertArrayHasKey('doneAt', $done['data']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', true, 'status', 'open', '2026-05-01')['status']);
-		$this->assertSame(PortalPlanService::INVALID, $c->change([], 'u', true, 'whatever', 'x', '2026-05-01')['status']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'status', 'value' => 'open', 'today' => '2026-05-01'])['status']);
+		$this->assertSame(PortalPlanService::INVALID, $c->change([], ['editor' => 'u', 'isOwner' => true, 'field' => 'whatever', 'value' => 'x', 'today' => '2026-05-01'])['status']);
 	}//end testStatusAndUnknown()
 }//end class
