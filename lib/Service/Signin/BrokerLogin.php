@@ -98,24 +98,37 @@ class BrokerLogin implements BrokerLoginInterface {
 			return null;
 		}
 
-		$query = http_build_query(
+		$query = $this->startQuery(request: compact('org', 'provider', 'callbackUrl'), consumerId: $broker['consumerId'], state: $state);
+
+		return $this->withQuery(startUrl: $broker['startUrl'], query: $query);
+	}//end start()
+
+	/**
+	 * The query string that starts a broker login.
+	 *
+	 * @param array<string, string> $request    The organisation, provider and callback URL.
+	 * @param string                $consumerId The consumer the broker knows this portal by.
+	 * @param string                $state      The login state.
+	 *
+	 * @return string The query string.
+	 */
+	private function startQuery(array $request, string $consumerId, string $state): string {
+		return http_build_query(
 			[
-				'organisation' => $org,
-				'provider' => $provider,
+				'organisation' => $request['org'],
+				'provider' => $request['provider'],
 				'trust' => self::REQUESTED_TRUST,
-				'consumer' => $broker['consumerId'],
+				'consumer' => $consumerId,
 				// Integriq's name for it (digid-eherkenning-auth-adapter
 				// REQ-IDP-001). It hands the same name back to the callback.
 				'relayState' => $state,
-				'returnUrl' => $callbackUrl,
+				'returnUrl' => $request['callbackUrl'],
 			],
 			'',
 			'&',
 			PHP_QUERY_RFC3986
 		);
-
-		return $this->withQuery(startUrl: $broker['startUrl'], query: $query);
-	}//end start()
+	}//end startQuery()
 
 	/**
 	 * The broker's start address with the query appended.

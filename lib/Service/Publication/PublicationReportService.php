@@ -153,39 +153,12 @@ class PublicationReportService {
 	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function submit(array $portal, array $input): array {
-		if ($this->isOn(portal: $portal) === false) {
-			return ['outcome' => self::OFF];
+		$checked = $this->checked(portal: $portal, input: $input);
+		if (isset($checked['outcome']) === true) {
+			return ['outcome' => $checked['outcome']];
 		}
 
-		$description = trim(self::text(value: ($input['description'] ?? '')));
-		$email       = trim(self::text(value: ($input['contactEmail'] ?? '')));
-		if ($description === '' || ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
-			return ['outcome' => self::INVALID];
-		}
-
-		if (mb_strlen($description) > self::MAX_DESCRIPTION) {
-			return ['outcome' => self::TOO_LONG];
-		}
-
-		$publicationId = trim(self::text(value: ($input['publication'] ?? '')));
-		$read          = $this->publications->read(id: $publicationId);
-		if ($read['status'] !== PublicPublicationRead::FOUND) {
-			return ['outcome' => self::UNKNOWN];
-		}
-
-		$slug = self::text(value: ($portal['slug'] ?? ''));
-		if ($this->countAgainst(portal: $slug, publication: $publicationId) === false) {
-			return ['outcome' => self::TOO_MANY];
-		}
-
-		$report = $this->writer->createAnonymousObject(
-			register: self::REGISTER,
-			schema: self::SCHEMA,
-			data: $this->reportData(
-				portal: $portal,
-				submitted: ['input' => $input, 'publication' => ['id' => $publicationId, 'title' => self::text(value: ($read['body']['title'] ?? ''))]]
-			)
-		);
+		$report = $this->created(portal: $portal, input: $input, publication: $checked['publication']);
 		if ($report === null) {
 			return ['outcome' => self::FAILED];
 		}
@@ -194,6 +167,82 @@ class PublicationReportService {
 
 		return ['outcome' => self::OK, 'report' => $report];
 	}//end submit()
+
+	/**
+	 * Why a report is refused, or the publication it is about when it passes every check.
+	 *
+	 * @param array<string, mixed> $portal The portal.
+	 * @param array<string, mixed> $input  The submitted form.
+	 *
+	 * @return array{outcome?: string, publication?: array{id: string, title: string}} The outcome, or the publication.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 */
+	private function checked(array $portal, array $input): array {
+		$refusal = $this->inputRefusal(portal: $portal, input: $input);
+		if ($refusal !== null) {
+			return ['outcome' => $refusal];
+		}
+
+		$publicationId = trim(self::text(value: ($input['publication'] ?? '')));
+		$read          = $this->publications->read(id: $publicationId);
+		if ($read['status'] !== PublicPublicationRead::FOUND) {
+			return ['outcome' => self::UNKNOWN];
+		}
+
+		if ($this->countAgainst(portal: self::text(value: ($portal['slug'] ?? '')), publication: $publicationId) === false) {
+			return ['outcome' => self::TOO_MANY];
+		}
+
+		return ['publication' => ['id' => $publicationId, 'title' => self::text(value: ($read['body']['title'] ?? ''))]];
+	}//end checked()
+
+	/**
+	 * The outcome that refuses the form itself: reports off, an empty or too long description, a bad email. Null when it is fine.
+	 *
+	 * @param array<string, mixed> $portal The portal.
+	 * @param array<string, mixed> $input  The submitted form.
+	 *
+	 * @return string|null The outcome.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 */
+	private function inputRefusal(array $portal, array $input): ?string {
+		if ($this->isOn(portal: $portal) === false) {
+			return self::OFF;
+		}
+
+		$description = trim(self::text(value: ($input['description'] ?? '')));
+		$email       = trim(self::text(value: ($input['contactEmail'] ?? '')));
+		if ($description === '' || ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
+			return self::INVALID;
+		}
+
+		if (mb_strlen($description) > self::MAX_DESCRIPTION) {
+			return self::TOO_LONG;
+		}
+
+		return null;
+	}//end inputRefusal()
+
+	/**
+	 * Write the report as an anonymous object.
+	 *
+	 * @param array<string, mixed>                  $portal      The portal.
+	 * @param array<string, mixed>                  $input       The submitted form.
+	 * @param array{id: string, title: string}      $publication The publication the report is about.
+	 *
+	 * @return array<string, mixed>|null The stored report, or null when it could not be written.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 */
+	private function created(array $portal, array $input, array $publication): ?array {
+		return $this->writer->createAnonymousObject(
+			register: self::REGISTER,
+			schema: self::SCHEMA,
+			data: $this->reportData(portal: $portal, submitted: ['input' => $input, 'publication' => $publication])
+		);
+	}//end created()
 
 	/**
 	 * The stored fields of one report: only the declared ones, never an address or user agent.

@@ -176,7 +176,24 @@ final class OwnSessions implements OwnSessionsInterface {
 			return null;
 		}
 
-		$page = $this->reader->readScopedPage(
+		$page = $this->sessionPage(subjectRef: $subjectRef, organisation: $organisation);
+		if ($page === null) {
+			return null;
+		}
+
+		return $this->liveIn(rows: $page['rows'], owner: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'now' => time()]);
+	}//end liveRows()
+
+	/**
+	 * One page of the person's not revoked session rows, or null when they cannot be read.
+	 *
+	 * @param string $subjectRef   The person's reference.
+	 * @param string $organisation The person's organisation.
+	 *
+	 * @return array<string, mixed>|null The page.
+	 */
+	private function sessionPage(string $subjectRef, string $organisation): ?array {
+		return $this->reader->readScopedPage(
 			register: PortalSessionService::SESSION_REGISTER,
 			schema: PortalSessionService::SESSION_SCHEMA,
 			scopeField: 'subjectRef',
@@ -186,21 +203,27 @@ final class OwnSessions implements OwnSessionsInterface {
 			limit: self::PAGE,
 			offset: 0
 		);
-		if ($page === null) {
-			return null;
-		}
+	}//end sessionPage()
 
+	/**
+	 * The rows that are live for the owner, with their ids.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The session rows.
+	 * @param array<string, mixed>             $owner The subject, organisation and the moment.
+	 *
+	 * @return array<int, array{id: string, row: array<string, mixed>}> The live rows.
+	 */
+	private function liveIn(array $rows, array $owner): array {
 		$live = [];
-		$now  = time();
-		foreach ($page['rows'] as $row) {
+		foreach ($rows as $row) {
 			$id = (new RowIdLookup())->firstUuidOrId(row: $row);
-			if ($id !== null && $this->isLive(row: $row, owner: ['subjectRef' => $subjectRef, 'organisation' => $organisation, 'now' => $now]) === true) {
+			if ($id !== null && $this->isLive(row: $row, owner: $owner) === true) {
 				$live[] = ['id' => $id, 'row' => $row];
 			}
 		}
 
 		return $live;
-	}//end liveRows()
+	}//end liveIn()
 
 	/**
 	 * Whether a session row belongs to the subject (and organisation), is not revoked and has not expired.
