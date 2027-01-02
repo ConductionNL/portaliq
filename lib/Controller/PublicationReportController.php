@@ -107,7 +107,7 @@ class PublicationReportController extends Controller {
 	}//end create()
 
 	/**
-	 * The fields of a report, read from the request; a missing or non-string field is an empty string.
+	 * The fields of a report, read from the request; a number reads as its string form and a missing or other non-string field as an empty string.
 	 *
 	 * @return array{portal: string, publication: string, description: string, document: string, contactEmail: string}
 	 */
@@ -115,6 +115,10 @@ class PublicationReportController extends Controller {
 		$input = ['portal' => '', 'publication' => '', 'description' => '', 'document' => '', 'contactEmail' => ''];
 		foreach (array_keys($input) as $key) {
 			$value = $this->request->getParam($key, '');
+			if (is_int($value) === true || is_float($value) === true) {
+				$value = (string) $value;
+			}
+
 			if (is_string($value) === true) {
 				$input[$key] = $value;
 			}

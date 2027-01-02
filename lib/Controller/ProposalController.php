@@ -160,9 +160,9 @@ class ProposalController extends Controller {
 	/**
 	 * The record and the proposed change, read from the request.
 	 *
-	 * A missing or non-string `register`, `schema`, `id` or `note` reads as an empty
-	 * string and a missing or non-array `changes` as an empty list, as the old
-	 * parameter defaults did.
+	 * A number sent for `register`, `schema`, `id` or `note` reads as its string form; a
+	 * missing or other non-string value reads as an empty string and a missing or
+	 * non-array `changes` as an empty list, as the old parameter defaults did.
 	 *
 	 * @return array{register: string, schema: string, id: string, changes: array<int, array<string, mixed>>, note: string}
 	 */
@@ -170,6 +170,10 @@ class ProposalController extends Controller {
 		$input = ['register' => '', 'schema' => '', 'id' => '', 'changes' => [], 'note' => ''];
 		foreach ($input as $key => $default) {
 			$value = $this->request->getParam($key, $default);
+			if (is_string($default) === true && (is_int($value) === true || is_float($value) === true)) {
+				$value = (string) $value;
+			}
+
 			if (gettype($value) === gettype($default)) {
 				$input[$key] = $value;
 			}
