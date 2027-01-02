@@ -93,6 +93,28 @@ class CreateFollowUpKeys {
 			return null;
 		}
 
+		$clean = $this->required(action: $action, declared: $declared);
+		if ($clean === null) {
+			return null;
+		}
+
+		$note = $this->text(value: ($declared['note'] ?? null));
+		if ($note !== null) {
+			$clean['note'] = $note;
+		}
+
+		return $clean;
+	}//end followUp()
+
+	/**
+	 * The follow-up without its note, or null when a part is missing or it points at its own action.
+	 *
+	 * @param array<string, mixed> $action   The action.
+	 * @param array<string, mixed> $declared The declared follow-up.
+	 *
+	 * @return array{action: string, collection: string, skipLabel: string}|null
+	 */
+	private function required(array $action, array $declared): ?array {
 		$target     = $this->identifier(value: ($declared['action'] ?? null));
 		$collection = $this->identifier(value: ($declared['collection'] ?? null));
 		$skipLabel  = $this->text(value: ($declared['skipLabel'] ?? null));
@@ -100,14 +122,8 @@ class CreateFollowUpKeys {
 			return null;
 		}
 
-		$clean = ['action' => $target, 'collection' => $collection, 'skipLabel' => $skipLabel];
-		$note  = $this->text(value: ($declared['note'] ?? null));
-		if ($note !== null) {
-			$clean['note'] = $note;
-		}
-
-		return $clean;
-	}//end followUp()
+		return ['action' => $target, 'collection' => $collection, 'skipLabel' => $skipLabel];
+	}//end required()
 
 	/**
 	 * A plain identifier, or null.

@@ -28,6 +28,7 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -67,32 +68,12 @@ class FormEmailCodeMailer {
 	 */
 	public function send(string $email, string $code, array $site): bool {
 		try {
-			$l10n = $this->l10nFor(site: $site);
-			$text = [
-				'subject' => $l10n->t('Your code to check your e-mail address'),
-				'body'    => $l10n->t('Your code is %1$s. It works for 15 minutes.', [$code]),
-			];
-			if ($this->renderer !== null) {
-				$text = $this->renderer->render(
-					portal: trim((string)($site['slug'] ?? '')),
-					key: 'form-email-code',
-					values: ['portal' => trim((string)($site['title'] ?? '')), 'code' => $code],
-					subject: $text['subject'],
-					body: $text['body']
-				);
-			}
-
-			$mail = $this->mailer->createEMailTemplate('portaliq.form.emailcode', []);
-			$mail->setSubject($text['subject']);
-			$mail->addHeader();
-			$mail->addHeading($l10n->t('Check your e-mail address'));
-			$mail->addBodyText($text['body']);
-			$mail->addBodyText($l10n->t('Did you not ask for this code? Then you can ignore this mail.'));
-			$mail->addFooter();
+			$l10n     = $this->l10nFor(site: $site);
+			$template = $this->template(l10n: $l10n, text: $this->text(l10n: $l10n, code: $code, site: $site));
 
 			$message = $this->mailer->createMessage();
 			$message->setTo([$email]);
-			$message->useTemplate($mail);
+			$message->useTemplate($template);
 
 			return (count($this->mailer->send($message)) === 0);
 		} catch (Throwable $failure) {
@@ -102,6 +83,54 @@ class FormEmailCodeMailer {
 			return false;
 		}
 	}//end send()
+
+	/**
+	 * The mail's subject and body: the portal's own wording when it has one,
+	 * else the default.
+	 *
+	 * @param IL10N                $l10n The words in the portal's language.
+	 * @param string               $code The code.
+	 * @param array<string, mixed> $site The portal.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function text(IL10N $l10n, string $code, array $site): array {
+		$text = [
+			'subject' => $l10n->t('Your code to check your e-mail address'),
+			'body'    => $l10n->t('Your code is %1$s. It works for 15 minutes.', [$code]),
+		];
+		if ($this->renderer === null) {
+			return $text;
+		}
+
+		return $this->renderer->render(
+			portal: trim((string)($site['slug'] ?? '')),
+			key: 'form-email-code',
+			values: ['portal' => trim((string)($site['title'] ?? '')), 'code' => $code],
+			subject: $text['subject'],
+			body: $text['body']
+		);
+	}//end text()
+
+	/**
+	 * The mail template around the subject and body.
+	 *
+	 * @param IL10N                                $l10n The words in the portal's language.
+	 * @param array{subject: string, body: string} $text The subject and body.
+	 *
+	 * @return IEMailTemplate
+	 */
+	private function template(IL10N $l10n, array $text): IEMailTemplate {
+		$mail = $this->mailer->createEMailTemplate('portaliq.form.emailcode', []);
+		$mail->setSubject($text['subject']);
+		$mail->addHeader();
+		$mail->addHeading($l10n->t('Check your e-mail address'));
+		$mail->addBodyText($text['body']);
+		$mail->addBodyText($l10n->t('Did you not ask for this code? Then you can ignore this mail.'));
+		$mail->addFooter();
+
+		return $mail;
+	}//end template()
 
 	/**
 	 * The portal's language.

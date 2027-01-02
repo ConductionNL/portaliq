@@ -151,6 +151,32 @@ class PlainPublicationDetailTest extends TestCase {
 	}//end testUntitledNoThemesAndSmallSizes()
 
 	/**
+	 * A found publication keeps the page's full link, reads the summary from
+	 * the description when it has none, and asks the themes endpoint the
+	 * widget names for a theme given as an id.
+	 *
+	 * @return void
+	 */
+	public function testFoundBlockUsesTheWidgetThemesEndpoint(): void {
+		$reader = $this->getMockBuilder(PlainPublicationReader::class)->disableOriginalConstructor()->onlyMethods(['publication', 'themeName'])->getMock();
+		$reader->method('publication')->willReturn([
+			'state' => 'ok',
+			'publication' => ['title' => 'Besluit', 'description' => ' De beschrijving. ', 'themes' => ['t9']],
+		]);
+		$reader->expects($this->once())->method('themeName')->with('/custom/themes', 't9')->willReturn('Verkeer');
+
+		$block = $this->detail(reader: $reader)->build(['themesEndpoint' => ' /custom/themes '], 'p1', '/full', 'nl');
+
+		$this->assertSame('publication', $block['kind']);
+		$this->assertSame('/full', $block['fullUrl']);
+		$this->assertSame('Open the full page', $block['fullLabel']);
+		$this->assertSame('De beschrijving.', $block['summary']);
+		$this->assertSame([['label' => 'Themes', 'value' => 'Verkeer']], $block['facts']);
+		$this->assertSame('Documents', $block['documentsLabel']);
+		$this->assertSame([], $block['documents']);
+	}//end testFoundBlockUsesTheWidgetThemesEndpoint()
+
+	/**
 	 * The detail under test.
 	 *
 	 * @param PlainPublicationReader $reader The reader.

@@ -74,6 +74,27 @@ class LocationAnswer {
 	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
 	 */
 	public function error(mixed $value): ?string {
+		$problem = $this->addressProblem(value: $value);
+		if ($problem !== null) {
+			return $problem;
+		}
+
+		$point = ($value['point'] ?? null);
+		if ($point !== null && $this->isPoint(point: $point) === false) {
+			return $this->l10n->t('Put the marker on the map again.');
+		}
+
+		return null;
+	}//end error()
+
+	/**
+	 * What is wrong with the answer's address, or null when it is fine.
+	 *
+	 * @param mixed $value The answer as sent.
+	 *
+	 * @return string|null The message for the person, or null.
+	 */
+	private function addressProblem(mixed $value): ?string {
 		if (is_array($value) === false || array_is_list($value) === true) {
 			return $this->l10n->t('Search the address or describe the place.');
 		}
@@ -87,13 +108,8 @@ class LocationAnswer {
 			return $this->l10n->t('This answer is too long.');
 		}
 
-		$point = ($value['point'] ?? null);
-		if ($point !== null && $this->isPoint(point: $point) === false) {
-			return $this->l10n->t('Put the marker on the map again.');
-		}
-
 		return null;
-	}//end error()
+	}//end addressProblem()
 
 	/**
 	 * The place as stored: the trimmed address and the point, nothing else

@@ -8,6 +8,7 @@ use OCA\Portaliq\Controller\SessionController;
 use OCA\Portaliq\Service\OidcClaimMapperService;
 use OCA\Portaliq\Service\OidcClientService;
 use OCA\Portaliq\Service\OidcStateStoreService;
+use OCA\Portaliq\Service\PendingLogin;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCA\Portaliq\Service\PortalOrganisationConfigService;
 use OCA\Portaliq\Service\PortalResolver;
@@ -458,7 +459,7 @@ class SessionControllerTest extends TestCase {
 		)->willReturn('https://broker.example/authorize?state=state-1&nonce=nonce-1&code_challenge=challenge-1');
 
 		$stateStore = $this->createMock(OidcStateStoreService::class);
-		$stateStore->expects($this->once())->method('create')->with('state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'eherkenning', $this->anything())->willReturn(true);
+		$stateStore->expects($this->once())->method('create')->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->silent, $l->portal] === ['state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'eherkenning', false, '']))->willReturn(true);
 
 		$response = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore)
 			->oidcStart(org: 'gemeente-x', provider: 'eherkenning');
@@ -501,7 +502,7 @@ class SessionControllerTest extends TestCase {
 		// resolved portal's slug rides along separately, so the session the
 		// callback mints is bound to it (portal-scoping-and-auth Task 4).
 		$stateStore = $this->createMock(OidcStateStoreService::class);
-		$stateStore->expects($this->once())->method('create')->with('state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'eherkenning', $this->anything(), false, 'la-franken')->willReturn(true);
+		$stateStore->expects($this->once())->method('create')->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->silent, $l->portal] === ['state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'eherkenning', false, 'la-franken']))->willReturn(true);
 
 		$controller = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, portals: $portals);
 		$response = $this->dispatch(controller: $controller, method: 'oidcStart', params: ['provider' => 'eherkenning', 'portal' => 'la-franken']);
@@ -1439,7 +1440,7 @@ class SessionControllerTest extends TestCase {
 
 			$stateStore = $this->createMock(OidcStateStoreService::class);
 			$stateStore->expects($this->once())->method('create')
-				->with('state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'digid', $this->anything(), $flag)
+				->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->silent] === ['state-1', 'nonce-1', 'verifier-1', 'gemeente-x', 'digid', $flag]))
 				->willReturn(true);
 
 			$response = $this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore)
@@ -1482,7 +1483,7 @@ class SessionControllerTest extends TestCase {
 
 			$stateStore = $this->createMock(OidcStateStoreService::class);
 			$stateStore->expects($this->once())->method('create')
-				->with('state-1', 'nonce-1', 'verifier-1', 'school-org', 'digid', $returnTo, false)
+				->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->returnTo, $l->silent] === ['state-1', 'nonce-1', 'verifier-1', 'school-org', 'digid', $returnTo, false]))
 				->willReturn(true);
 
 			$this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, urlGenerator: $urlGenerator, portals: $portals)
@@ -1523,7 +1524,7 @@ class SessionControllerTest extends TestCase {
 
 			$stateStore = $this->createMock(OidcStateStoreService::class);
 			$stateStore->expects($this->once())->method('create')
-				->with('state-1', 'nonce-1', 'verifier-1', 'school-org', 'digid', $stored, false)
+				->with($this->callback(static fn (PendingLogin $l): bool => [$l->state, $l->nonce, $l->codeVerifier, $l->org, $l->provider, $l->returnTo, $l->silent] === ['state-1', 'nonce-1', 'verifier-1', 'school-org', 'digid', $stored, false]))
 				->willReturn(true);
 
 			$this->controller(session: $this->createMock(PortalSessionService::class), orgConfig: $orgConfig, oidc: $oidc, stateStore: $stateStore, urlGenerator: $urlGenerator, portals: $portals)

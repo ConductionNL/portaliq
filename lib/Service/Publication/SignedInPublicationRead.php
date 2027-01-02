@@ -138,32 +138,54 @@ class SignedInPublicationRead {
 			$response = $this->loopback->request(
 				method: 'GET',
 				path: '/index.php/apps/opencatalogi/api/' . rawurlencode($catalog) . '/' . rawurlencode($id),
-				options: [
-					'headers'     => [
-						'Accept'               => 'application/json',
-						'Authorization'        => 'Bearer ' . $key,
-						self::ASSURANCE_HEADER => $level,
-					],
-					'http_errors' => false,
-					'timeout'     => 10,
-				]
+				options: $this->requestOptions(key: $key, level: $level)
 			);
-			if ((int)$response->getStatusCode() !== PublicPublicationRead::FOUND) {
-				return null;
-			}
-
-			$body = json_decode((string)$response->getBody(), true);
+			return $this->foundBody(response: $response);
 		} catch (Throwable $failure) {
 			$this->logger->warning('Portaliq: the signed-in publication read failed', ['exception' => $failure->getMessage()]);
 			return null;
 		}
+	}//end fetch()
 
+	/**
+	 * The loopback request options: JSON, the bearer key and the assurance level, no HTTP exceptions.
+	 *
+	 * @param string $key   The bearer key.
+	 * @param string $level The assurance level of the signed-in person.
+	 *
+	 * @return array<string, mixed> The options.
+	 */
+	private function requestOptions(string $key, string $level): array {
+		return [
+			'headers'     => [
+				'Accept'               => 'application/json',
+				'Authorization'        => 'Bearer ' . $key,
+				self::ASSURANCE_HEADER => $level,
+			],
+			'http_errors' => false,
+			'timeout'     => 10,
+		];
+	}//end requestOptions()
+
+	/**
+	 * The decoded body of a 200 answer; null for any other status or a body that is not an object.
+	 *
+	 * @param object $response The loopback response.
+	 *
+	 * @return array<string, mixed>|null The publication.
+	 */
+	private function foundBody(object $response): ?array {
+		if ((int)$response->getStatusCode() !== PublicPublicationRead::FOUND) {
+			return null;
+		}
+
+		$body = json_decode((string)$response->getBody(), true);
 		if (is_array($body) === false) {
 			return null;
 		}
 
 		return $body;
-	}//end fetch()
+	}//end foundBody()
 
 	/**
 	 * The id of a publication row.

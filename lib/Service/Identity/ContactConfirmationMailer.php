@@ -257,12 +257,7 @@ class ContactConfirmationMailer implements ContactConfirmationMailerInterface {
 	 */
 	private function logSend(string $slug, string $email, bool $sent): void {
 		if ($this->mailLog !== null) {
-			$status = 'failed';
-			if ($sent === true) {
-				$status = 'delivered';
-			}
-
-			$this->mailLog->record(portal: $slug, templateKey: 'contact-confirmation', email: $email, status: $status);
+			$this->mailLog->record(portal: $slug, templateKey: 'contact-confirmation', email: $email, status: MailLog::statusFor(sent: $sent));
 		}
 	}//end logSend()
 }//end class

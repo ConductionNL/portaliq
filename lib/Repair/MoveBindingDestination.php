@@ -130,17 +130,14 @@ class MoveBindingDestination implements IRepairStep {
 
 		$moved   = 0;
 		$without = [];
-		$offset  = 0;
-		$pages   = 0;
-		do {
-			$pages++;
-			$page    = $this->page(objectService: $objectService, offset: $offset);
-			$read    = $page['read'];
-			$offset += $read;
-			$repaired = $this->repairRows(objectService: $objectService, rows: $page['rows']);
-			$moved   += $repaired['moved'];
-			$without  = array_merge($without, $repaired['without']);
-		} while ($read === self::PAGE && $pages < self::MAX_PAGES);
+		$this->eachPage(
+			objectService: $objectService,
+			handlePage: function (array $rows) use ($objectService, &$moved, &$without): void {
+				$repaired = $this->repairRows(objectService: $objectService, rows: $rows);
+				$moved   += $repaired['moved'];
+				$without  = array_merge($without, $repaired['without']);
+			}
+		);
 
 		$this->report(output: $output, moved: $moved, without: $without);
 	}//end run()

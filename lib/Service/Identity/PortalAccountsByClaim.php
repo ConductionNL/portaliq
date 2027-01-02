@@ -254,11 +254,8 @@ class PortalAccountsByClaim {
 	 * @return array<string, mixed>|null
 	 */
 	private function activeAccount(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === false || ($row['status'] ?? null) !== 'active') {
+		$row = $this->rowArray(row: $row);
+		if ($row === null || ($row['status'] ?? null) !== 'active') {
 			return null;
 		}
 
@@ -269,4 +266,23 @@ class PortalAccountsByClaim {
 
 		return $row;
 	}//end activeAccount()
+
+	/**
+	 * The row as an array: a row entity is serialised, anything else that is no array gives null.
+	 *
+	 * @param mixed $row A mapper row.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function rowArray(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end rowArray()
 }//end class

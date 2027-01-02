@@ -86,11 +86,11 @@ class GlossaryRelationGuardListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-10-09-portal-cms-content-model/tasks.md#task-3
 	 */
 	protected function check(ObjectCreatingEvent|ObjectUpdatingEvent $event, object $entity): void {
-		if ($this->guardsSchema(schema: (string)$entity->getSchema()) === false) {
+		$term = $this->guardedContent(entity: $entity);
+		if ($term === null) {
 			return;
 		}
 
-		$term      = (array)($entity->getObject() ?? []);
 		$relations = (array)($term['relations'] ?? []);
 		if ($relations === []) {
 			return;
@@ -98,9 +98,8 @@ class GlossaryRelationGuardListener implements IEventListener {
 
 		$foreign = $this->foreignRelations(term: $term, relations: $relations);
 		if ($foreign !== []) {
-			$event->stopPropagation();
 			$message = $this->l10n->t('A term can only relate to terms on its own portal. Not found there: %s.', [implode(', ', $foreign)]);
-			$event->setErrors(['message' => $message]);
+			$this->refuse(event: $event, errors: ['message' => $message]);
 		}
 	}//end check()
 

@@ -106,22 +106,56 @@ class ContentLookupController extends Controller {
 			return $resolved;
 		}
 
+		$ask = compact('app', 'reference', 'postcode', 'locale');
+
+		return $this->answerResponse(portal: (string)$resolved['slug'], ask: $ask);
+	}//end show()
+
+	/**
+	 * The response to a lookup: the answer, or a throttled 404 when there is none.
+	 *
+	 * @param string                $portal The resolved portal's slug.
+	 * @param array<string, string> $ask    The app, reference, postcode and locale asked for.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answerResponse(string $portal, array $ask): JSONResponse {
 		$answer = $this->lookup->answerFor(
-			portal: (string)$resolved['slug'],
-			app: $app,
-			reference: $reference,
-			postcode: $postcode,
-			locale: $locale
+			portal: $portal,
+			app: $ask['app'],
+			reference: $ask['reference'],
+			postcode: $ask['postcode'],
+			locale: $ask['locale']
 		);
 		if ($answer === null) {
-			$response = new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
-			$response->addHeader('Cache-Control', 'private, no-store');
-			$response->throttle(['action' => self::THROTTLE]);
-			return $response;
+			return $this->notFound();
 		}
 
-		$response = new JSONResponse(['answer' => $answer]);
-		$response->addHeader('Cache-Control', 'private, no-store');
+		return $this->uncached(response: new JSONResponse(['answer' => $answer]));
+	}//end answerResponse()
+
+	/**
+	 * The not-found response of a lookup, never cached and counted against the brute-force throttle.
+	 *
+	 * @return JSONResponse
+	 */
+	private function notFound(): JSONResponse {
+		$response = $this->uncached(response: new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND));
+		$response->throttle(['action' => self::THROTTLE]);
+
 		return $response;
-	}//end show()
+	}//end notFound()
+
+	/**
+	 * A response that no cache may keep.
+	 *
+	 * @param JSONResponse $response The response.
+	 *
+	 * @return JSONResponse The same response, marked private and no-store.
+	 */
+	private function uncached(JSONResponse $response): JSONResponse {
+		$response->addHeader('Cache-Control', 'private, no-store');
+
+		return $response;
+	}//end uncached()
 }//end class

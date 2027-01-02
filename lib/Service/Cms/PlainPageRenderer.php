@@ -238,7 +238,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 	 * @return array{0: array<string, mixed>|null, 1: string}
 	 */
 	private function pageFor(string $slug, string $route, string $locale): array {
-		$page = $this->reader->page(portal: $slug, route: $route, locale: $locale, audience: self::AUDIENCE);
+		$page = $this->reader->page(portal: $slug, read: ['route' => $route, 'locale' => $locale, 'audience' => self::AUDIENCE]);
 		if ($page !== null) {
 			return [$page, ''];
 		}
@@ -249,7 +249,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 		}
 
 		$parent = '/' . implode('/', array_slice($segments, 0, -1));
-		$page = $this->reader->page(portal: $slug, route: $parent, locale: $locale, audience: self::AUDIENCE);
+		$page = $this->reader->page(portal: $slug, read: ['route' => $parent, 'locale' => $locale, 'audience' => self::AUDIENCE]);
 
 		return [$page, (string)end($segments)];
 	}//end pageFor()

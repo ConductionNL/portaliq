@@ -35,7 +35,7 @@ class CmsReaderMediaTest extends TestCase {
 
 	public function testTheHeroImageFromTheLibraryCarriesItsAddressAndAlternativeText(): void {
 		$page = $this->reader(pages: [$this->page(['heroImage' => 'media:'.self::IMAGE])])
-			->page(portal: 'gemeente', route: '/contact', locale: 'nl', audience: 'anonymous');
+			->page(portal: 'gemeente', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(
 			['url' => 'https://gemeente.example/media/'.self::IMAGE.'?portal=gemeente', 'alt' => 'Het stadhuis aan de Markt'],
@@ -53,9 +53,9 @@ class CmsReaderMediaTest extends TestCase {
 	 */
 	public function testThePageAnswerCarriesItsHelpText(): void {
 		$page = $this->reader(pages: [$this->page(['helpText' => '  Hier ziet u hoe een raadslid stemde.  '])])
-			->page(portal: 'gemeente', route: '/contact', locale: 'nl', audience: 'anonymous');
+			->page(portal: 'gemeente', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$bare = $this->reader(pages: [$this->page([])])
-			->page(portal: 'gemeente', route: '/contact', locale: 'nl', audience: 'anonymous');
+			->page(portal: 'gemeente', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame('Hier ziet u hoe een raadslid stemde.', $page['helpText']);
 		$this->assertSame('', $bare['helpText']);
@@ -63,14 +63,14 @@ class CmsReaderMediaTest extends TestCase {
 
 	public function testAnAddressHeroImageIsServedAsIs(): void {
 		$page = $this->reader(pages: [$this->page(['heroImage' => 'https://example.nl/a.jpg'])])
-			->page(portal: 'gemeente', route: '/contact', locale: 'nl', audience: 'anonymous');
+			->page(portal: 'gemeente', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(['url' => 'https://example.nl/a.jpg', 'alt' => ''], $page['hero']);
 	}//end testAnAddressHeroImageIsServedAsIs()
 
 	public function testADraftOrUnknownItemLendsNothing(): void {
 		$draft = $this->reader(pages: [$this->page(['heroImage' => 'media:'.self::DRAFT, 'seoImage' => 'media:nope'])])
-			->page(portal: 'gemeente', route: '/contact', locale: 'nl', audience: 'anonymous');
+			->page(portal: 'gemeente', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertNull($draft['hero']);
 		$this->assertSame('', $draft['seo']['image']);
@@ -80,7 +80,7 @@ class CmsReaderMediaTest extends TestCase {
 		$page = $this->reader(pages: [$this->page([
 			'seoImage' => 'media:'.self::IMAGE,
 			'body' => ['type' => 'markdown', 'markdown' => "Tekst\n\n![Stadhuis](media:".self::IMAGE.")\n\n![Concept](media:".self::DRAFT.')'],
-		])])->page(portal: 'gemeente', route: '/contact', locale: 'nl', audience: 'anonymous');
+		])])->page(portal: 'gemeente', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$url = 'https://gemeente.example/media/'.self::IMAGE.'?portal=gemeente';
 		$this->assertSame($url, $page['seo']['image']);
@@ -137,14 +137,14 @@ class CmsReaderMediaTest extends TestCase {
 		$named = $this->reader(
 			pages: [$this->page(['body' => ['type' => 'markdown', 'markdown' => 'Lees verder.', 'articleRef' => 'najaar']])],
 			articles: $articles
-		)->page(portal: 'gemeente', route: '/contact', locale: 'nl', audience: 'anonymous');
+		)->page(portal: 'gemeente', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame($shown, $named['body']['article']);
 		$this->assertSame('najaar', $named['body']['articleRef']);
 		$this->assertSame('Lees verder.', $named['body']['markdown']);
 
 		$plain = $this->reader(pages: [$this->page([])], articles: $this->createMock(PageArticle::class))
-			->page(portal: 'gemeente', route: '/contact', locale: 'nl', audience: 'anonymous');
+			->page(portal: 'gemeente', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$this->assertArrayNotHasKey('article', $plain['body']);
 	}//end testAMarkdownPageThatNamesAnArticleCarriesIt()
 

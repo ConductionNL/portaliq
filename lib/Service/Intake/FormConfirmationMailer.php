@@ -300,12 +300,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 		}
 
 		try {
-			$status = 'failed';
-			if ($sent === true) {
-				$status = 'delivered';
-			}
-
-			$this->mailLog->record(portal: $slug, templateKey: 'form-confirmation', email: $email, status: $status, caseRef: $reference);
+			$this->mailLog->record(portal: $slug, templateKey: 'form-confirmation', email: $email, status: MailLog::statusFor(sent: $sent), caseRef: $reference);
 		} catch (Throwable) {
 			// The log is a convenience; the mail has gone either way.
 		}

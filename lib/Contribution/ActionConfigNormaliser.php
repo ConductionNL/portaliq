@@ -409,11 +409,11 @@ class ActionConfigNormaliser {
 				continue;
 			}
 
-			$value = ($config[$flag] === true || $config[$flag] === 'true' || $config[$flag] === 1);
+			$value = $this->isTruthy(value: $config[$flag]);
 
 			// WMEBV guard: a `required: true` may only survive for a field
-			// the action's schema genuinely mandates — never a non-
-			// mandatory field, and never on an unresolvable schema.
+			// the action's schema genuinely mandates, never a non-mandatory
+			// field and never on an unresolvable schema.
 			if ($flag === 'required' && $value === true && in_array($field, $mandatory, true) === false) {
 				continue;
 			}
@@ -423,6 +423,17 @@ class ActionConfigNormaliser {
 
 		return $entry;
 	}//end applyFieldFlags()
+
+	/**
+	 * Whether a declared flag value reads as true (`true`, `'true'` or `1`).
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return bool
+	 */
+	private function isTruthy(mixed $value): bool {
+		return in_array($value, [true, 'true', 1], true);
+	}//end isTruthy()
 
 	/**
 	 * Read the action's schema definition once, or null when there is no

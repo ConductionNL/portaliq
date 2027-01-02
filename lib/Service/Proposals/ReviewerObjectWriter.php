@@ -122,40 +122,69 @@ class ReviewerObjectWriter {
 
 		try {
 			if ($this->canPatch(objectService: $objectService) === true) {
-				// A merge into the stored record: a save of only the accepted
-				// properties replaced the object and OpenRegister refused it for
-				// the required properties it no longer carried (T07 live, a
-				// dossiq case: "caseType, title missing").
-				$saved = $objectService->patchObject(
-					patch: new ObjectPatch(
-						objectId: $id,
-						data: $values,
-						target: new ObjectFindTarget(register: $register, schema: $schema)
-					),
-					_rbac: true,
-					_multitenancy: true
-				);
-				return $saved !== null;
+				return $this->patchAsReviewer(objectService: $objectService, target: compact('register', 'schema', 'id'), values: $values);
 			}
 
-			$saved = $objectService->saveObject(
-				object: $values,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				),
-				// As the reviewer: their rights decide, and the audit trail
-				// names them.
-				_rbac: true,
-				_multitenancy: true
-			);
+			return $this->replaceAsReviewer(objectService: $objectService, target: compact('register', 'schema', 'id'), values: $values);
 		} catch (Throwable $refused) {
 			$this->logger->warning('Portaliq: accepting a proposal was refused by OpenRegister: ' . $refused->getMessage());
 			return false;
 		}
+	}//end saveAsReviewer()
+
+	/**
+	 * Merge the accepted properties into the stored record, as the reviewer.
+	 *
+	 * A merge, not a save of only the accepted properties: that replaced the
+	 * object and OpenRegister refused it for the required properties it no
+	 * longer carried (T07 live, a dossiq case: "caseType, title missing").
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $target        The register, schema and id.
+	 * @param array<string, mixed> $values        The accepted properties.
+	 *
+	 * @return bool True when the record was written.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
+	 */
+	private function patchAsReviewer(object $objectService, array $target, array $values): bool {
+		$saved = $objectService->patchObject(
+			patch: new ObjectPatch(
+				objectId: $target['id'],
+				data: $values,
+				target: new ObjectFindTarget(register: $target['register'], schema: $target['schema'])
+			),
+			_rbac: true,
+			_multitenancy: true
+		);
 
 		return $saved !== null;
-	}//end saveAsReviewer()
+	}//end patchAsReviewer()
+
+	/**
+	 * Save the values under the record's id, as the reviewer: their rights decide, and the audit trail names them.
+	 *
+	 * @param object               $objectService The OpenRegister object service.
+	 * @param array<string, mixed> $target        The register, schema and id.
+	 * @param array<string, mixed> $values        The values to save.
+	 *
+	 * @return bool True when the record was written.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
+	 */
+	private function replaceAsReviewer(object $objectService, array $target, array $values): bool {
+		$saved = $objectService->saveObject(
+			object: $values,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $target['register'], schema: $target['schema']),
+				uuid: $target['id']
+			),
+			_rbac: true,
+			_multitenancy: true
+		);
+
+		return $saved !== null;
+	}//end replaceAsReviewer()
 
 	/**
 	 * Whether this OpenRegister merges a partial write (patchObject with its ObjectPatch contract).

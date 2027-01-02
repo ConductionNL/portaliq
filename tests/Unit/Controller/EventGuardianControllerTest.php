@@ -25,6 +25,7 @@ namespace OCA\Portaliq\Tests\Unit\Controller;
 use OCA\Portaliq\Controller\EventGuardianController;
 use OCA\Portaliq\Service\EventFeedReader;
 use OCA\Portaliq\Service\EventRsvpService;
+use OCA\Portaliq\Service\RsvpAnswer;
 use OCA\Portaliq\Service\EventSignupService;
 use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCP\AppFramework\Http;
@@ -88,7 +89,7 @@ class EventGuardianControllerTest extends TestCase {
 	public function testRsvpMapsFullClosedAndSeatsTo422(): void {
 		foreach ([EventRsvpService::REASON_FULL, EventRsvpService::REASON_CLOSED, EventRsvpService::REASON_SEATS] as $reason) {
 			$rsvpService = $this->createMock(EventRsvpService::class);
-			$rsvpService->expects($this->once())->method('attempt')->with('s1', 'e1', 'child-1', 'yes', 2)->willReturn($reason);
+			$rsvpService->expects($this->once())->method('attempt')->with($this->callback(static fn (RsvpAnswer $a): bool => [$a->subjectRef, $a->eventId, $a->childRef, $a->response, $a->seats] === ['s1', 'e1', 'child-1', 'yes', 2]))->willReturn($reason);
 
 			$response = $this->controller(['subjectRef' => 's1'], rsvpService: $rsvpService)->rsvp('e1', 'child-1', 'yes', 2);
 

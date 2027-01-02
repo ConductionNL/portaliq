@@ -206,6 +206,26 @@ class SubmissionReceiptService implements SubmissionReceiptServiceInterface {
 			return false;
 		}
 
+		$this->fillRetry(run: $run, record: $record);
+		if ($this->writeRetryMessage(run: $run, id: $id) === null) {
+			$this->markSubmission(run: $run, id: $id, values: ['deliveryStatus' => 'failed']);
+			return false;
+		}
+
+		return $this->markSubmission(run: $run, id: $id, values: ['receiptMessageRef' => $run->referenceId, 'deliveryStatus' => 'delivered']);
+	}//end registerAgain()
+
+	/**
+	 * Fill a retry from the stored record: its app, action and payload copy, its
+	 * reference (a new one when it has none) and its moment of submission (now
+	 * when it has none).
+	 *
+	 * @param ReceiptRun           $run    The receipt being registered again.
+	 * @param array<string, mixed> $record The stored `portalSubmission` row.
+	 *
+	 * @return void
+	 */
+	private function fillRetry(ReceiptRun $run, array $record): void {
 		$run->appId           = (string)($record['appId'] ?? '');
 		$run->actionId        = (string)($record['actionId'] ?? '');
 		$run->whitelistedData = (array)($record['payloadCopy'] ?? []);
@@ -218,21 +238,24 @@ class SubmissionReceiptService implements SubmissionReceiptServiceInterface {
 		if ($run->submittedAt === '') {
 			$run->submittedAt = $this->now();
 		}
+	}//end fillRetry()
 
+	/**
+	 * Write the receipt message of a retry; a write that throws is logged and reads as none.
+	 *
+	 * @param ReceiptRun $run The receipt being registered again.
+	 * @param string     $id  The record, for the log.
+	 *
+	 * @return array<string, mixed>|null The written message, or null when it was not written.
+	 */
+	private function writeRetryMessage(ReceiptRun $run, string $id): ?array {
 		try {
-			$message = $this->writeReceiptMessage(run: $run, data: (['receivedAt' => $this->now()] + $this->receiptMessageData(run: $run)));
+			return $this->writeReceiptMessage(run: $run, data: (['receivedAt' => $this->now()] + $this->receiptMessageData(run: $run)));
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: registering a receipt again failed', ['id' => $id, 'reason' => $e->getMessage()]);
-			$message = null;
+			return null;
 		}
-
-		if ($message === null) {
-			$this->markSubmission(run: $run, id: $id, values: ['deliveryStatus' => 'failed']);
-			return false;
-		}
-
-		return $this->markSubmission(run: $run, id: $id, values: ['receiptMessageRef' => $run->referenceId, 'deliveryStatus' => 'delivered']);
-	}//end registerAgain()
+	}//end writeRetryMessage()
 
 	/**
 	 * Write the service's own fields back onto a stored proof-log record.

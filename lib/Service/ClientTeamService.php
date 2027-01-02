@@ -192,19 +192,23 @@ class ClientTeamService {
 	 * Sending the one-time secret by mail is the caller's next step, through the
 	 * existing invitation flow, with the subjectRef returned here.
 	 *
-	 * @param array<string, mixed> $actor        The acting portal account.
-	 * @param string               $organisation The client organisation acted for.
-	 * @param string               $tenant       The portal tenant.
-	 * @param string               $email        The colleague's address.
-	 * @param string               $role         The role the colleague gets.
-	 * @param int                  $seatsInUse   People with access plus open invitations.
-	 * @param int                  $seatLimit    The seats the subscription allows.
+	 * @param array<string, mixed> $actor      The acting portal account.
+	 * @param array{organisation: string, tenant: string, email: string, role: string, seatsInUse: int, seatLimit: int} $invitation What to invite for:
+	 *        the client organisation acted for, the portal tenant, the colleague's address, the role the colleague gets,
+	 *        the people with access plus open invitations, and the seats the subscription allows.
 	 *
 	 * @return array{result: string, subjectRef: string} INVITED with the new subjectRef, else the refusal and ''.
 	 *
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
-	public function invite(array $actor, string $organisation, string $tenant, string $email, string $role, int $seatsInUse, int $seatLimit): array {
+	public function invite(array $actor, array $invitation): array {
+		$organisation = $invitation['organisation'];
+		$tenant       = $invitation['tenant'];
+		$email        = $invitation['email'];
+		$role         = $invitation['role'];
+		$seatsInUse   = $invitation['seatsInUse'];
+		$seatLimit    = $invitation['seatLimit'];
+
 		$may = $this->mayInvite(actor: $actor, organisation: $organisation, seatsInUse: $seatsInUse, seatLimit: $seatLimit);
 		if ($may !== self::MAY_INVITE) {
 			return ['result' => $may, 'subjectRef' => ''];

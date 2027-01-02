@@ -105,39 +105,34 @@ class PortalBlockLayoutFieldWords {
 	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
 	 */
 	private function oneFieldWords(array $own): array {
-		$out   = [];
-		$label = $this->text(value: ($own['label'] ?? ''));
-		if ($label !== '') {
-			$out['label'] = $label;
-		}
+		$out = [
+			'label'  => $this->text(value: ($own['label'] ?? '')),
+			'labels' => $this->perLanguage(texts: ($own['labels'] ?? null)),
+			'note'   => $this->text(value: ($own['note'] ?? '')),
+			'notes'  => $this->perLanguage(texts: ($own['notes'] ?? null)),
+			'render' => $this->render(render: ($own['render'] ?? null)),
+			'values' => $this->valueWords(values: ($own['values'] ?? null)),
+		];
 
-		$labels = $this->perLanguage(texts: ($own['labels'] ?? null));
-		if ($labels !== []) {
-			$out['labels'] = $labels;
-		}
-
-		$note = $this->text(value: ($own['note'] ?? ''));
-		if ($note !== '') {
-			$out['note'] = $note;
-		}
-
-		$notes = $this->perLanguage(texts: ($own['notes'] ?? null));
-		if ($notes !== []) {
-			$out['notes'] = $notes;
-		}
-
-		$render = ($own['render'] ?? null);
-		if (in_array($render, self::FIELD_RENDERS, true) === true) {
-			$out['render'] = $render;
-		}
-
-		$values = $this->valueWords(values: ($own['values'] ?? null));
-		if ($values !== []) {
-			$out['values'] = $values;
-		}
-
-		return $out;
+		return array_filter($out, static fn (mixed $word): bool => $word !== '' && $word !== []);
 	}//end oneFieldWords()
+
+	/**
+	 * A field's render when it is one a detail block may give, else ''.
+	 *
+	 * @param mixed $render The render as stored.
+	 *
+	 * @return string The render, or ''.
+	 *
+	 * @spec openspec/changes/detail-field-words/specs/portal-contribution-contract/spec.md#requirement-a-detail-block-may-word-and-render-its-own-fields
+	 */
+	private function render(mixed $render): string {
+		if (in_array($render, self::FIELD_RENDERS, true) === false) {
+			return '';
+		}
+
+		return $render;
+	}//end render()
 
 	/**
 	 * The portal's word per stored value of a field (board conduction/PtTicket

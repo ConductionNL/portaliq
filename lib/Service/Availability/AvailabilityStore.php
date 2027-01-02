@@ -242,34 +242,60 @@ class AvailabilityStore implements AvailabilityStoreInterface {
 		}
 
 		$uuid = $this->uuidOf(row: $row);
-		if ($uuid === '') {
-			$uuid = null;
-		}
-
 		unset($row['@self'], $row['uuid'], $row['id']);
 
 		try {
-			if ($this->context->apply(objectService: $objectService, schemaSlug: $schema) === false) {
-				return false;
-			}
-
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: $schema),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-
-			return true;
+			return $this->write(objectService: $objectService, schema: $schema, row: $row, uuid: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->error('Portaliq: availability save failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
 
 			return false;
 		}
 	}//end save()
+
+	/**
+	 * Save one record in the tenant context: a new one without a uuid, else
+	 * the one it names.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param string               $schema        The schema.
+	 * @param array<string, mixed> $row           The record, without its ids.
+	 * @param string               $uuid          The record to update, or '' for a new one.
+	 *
+	 * @return bool False when the tenant context cannot be applied.
+	 */
+	private function write(object $objectService, string $schema, array $row, string $uuid): bool {
+		if ($this->context->apply(objectService: $objectService, schemaSlug: $schema) === false) {
+			return false;
+		}
+
+		$objectService->saveObject(
+			object: $row,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::REGISTER, schema: $schema),
+				uuid: $this->existing(uuid: $uuid)
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return true;
+	}//end write()
+
+	/**
+	 * A uuid to update in place, or null to create a new record.
+	 *
+	 * @param string $uuid The record's uuid, or ''.
+	 *
+	 * @return string|null
+	 */
+	private function existing(string $uuid): ?string {
+		if ($uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end existing()
 
 	/**
 	 * Delete every daily record before a date and every outage that started

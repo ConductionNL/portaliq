@@ -86,23 +86,55 @@ class ClosedDestinationWrite {
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-only-a-destination-that-grants-portaliq-its-create-is-written-this-way-req-pcd-002
 	 */
 	public function grants(?object $schema): bool {
-		if ($schema === null || is_callable([$schema, 'getAuthorization']) === false) {
-			return false;
-		}
-
-		$authorization = $schema->getAuthorization();
-		if (is_array($authorization) === false || ($authorization['public'] ?? null) === true) {
-			return false;
-		}
-
-		$create = ($authorization['create'] ?? null);
-		if (is_array($create) === false || $create === []) {
+		$create = $this->createRuleOf(schema: $schema);
+		if ($create === null) {
 			return false;
 		}
 
 		$groups = $this->groupsOf(rule: $create);
 		return in_array('public', $groups, true) === false && in_array(self::PRINCIPAL, $groups, true) === true;
 	}//end grants()
+
+	/**
+	 * The create rule of a schema that is not public, or null when it has none to read.
+	 *
+	 * @param object|null $schema The destination schema entity, or null.
+	 *
+	 * @return array<int|string, mixed>|null The create rule's entries.
+	 */
+	private function createRuleOf(?object $schema): ?array {
+		$authorization = $this->authorizationOf(schema: $schema);
+		if ($authorization === null) {
+			return null;
+		}
+
+		$create = ($authorization['create'] ?? null);
+		if (is_array($create) === true && $create !== []) {
+			return $create;
+		}
+
+		return null;
+	}//end createRuleOf()
+
+	/**
+	 * The authorization block of a schema that is not public, or null.
+	 *
+	 * @param object|null $schema The destination schema entity, or null.
+	 *
+	 * @return array<int|string, mixed>|null The block.
+	 */
+	private function authorizationOf(?object $schema): ?array {
+		if ($schema === null || is_callable([$schema, 'getAuthorization']) === false) {
+			return null;
+		}
+
+		$authorization = $schema->getAuthorization();
+		if (is_array($authorization) === true && ($authorization['public'] ?? null) !== true) {
+			return $authorization;
+		}
+
+		return null;
+	}//end authorizationOf()
 
 	/**
 	 * The groups a rule names: each entry as a string, or a rule's `group`.
