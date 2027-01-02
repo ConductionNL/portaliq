@@ -62,7 +62,7 @@ class ProviderMethodNameTest extends TestCase {
 	 */
 	#[DataProvider('names')]
 	public function testAcceptsOnlyAPlainNonReservedIdentifier(mixed $name, bool $expected): void {
-		$this->assertSame($expected, (new ProviderMethodName())->accepts(name: $name));
+		$this->assertSame(expected: $expected, actual: (new ProviderMethodName())->accepts(name: $name));
 	}//end testAcceptsOnlyAPlainNonReservedIdentifier()
 
 	/**
@@ -75,6 +75,6 @@ class ProviderMethodNameTest extends TestCase {
 	 */
 	#[DataProvider('names')]
 	public function testTheTimelineHelperAgrees(mixed $name, bool $expected): void {
-		$this->assertSame($expected, (new TimelineProviderMethod())->accepts(name: $name));
+		$this->assertSame(expected: $expected, actual: (new TimelineProviderMethod())->accepts(name: $name));
 	}//end testTheTimelineHelperAgrees()
 }//end class
