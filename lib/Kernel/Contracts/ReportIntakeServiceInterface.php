@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Kernel\Contracts;
 
+use OCA\Portaliq\Service\Reports\ReportSubmission;
+
 /**
  * Contract of ReportIntakeService.
  *
@@ -38,16 +40,9 @@ namespace OCA\Portaliq\Kernel\Contracts;
 interface ReportIntakeServiceInterface {
 
 	/**
-	 * Accept a report.
+	 * Accept a report handed in on a portal.
 	 *
-	 * @param string $portal The portal it was filed on.
-	 * @param string $caseType The case type governing it.
-	 * @param array<string, mixed> $report `subject`, `body` and the rest of the
-	 *                                     form's answers.
-	 * @param array<string, mixed> $contact What the reporter gave about
-	 *                                      themselves, possibly nothing.
-	 * @param string $caseTypeRegister The register the case type lives in.
-	 * @param string $caseTypeSchema The schema the case type lives in.
+	 * @param ReportSubmission $submission The report as the form handed it in.
 	 *
 	 * @return array{code: string, reportId: string}|null Null when the portal
 	 *         is unknown or the write failed. A report with no contact detail
@@ -55,12 +50,5 @@ interface ReportIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
-	public function accept(
-		string $portal,
-		string $caseType,
-		array $report,
-		array $contact = [],
-		string $caseTypeRegister = '',
-		string $caseTypeSchema = '',
-	): ?array;
+	public function acceptSubmission(ReportSubmission $submission): ?array;
 }//end interface

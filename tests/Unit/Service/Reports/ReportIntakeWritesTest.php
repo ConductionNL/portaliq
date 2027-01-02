@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Reports;
 
+use OCA\Portaliq\Service\Reports\ReportSubmission;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\Reports\ReportIntakeService;
 use OCP\Security\ISecureRandom;
@@ -36,7 +37,7 @@ class ReportIntakeWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReportTheContactAndTheLinkAreWrittenInOrder(): void {
-		$accepted = $this->intake()->accept(
+		$accepted = $this->intake()->acceptSubmission(submission: new ReportSubmission(
 			portal: 'gemeente-x',
 			caseType: 'misstandmelding',
 			report: [
@@ -52,7 +53,7 @@ class ReportIntakeWritesTest extends TestCase {
 			contact: ['name' => 'Opgegeven', 'email' => ' sanne@example.org ', 'extra' => 'nee'],
 			caseTypeRegister: 'zaaktypen',
 			caseTypeSchema: 'zaaktype'
-		);
+		));
 
 		$this->assertSame(['code' => 'CODE-1', 'reportId' => 'report-1'], $accepted);
 		$this->assertCount(3, $this->calls);
@@ -117,7 +118,7 @@ class ReportIntakeWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportWithoutContactWritesOnlyTheReport(): void {
-		$accepted = $this->intake()->accept(portal: 'gemeente-x', caseType: 'melding', report: ['email' => '   ']);
+		$accepted = $this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'melding', report: ['email' => '   ']));
 
 		$this->assertSame(['code' => 'CODE-1', 'reportId' => 'report-1'], $accepted);
 		$this->assertCount(1, $this->calls);
@@ -147,8 +148,8 @@ class ReportIntakeWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoPortalOrNoCodeWritesNothing(): void {
-		$this->assertNull($this->intake()->accept(portal: '', caseType: 'x', report: ['body' => 'b']));
-		$this->assertNull($this->intake(code: '')->accept(portal: 'p', caseType: 'x', report: ['body' => 'b']));
+		$this->assertNull($this->intake()->acceptSubmission(submission: new ReportSubmission(portal: '', caseType: 'x', report: ['body' => 'b'])));
+		$this->assertNull($this->intake(code: '')->acceptSubmission(submission: new ReportSubmission(portal: 'p', caseType: 'x', report: ['body' => 'b'])));
 		$this->assertSame([], $this->calls);
 
 	}//end testNoPortalOrNoCodeWritesNothing()
@@ -159,7 +160,7 @@ class ReportIntakeWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReportWriteStoresNoContact(): void {
-		$this->assertNull($this->intake(failing: ['portalReport'])->accept(portal: 'p', caseType: 'x', report: ['body' => 'b'], contact: ['email' => 'a@b.c']));
+		$this->assertNull($this->intake(failing: ['portalReport'])->acceptSubmission(submission: new ReportSubmission(portal: 'p', caseType: 'x', report: ['body' => 'b'], contact: ['email' => 'a@b.c'])));
 		$this->assertCount(1, $this->calls);
 
 	}//end testAFailedReportWriteStoresNoContact()
@@ -170,7 +171,7 @@ class ReportIntakeWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedContactWriteLeavesTheReportUnlinked(): void {
-		$accepted = $this->intake(failing: ['portalReporterContact'])->accept(portal: 'p', caseType: 'x', report: ['body' => 'b'], contact: ['email' => 'a@b.c']);
+		$accepted = $this->intake(failing: ['portalReporterContact'])->acceptSubmission(submission: new ReportSubmission(portal: 'p', caseType: 'x', report: ['body' => 'b'], contact: ['email' => 'a@b.c']));
 
 		$this->assertSame(['code' => 'CODE-1', 'reportId' => 'report-1'], $accepted);
 		$this->assertSame(['createObject', 'createObject'], array_column($this->calls, 'method'));
@@ -183,7 +184,7 @@ class ReportIntakeWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportWithoutAnIdGetsNoContact(): void {
-		$accepted = $this->intake(withoutId: true)->accept(portal: 'p', caseType: 'x', report: ['body' => 'b'], contact: ['email' => 'a@b.c']);
+		$accepted = $this->intake(withoutId: true)->acceptSubmission(submission: new ReportSubmission(portal: 'p', caseType: 'x', report: ['body' => 'b'], contact: ['email' => 'a@b.c']));
 
 		$this->assertSame(['code' => 'CODE-1', 'reportId' => ''], $accepted);
 		$this->assertCount(1, $this->calls);

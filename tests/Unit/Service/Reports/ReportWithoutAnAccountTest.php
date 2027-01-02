@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Reports;
 
+use OCA\Portaliq\Service\Reports\ReportSubmission;
 use DateTimeImmutable;
 use OCA\Portaliq\Event\PortalReportRevealedEvent;
 use OCA\Portaliq\Service\Reports\ReportIntakeService;
@@ -52,7 +53,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end setUp()
 
 	public function testAReportIsAcceptedWithNoAccountAndNoContactDetail(): void {
-		$accepted = $this->intake()->accept(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['subject' => 'Onveilige situatie', 'body' => 'Er wordt gewerkt zonder keuring.']);
+		$accepted = $this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['subject' => 'Onveilige situatie', 'body' => 'Er wordt gewerkt zonder keuring.']));
 
 		$this->assertIsArray($accepted);
 		$rows = $this->storedRows('portalReport');
@@ -64,7 +65,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end testAReportIsAcceptedWithNoAccountAndNoContactDetail()
 
 	public function testTheCodeIsReturnedOnceAndStoredOnlyAsAHash(): void {
-		$accepted = $this->intake()->accept(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']);
+		$accepted = $this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']));
 		$row = $this->storedRows('portalReport')[0];
 
 		$this->assertNotSame('', (string)$accepted['code']);
@@ -75,11 +76,11 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end testTheCodeIsReturnedOnceAndStoredOnlyAsAHash()
 
 	public function testNothingIdentifyingTheMachineIsStoredWithTheReport(): void {
-		$this->intake()->accept(
+		$this->intake()->acceptSubmission(submission: new ReportSubmission(
 			portal: 'gemeente-x',
 			caseType: 'misstandmelding',
 			report: ['body' => 'Melding.', 'ip' => '203.0.113.9', 'userAgent' => 'Firefox', 'address' => '203.0.113.9']
-		);
+		));
 		$row = $this->storedRows('portalReport')[0];
 
 		$this->assertSame([], $row['answers']);
@@ -88,12 +89,12 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end testNothingIdentifyingTheMachineIsStoredWithTheReport()
 
 	public function testWhatTheReporterGaveIsHeldApartAndIsNeverInAnAnswer(): void {
-		$this->intake()->accept(
+		$this->intake()->acceptSubmission(submission: new ReportSubmission(
 			portal: 'gemeente-x',
 			caseType: 'misstandmelding',
 			report: ['body' => 'Melding.'],
 			contact: ['name' => 'Sanne Bakker', 'email' => 'sanne@example.org']
-		);
+		));
 
 		$report = $this->storedRows('portalReport')[0];
 		$contact = $this->storedRows('portalReporterContact');
@@ -113,11 +114,11 @@ class ReportWithoutAnAccountTest extends TestCase {
 		// A reporting form that asks for an address puts it in the answers,
 		// and answers live on the report. The one place that can catch it is
 		// intake, so intake is where it is caught.
-		$this->intake()->accept(
+		$this->intake()->acceptSubmission(submission: new ReportSubmission(
 			portal: 'gemeente-x',
 			caseType: 'misstandmelding',
 			report: ['body' => 'Melding.', 'email' => 'sanne@example.org', 'afdeling' => 'Handhaving']
-		);
+		));
 
 		$report = $this->storedRows('portalReport')[0];
 		$this->assertSame(['afdeling' => 'Handhaving'], $report['answers']);
@@ -127,8 +128,8 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end testAContactFieldTheFormAskedForMovesOutOfTheReport()
 
 	public function testAListAndAnExportCarryNoIdentityEither(): void {
-		$this->intake()->accept(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['subject' => 'Een', 'body' => 'Melding.'], contact: ['email' => 'sanne@example.org']);
-		$this->intake()->accept(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['subject' => 'Twee', 'body' => 'Andere melding.']);
+		$this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['subject' => 'Een', 'body' => 'Melding.'], contact: ['email' => 'sanne@example.org']));
+		$this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['subject' => 'Twee', 'body' => 'Andere melding.']));
 
 		$exported = (new ReportProjection())->many($this->storedRows('portalReport'));
 
@@ -141,7 +142,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end testAListAndAnExportCarryNoIdentityEither()
 
 	public function testAValidCodeOpensTheThreadAndAWrongOneIsThrottled(): void {
-		$accepted = $this->intake()->accept(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']);
+		$accepted = $this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']));
 		$threads = $this->threads();
 
 		$opened = $threads->openByCode(code: (string)$accepted['code'], address: '203.0.113.9');
@@ -155,7 +156,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end testAValidCodeOpensTheThreadAndAWrongOneIsThrottled()
 
 	public function testAnInternalNoteNeverReachesTheReporter(): void {
-		$accepted = $this->intake()->accept(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']);
+		$accepted = $this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']));
 		$reportId = $this->storedRows('portalReport')[0]['uuid'];
 		$threads = $this->threads();
 
@@ -193,7 +194,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end testTheTermsComeFromTheDeclarationAndNeverFromAConstant()
 
 	public function testAnEmptyCodeOpensNothingAndIsThrottledOnlyWithAnAddress(): void {
-		$this->intake()->accept(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']);
+		$this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']));
 		$threads = $this->threads();
 
 		$this->assertNull($threads->openByCode(code: '', address: '203.0.113.9'));
@@ -205,7 +206,7 @@ class ReportWithoutAnAccountTest extends TestCase {
 	}//end testAnEmptyCodeOpensNothingAndIsThrottledOnlyWithAnAddress()
 
 	public function testAMessageWithoutAReportABodyOrAKnownAuthorIsNotWritten(): void {
-		$this->intake()->accept(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']);
+		$this->intake()->acceptSubmission(submission: new ReportSubmission(portal: 'gemeente-x', caseType: 'misstandmelding', report: ['body' => 'Melding.']));
 		$reportId = $this->storedRows('portalReport')[0]['uuid'];
 		$threads = $this->threads();
 
@@ -392,12 +393,12 @@ class ReportWithoutAnAccountTest extends TestCase {
 	 * @return array{0: RevealService, 1: array<string, mixed>, 2: array<string, mixed>, 3: array<string, mixed>}
 	 */
 	private function pendingRequest(): array {
-		$this->intake()->accept(
+		$this->intake()->acceptSubmission(submission: new ReportSubmission(
 			portal: 'gemeente-x',
 			caseType: 'misstandmelding',
 			report: ['body' => 'Melding.'],
 			contact: ['name' => 'Sanne Bakker', 'email' => 'sanne@example.org']
-		);
+		));
 		$report = $this->storedRows('portalReport')[0];
 
 		$reveals = $this->reveals();
