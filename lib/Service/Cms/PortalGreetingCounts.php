@@ -68,28 +68,46 @@ class PortalGreetingCounts {
 		$out  = [];
 		$seen = [];
 		foreach ($counts as $clause) {
-			$wording = $this->wording(value: $clause);
-			if ($wording === []) {
+			$one = $this->clauseOf(clause: $clause, seen: $seen);
+			if ($one === null) {
 				continue;
 			}
 
-			$count = ($clause['count'] ?? '');
-			if (in_array($count, self::COUNTS, true) === false || in_array($count, $seen, true) === true) {
-				continue;
-			}
-
-			$one    = ['count' => $count, ...$wording];
-			$labels = $this->labels(labels: ($clause['labels'] ?? null));
-			if ($labels !== []) {
-				$one['labels'] = $labels;
-			}
-
-			$seen[] = $count;
+			$seen[] = $one['count'];
 			$out[]  = $one;
 		}
 
 		return $out;
 	}//end project()
+
+	/**
+	 * One clause with its count, wording and labels; null when it has no wording, an unknown
+	 * count or a count already seen.
+	 *
+	 * @param mixed                $clause The clause as stored.
+	 * @param array<int, mixed>    $seen   The counts kept so far.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function clauseOf(mixed $clause, array $seen): ?array {
+		$wording = $this->wording(value: $clause);
+		if ($wording === []) {
+			return null;
+		}
+
+		$count = ($clause['count'] ?? '');
+		if (in_array($count, self::COUNTS, true) === false || in_array($count, $seen, true) === true) {
+			return null;
+		}
+
+		$one    = ['count' => $count, ...$wording];
+		$labels = $this->labels(labels: ($clause['labels'] ?? null));
+		if ($labels !== []) {
+			$one['labels'] = $labels;
+		}
+
+		return $one;
+	}//end clauseOf()
 
 	/**
 	 * The wording per language: keys are language tags, values `{one, other}`.

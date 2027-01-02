@@ -203,16 +203,25 @@ class PortalOverview {
 			return ['type' => $type];
 		}
 
-		if ($app === '') {
-			return null;
-		}
+		return $this->appHead(type: $type, app: $app, collection: $collection);
+	}//end head()
 
-		if (in_array($type, self::APP_BLOCKS, true) === false || $collection === '') {
+	/**
+	 * The head of an app block: an app block type, an app and a collection; else null.
+	 *
+	 * @param string $type       The block type.
+	 * @param string $app        The app id.
+	 * @param string $collection The collection.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private function appHead(string $type, string $app, string $collection): ?array {
+		if ($app === '' || $collection === '' || in_array($type, self::APP_BLOCKS, true) === false) {
 			return null;
 		}
 
 		return ['type' => $type, 'app' => $app, 'collection' => $collection];
-	}//end head()
+	}//end appHead()
 
 	/**
 	 * A block's display, place and limit, each only when valid.

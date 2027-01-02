@@ -140,8 +140,21 @@ class PortalBlockLayoutTabs {
 			return [];
 		}
 
-		$out = ['field' => $field, 'in' => $values, 'sentence' => $sentence];
-		foreach (['sentences' => 'sentences', 'otherwises' => 'otherwises'] as $key) {
+		$out = ['field' => $field, 'in' => $values, 'sentence' => $sentence, ...$this->clearWords(clear: $clear)];
+
+		return ['clear' => $out];
+	}//end clear()
+
+	/**
+	 * The optional words of a clear: labels per language and the text for the other case.
+	 *
+	 * @param array<string, mixed> $clear The clear as stored.
+	 *
+	 * @return array<string, mixed> Only the words that are usable.
+	 */
+	private function clearWords(array $clear): array {
+		$out = [];
+		foreach (['sentences', 'otherwises'] as $key) {
 			$labels = $this->labels(labels: ($clear[$key] ?? null));
 			if ($labels !== []) {
 				$out[$key] = $labels;
@@ -153,8 +166,8 @@ class PortalBlockLayoutTabs {
 			$out['otherwise'] = $otherwise;
 		}
 
-		return ['clear' => $out];
-	}//end clear()
+		return $out;
+	}//end clearWords()
 
 	/**
 	 * One tab: an id and a label, its labels per language, its values and its count tone; null without an id or a label.
