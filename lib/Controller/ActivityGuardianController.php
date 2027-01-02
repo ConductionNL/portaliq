@@ -117,7 +117,10 @@ class ActivityGuardianController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$result = $this->signups->signUp(subjectRef: $subjectRef, activityId: $id, childRef: $childRef, note: $note, acceptedStatement: $acceptedStatement);
+		$result = $this->signups->signUp(
+			subjectRef: $subjectRef,
+			signup: ['activityId' => $id, 'childRef' => $childRef, 'note' => $note, 'acceptedStatement' => $acceptedStatement]
+		);
 		if (isset($result['error']) === true) {
 			return new JSONResponse(['error' => $result['error']], self::REFUSAL_STATUS[$result['error']]);
 		}

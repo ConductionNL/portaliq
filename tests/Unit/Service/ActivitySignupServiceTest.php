@@ -170,9 +170,9 @@ class ActivitySignupServiceTest extends TestCase {
 		$store = $this->store($this->activity(['capacity' => 3]), $this->confirmed(2));
 		$service = $this->service($store);
 
-		$this->assertSame(['status' => 'confirmed'], $service->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars', 'Neemt een bord mee'));
-		$this->assertSame(['status' => 'waitlisted', 'position' => 1], $service->signUp('guardian-piet-bakker', 'activity-1', 'child-bakker-eva'));
-		$this->assertSame(['status' => 'waitlisted', 'position' => 2], $service->signUp('guardian-piet-bakker', 'activity-1', 'child-bakker-tim'));
+		$this->assertSame(['status' => 'confirmed'], $service->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars', 'note' => 'Neemt een bord mee']));
+		$this->assertSame(['status' => 'waitlisted', 'position' => 1], $service->signUp('guardian-piet-bakker', ['activityId' => 'activity-1', 'childRef' => 'child-bakker-eva']));
+		$this->assertSame(['status' => 'waitlisted', 'position' => 2], $service->signUp('guardian-piet-bakker', ['activityId' => 'activity-1', 'childRef' => 'child-bakker-tim']));
 
 		$lars = $store->where(ActivityStore::SIGNUP, 'childRef', 'child-devries-lars')[0];
 		$this->assertSame('activity-1', $lars['activityRef']);
@@ -181,7 +181,7 @@ class ActivitySignupServiceTest extends TestCase {
 		$this->assertSame('Neemt een bord mee', $lars['note']);
 
 		$noList = $this->store($this->activity(['capacity' => 2, 'waitlistEnabled' => false]), $this->confirmed(2));
-		$this->assertSame(['error' => ActivitySignupService::REASON_FULL], $this->service($noList)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_FULL], $this->service($noList)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
 		$this->assertSame([], $noList->saves);
 	}//end testAFullActivityWaitlistsInOrder()
 
@@ -195,13 +195,13 @@ class ActivitySignupServiceTest extends TestCase {
 		$store = $this->store($this->activity());
 		$service = $this->service($store);
 
-		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $service->signUp('guardian-anna-devries', 'activity-1', 'child-bakker-eva'));
-		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $service->signUp('guardian-noor-yilmaz', 'activity-1', 'child-yilmaz-can'));
-		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $service->signUp('guardian-anna-devries', 'no-such-activity', 'child-devries-lars'));
-		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $service->signUp('', 'activity-1', 'child-devries-lars'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $service->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-bakker-eva']));
+		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $service->signUp('guardian-noor-yilmaz', ['activityId' => 'activity-1', 'childRef' => 'child-yilmaz-can']));
+		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $service->signUp('guardian-anna-devries', ['activityId' => 'no-such-activity', 'childRef' => 'child-devries-lars']));
+		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $service->signUp('', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
 
 		$draft = $this->store($this->activity(['status' => 'draft']));
-		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $this->service($draft)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_NOT_FOUND], $this->service($draft)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
 		$this->assertSame([], $store->saves);
 		$this->assertSame([], $draft->saves);
 	}//end testAChildWhoIsNotTheGuardiansOwnIsRefused()
@@ -215,20 +215,20 @@ class ActivitySignupServiceTest extends TestCase {
 	 */
 	public function testClosedDuplicateAndUnreadableRefuseBeforeAnyWrite(): void {
 		$closed = $this->store($this->activity(['status' => 'closed']));
-		$this->assertSame(['error' => ActivitySignupService::REASON_CLOSED], $this->service($closed)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_CLOSED], $this->service($closed)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
 
 		$late = $this->store($this->activity(['signupDeadline' => gmdate('c', self::NOW - 60)]));
-		$this->assertSame(['error' => ActivitySignupService::REASON_CLOSED], $this->service($late)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_CLOSED], $this->service($late)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
 
 		$onTime = $this->store($this->activity(['signupDeadline' => gmdate('c', self::NOW + 60)]));
-		$this->assertSame(['status' => 'confirmed'], $this->service($onTime)->signUp('guardian-anna-devries', 'activity-schaakclub-najaar', 'child-devries-lars'));
+		$this->assertSame(['status' => 'confirmed'], $this->service($onTime)->signUp('guardian-anna-devries', ['activityId' => 'activity-schaakclub-najaar', 'childRef' => 'child-devries-lars']));
 
 		$twice = $this->store($this->activity(), [['id' => 's1', 'activityRef' => 'activity-schaakclub-najaar', 'childRef' => 'child-devries-lars', 'status' => 'waitlisted']]);
-		$this->assertSame(['error' => ActivitySignupService::REASON_DUPLICATE], $this->service($twice)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_DUPLICATE], $this->service($twice)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
 
 		$unreadable = $this->store($this->activity());
 		$unreadable->unreadable = [ActivityStore::SIGNUP];
-		$this->assertSame(['error' => ActivitySignupService::REASON_UNAVAILABLE], $this->service($unreadable)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_UNAVAILABLE], $this->service($unreadable)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
 
 		foreach ([$closed, $late, $twice, $unreadable] as $store) {
 			$this->assertSame([], $store->saves);
@@ -236,7 +236,7 @@ class ActivitySignupServiceTest extends TestCase {
 
 		$failing = $this->store($this->activity());
 		$failing->failSaves = true;
-		$this->assertSame(['error' => ActivitySignupService::REASON_UNAVAILABLE], $this->service($failing)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_UNAVAILABLE], $this->service($failing)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
 	}//end testClosedDuplicateAndUnreadableRefuseBeforeAnyWrite()
 
 	/**
@@ -306,19 +306,19 @@ class ActivitySignupServiceTest extends TestCase {
 		$store = $this->store($this->activity(['consentRequired' => true, 'consentStatement' => $text]));
 		$service = $this->service($store);
 
-		$this->assertSame(['error' => ActivitySignupService::REASON_CONSENT_REQUIRED], $service->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars'));
-		$this->assertSame(['error' => ActivitySignupService::REASON_CONSENT_REQUIRED], $service->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars', '', 'Mijn kind mag mee.'));
+		$this->assertSame(['error' => ActivitySignupService::REASON_CONSENT_REQUIRED], $service->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars']));
+		$this->assertSame(['error' => ActivitySignupService::REASON_CONSENT_REQUIRED], $service->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars', 'note' => '', 'acceptedStatement' => 'Mijn kind mag mee.']));
 		$this->assertSame([], $store->saves);
 
-		$this->assertSame(['status' => 'confirmed'], $service->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars', '', $text));
+		$this->assertSame(['status' => 'confirmed'], $service->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars', 'note' => '', 'acceptedStatement' => $text]));
 		$consent = $store->where(ActivityStore::SIGNUP, 'childRef', 'child-devries-lars')[0]['consent'];
 		$this->assertSame(['statement' => $text, 'grantedByRef' => 'guardian-anna-devries', 'grantedAt' => gmdate('c', self::NOW)], $consent);
 
 		$noText = $this->store($this->activity(['consentRequired' => true, 'consentStatement' => '']));
-		$this->assertSame(['error' => ActivitySignupService::REASON_CONSENT_REQUIRED], $this->service($noText)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars', '', ''));
+		$this->assertSame(['error' => ActivitySignupService::REASON_CONSENT_REQUIRED], $this->service($noText)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars', 'note' => '', 'acceptedStatement' => '']));
 
 		$free = $this->store($this->activity());
-		$this->service($free)->signUp('guardian-anna-devries', 'activity-1', 'child-devries-lars', '', 'ignored');
+		$this->service($free)->signUp('guardian-anna-devries', ['activityId' => 'activity-1', 'childRef' => 'child-devries-lars', 'note' => '', 'acceptedStatement' => 'ignored']);
 		$this->assertArrayNotHasKey('consent', $free->where(ActivityStore::SIGNUP, 'childRef', 'child-devries-lars')[0]);
 	}//end testConsentIsRequiredAndRecorded()
 }//end class

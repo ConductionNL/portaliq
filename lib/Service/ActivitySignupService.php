@@ -64,25 +64,32 @@ class ActivitySignupService implements ActivitySignupServiceInterface {
 	 * Sign one of the guardian's own children up.
 	 *
 	 * @param string $subjectRef The guardian's own subjectRef.
-	 * @param string $activityId The activity id or slug.
-	 * @param string $childRef The child.
-	 * @param string $note An optional note for the supervisor.
-	 * @param string $acceptedStatement The consent text the guardian agreed to; must equal the
-	 *                                  activity's current text when it needs consent.
+	 * @param array{activityId: string, childRef: string, note?: string, acceptedStatement?: string} $signup The activity id or slug, the child,
+	 *        an optional note for the supervisor and the consent text the guardian agreed to (must equal the
+	 *        activity's current text when it needs consent).
 	 *
 	 * @return array{status?: string, position?: int|null, error?: string}
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-guardian-must-be-able-to-sign-up-one-of-their-own-children-with-a-waiting-list-when-full
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-activity-must-be-able-to-require-a-guardians-consent-recorded-on-the-sign-up
 	 */
-	public function signUp(string $subjectRef, string $activityId, string $childRef, string $note = '', string $acceptedStatement = ''): array {
-		$checked = $this->checkedSignup(subjectRef: $subjectRef, activityId: $activityId, childRef: $childRef, acceptedStatement: $acceptedStatement);
+	public function signUp(string $subjectRef, array $signup): array {
+		$childRef = $signup['childRef'];
+		$checked = $this->checkedSignup(
+			subjectRef: $subjectRef,
+			activityId: $signup['activityId'],
+			childRef: $childRef,
+			acceptedStatement: ($signup['acceptedStatement'] ?? '')
+		);
 		if (is_string($checked) === true) {
 			return ['error' => $checked];
 		}
 
 		$status = $checked['status'];
-		$saved = $this->writeSignup(activity: $checked['activity'], subjectRef: $subjectRef, childRef: $childRef, note: $note, status: $status);
+		$saved = $this->writeSignup(
+			activity: $checked['activity'],
+			signup: ['subjectRef' => $subjectRef, 'childRef' => $childRef, 'note' => ($signup['note'] ?? ''), 'status' => $status]
+		);
 		if ($saved === null) {
 			return ['error' => self::REASON_UNAVAILABLE];
 		}
@@ -177,14 +184,13 @@ class ActivitySignupService implements ActivitySignupServiceInterface {
 	 * Write a new sign-up with the status the checks decided.
 	 *
 	 * @param array<string, mixed> $activity The activity row.
-	 * @param string $subjectRef The guardian's own subjectRef.
-	 * @param string $childRef The child.
-	 * @param string $note The note for the supervisor.
-	 * @param string $status Confirmed or waitlisted.
+	 * @param array{subjectRef: string, childRef: string, note: string, status: string} $signup The guardian's own subjectRef, the child,
+	 *        the note for the supervisor and the status (confirmed or waitlisted).
 	 *
 	 * @return array<string, mixed>|null The saved row, or null on failure.
 	 */
-	private function writeSignup(array $activity, string $subjectRef, string $childRef, string $note, string $status): ?array {
+	private function writeSignup(array $activity, array $signup): ?array {
+		['subjectRef' => $subjectRef, 'childRef' => $childRef, 'note' => $note, 'status' => $status] = $signup;
 		$now = $this->now();
 		$row = [
 			'activityRef' => $this->store->idOf(row: $activity),
