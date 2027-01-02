@@ -344,25 +344,6 @@ class GuardianAudienceFixtureReader implements GuardianAudienceFixtureReaderInte
 	}//end fixtureGuardiansMatching()
 
 	/**
-	 * The rows that normalise; the rest are left out.
-	 *
-	 * @param array $rows The raw rows.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function normalisedRows(array $rows): array {
-		$out = [];
-		foreach ($rows as $row) {
-			$normalised = $this->normalise(row: $row);
-			if ($normalised !== null) {
-				$out[] = $normalised;
-			}
-		}
-
-		return $out;
-	}//end normalisedRows()
-
-	/**
 	 * The guardians of the rows matching a target, and every guardian the rows name.
 	 *
 	 * @param array<int, array<string, mixed>>                                                         $rows   The normalised rows.
