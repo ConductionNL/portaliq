@@ -214,15 +214,50 @@ class TrafficRollup {
 	 * @spec openspec/specs/portal-traffic-experiments/spec.md#requirement-a-page-experiment-must-be-evaluated-per-session-against-its-goal
 	 */
 	private function outcomes(array $day): array {
-		$sessions        = $day['sessions'];
-		$options         = $day['options'];
-		$goalDefinitions = $this->definitions(options: $options, key: 'goals');
+		$goalDefinitions = $this->definitions(options: $day['options'], key: 'goals');
+
+		return array_merge(
+			$this->goalOutcomes(day: $day, goalDefinitions: $goalDefinitions),
+			$this->pageOutcomes(day: $day),
+			$this->experimentOutcomes(day: $day, goalDefinitions: $goalDefinitions),
+			$this->carriedOutcomes(day: $day)
+		);
+	}
+
+	/**
+	 * The goal, conversion, funnel and form rows of a day.
+	 *
+	 * @param array<string, mixed> $day             The day's sessions, options and totals.
+	 * @param array<int, mixed>    $goalDefinitions The portal's goals.
+	 *
+	 * @return array<string, mixed> The outcome fields.
+	 *
+	 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-goals-must-be-evaluated-from-the-portals-own-definitions
+	 */
+	private function goalOutcomes(array $day, array $goalDefinitions): array {
+		$sessions = $day['sessions'];
 
 		return [
 			'goals' => $this->goals->rows(goals: $goalDefinitions, sessions: $sessions),
 			'conversionRate' => $this->goals->conversionRate(goals: $goalDefinitions, sessions: $sessions),
-			'funnels' => $this->funnels->rows(funnels: $this->definitions(options: $options, key: 'funnels'), sessions: $sessions),
+			'funnels' => $this->funnels->rows(funnels: $this->definitions(options: $day['options'], key: 'funnels'), sessions: $sessions),
 			'forms' => $this->forms->rows(sessions: $sessions),
+		];
+	}
+
+	/**
+	 * The not-found paths and the errors of a day.
+	 *
+	 * @param array<string, mixed> $day The day's sessions, options and totals.
+	 *
+	 * @return array<string, mixed> The outcome fields.
+	 *
+	 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-goals-must-be-evaluated-from-the-portals-own-definitions
+	 */
+	private function pageOutcomes(array $day): array {
+		$sessions = $day['sessions'];
+
+		return [
 			'notFound' => $this->dimensions->perEvent(
 				sessions: $sessions,
 				name: 'page_not_found',
@@ -231,21 +266,49 @@ class TrafficRollup {
 				countKey: 'hits'
 			),
 			'errors' => $this->errors->rows(sessions: $sessions),
-			// Page experiments (portal-traffic-experiments): per variant the
-			// sessions and the conversions on the experiment's goal, and a
-			// winner only when the numbers earn one.
+		];
+	}
+
+	/**
+	 * Page experiments (portal-traffic-experiments): per variant the sessions
+	 * and the conversions on the experiment's goal, and a winner only when the
+	 * numbers earn one.
+	 *
+	 * @param array<string, mixed> $day             The day's sessions, options and totals.
+	 * @param array<int, mixed>    $goalDefinitions The portal's goals.
+	 *
+	 * @return array<string, mixed> The outcome fields.
+	 *
+	 * @spec openspec/specs/portal-traffic-experiments/spec.md#requirement-a-page-experiment-must-be-evaluated-per-session-against-its-goal
+	 */
+	private function experimentOutcomes(array $day, array $goalDefinitions): array {
+		return [
 			'experiments' => $this->experiments->rows(
-				experiments: $this->definitions(options: $options, key: 'experiments'),
-				sessions: $sessions,
+				experiments: $this->definitions(options: $day['options'], key: 'experiments'),
+				sessions: $day['sessions'],
 				goals: $goalDefinitions
 			),
-			// Heatmaps only while the switch is on: an event that arrived
-			// under a switch since turned off is not drawn.
-			'heatmaps' => $this->heatmapRows(sessions: $sessions, options: $options),
-			// Null, not {}, when nothing was carried: the object store
-			// refuses an empty object for a typed property and clears it
-			// on null.
-			'customDimensions' => $this->customDimensions(sessions: $sessions, options: $options),
+		];
+	}
+
+	/**
+	 * The heatmaps, the custom dimensions and the email counts of a day.
+	 *
+	 * Heatmaps only while the switch is on: an event that arrived under a
+	 * switch since turned off is not drawn. Custom dimensions are null, not {},
+	 * when nothing was carried: the object store refuses an empty object for a
+	 * typed property and clears it on null.
+	 *
+	 * @param array<string, mixed> $day The day's sessions, options and totals.
+	 *
+	 * @return array<string, mixed> The outcome fields.
+	 *
+	 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-goals-must-be-evaluated-from-the-portals-own-definitions
+	 */
+	private function carriedOutcomes(array $day): array {
+		return [
+			'heatmaps' => $this->heatmapRows(sessions: $day['sessions'], options: $day['options']),
+			'customDimensions' => $this->customDimensions(sessions: $day['sessions'], options: $day['options']),
 			'emails' => [
 				'opens' => (int)($day['totals']['events']['email_open'] ?? 0),
 				'clicks' => (int)($day['totals']['events']['email_click'] ?? 0),
