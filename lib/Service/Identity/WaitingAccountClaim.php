@@ -83,7 +83,7 @@ class WaitingAccountClaim {
 	 * invites again: a secret that worked twice would be worse.
 	 *
 	 * @param array<string, mixed> $account The caller's account.
-	 * @param array{waitingId: string, secret: string, moment: DateTimeImmutable, lookup: PortalAccountLookup, subject: array<string, mixed>} $attempt The
+	 * @param array{waitingId: string, secret: string, moment: DateTimeImmutable, lookup: PortalAccountLookup, subject: array} $attempt The
 	 *        waiting account the secret opened a moment ago, the secret, the moment, the account finder and the session.
 	 *
 	 * @return string CLAIMED, NOT_VALID or CONFLICT.
