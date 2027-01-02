@@ -23,7 +23,7 @@ class SiteHeadEdgeTest extends TestCase {
 
 	private function head(array $page): SiteHead {
 		$reader = $this->getMockBuilder(CmsReader::class)->disableOriginalConstructor()->onlyMethods(['page'])->getMock();
-		$reader->expects($this->once())->method('page')->with('gemeente', '/contact', 'nl', 'anonymous')->willReturn($page);
+		$reader->expects($this->once())->method('page')->with('gemeente', ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous', 'defaultLocale' => ''])->willReturn($page);
 
 		return new SiteHead($reader);
 	}

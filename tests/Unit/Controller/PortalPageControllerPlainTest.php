@@ -266,10 +266,10 @@ class PortalPageControllerPlainTest extends TestCase {
 
 		$reader = $this->getMockBuilder(CmsReader::class)->disableOriginalConstructor()->onlyMethods(['page', 'menus'])->getMock();
 		$reader->method('page')->willReturnCallback(
-			function (string $portal, string $route, string $locale, string $audience): ?array {
-				$this->audiences[] = $audience;
+			function (string $portal, array $read): ?array {
+				$this->audiences[] = $read['audience'];
 
-				return ($this->pages[$route] ?? null);
+				return ($this->pages[$read['route']] ?? null);
 			}
 		);
 		$reader->method('menus')->willReturnCallback(

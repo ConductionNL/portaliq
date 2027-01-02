@@ -200,7 +200,7 @@ class CmsReaderTest extends TestCase {
 		$this->assertSame([], $this->reader->menus('', 'nl', 'anonymous'));
 		$this->assertSame([], $this->reader->pages('', 'nl', 'anonymous'));
 		$this->assertSame([], $this->reader->glossary('', 'nl', 'anonymous'));
-		$this->assertNull($this->reader->page('', '/', 'nl', 'anonymous'));
+		$this->assertNull($this->reader->page(portal: '', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']));
 	}//end testAnUnscopedReadReturnsNothing()
 
 
@@ -258,7 +258,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page('open-tilburg', '/', 'nl', 'anonymous');
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$encoded = json_encode($page);
 
 		$this->assertStringNotContainsString(
@@ -362,7 +362,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page('zuiddrecht', '/woo-verzoek', 'nl', 'anonymous');
+		$page = $this->reader->page(portal: 'zuiddrecht', read: ['route' => '/woo-verzoek', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(
 			['phone' => '14 021', 'email' => 'woo@zuiddrecht.example'],
@@ -383,7 +383,7 @@ class CmsReaderTest extends TestCase {
 		$this->cache->method('get')->willReturn(null);
 		$this->withRows($this->pageAndBlockRows(status: 'published', organisation: 'gemeente-voorbeeld'));
 
-		$page = $this->reader->page('inwoners', '/', 'nl', 'anonymous', 'gemeente-voorbeeld');
+		$page = $this->reader->page(portal: 'inwoners', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous', 'organisation' => 'gemeente-voorbeeld']);
 		$placement = $page['body']['widgets'][0];
 
 		$this->assertSame('sharedBlock', $placement['widgetKey']);
@@ -406,10 +406,10 @@ class CmsReaderTest extends TestCase {
 	public function testForeignBlockExpandsToNothing(): void {
 		$this->cache->method('get')->willReturn(null);
 		$this->withRows($this->pageAndBlockRows(status: 'published', organisation: 'gemeente-voorbeeld'));
-		$foreign = $this->reader->page('noord', '/', 'nl', 'anonymous', 'gemeente-noord')['body']['widgets'][0]['props'];
+		$foreign = $this->reader->page(portal: 'noord', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous', 'organisation' => 'gemeente-noord'])['body']['widgets'][0]['props'];
 
 		$this->withRows(array_slice($this->pageAndBlockRows(status: 'published', organisation: 'gemeente-noord'), 0, 1));
-		$missing = $this->reader->page('noord', '/', 'nl', 'anonymous', 'gemeente-noord')['body']['widgets'][0]['props'];
+		$missing = $this->reader->page(portal: 'noord', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous', 'organisation' => 'gemeente-noord'])['body']['widgets'][0]['props'];
 
 		$this->assertSame(['block' => 'blk-1', 'widgets' => [], 'unavailable' => true], $foreign);
 		$this->assertSame($missing, $foreign, 'a foreign block and a missing one answer the same');
@@ -426,13 +426,13 @@ class CmsReaderTest extends TestCase {
 	public function testUnpublishedBlockExpandsToNothing(): void {
 		$this->cache->method('get')->willReturn(null);
 		$this->withRows($this->pageAndBlockRows(status: 'draft', organisation: 'gemeente-voorbeeld'));
-		$draft = $this->reader->page('inwoners', '/', 'nl', 'anonymous', 'gemeente-voorbeeld')['body']['widgets'][0]['props'];
+		$draft = $this->reader->page(portal: 'inwoners', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous', 'organisation' => 'gemeente-voorbeeld'])['body']['widgets'][0]['props'];
 		$this->assertTrue($draft['unavailable']);
 		$this->assertSame([], $draft['widgets']);
 		$this->assertStringNotContainsString('Open van negen', json_encode($draft));
 
 		$this->withRows($this->pageAndBlockRows(status: 'published', organisation: 'gemeente-voorbeeld'));
-		$this->assertTrue($this->reader->page('inwoners', '/', 'nl', 'anonymous')['body']['widgets'][0]['props']['unavailable']);
+		$this->assertTrue($this->reader->page(portal: 'inwoners', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous'])['body']['widgets'][0]['props']['unavailable']);
 	}//end testUnpublishedBlockExpandsToNothing()
 
 
@@ -689,7 +689,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page(portal: 'open-tilburg', route: '/afval', locale: 'nl', audience: 'anonymous');
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/afval', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(
 			['title' => 'Afval en recycling', 'description' => 'Wanneer de container wordt geleegd.', 'noindex' => true, 'image' => 'https://example.nl/afval.jpg'],
@@ -705,7 +705,7 @@ class CmsReaderTest extends TestCase {
 	public function testAPageWithoutSearchFieldsServesEmptyOnes(): void {
 		$this->withRows([['title' => 'Kaal', 'route' => '/kaal', 'body' => ['type' => 'markdown', 'markdown' => '']]]);
 
-		$page = $this->reader->page(portal: 'open-tilburg', route: '/kaal', locale: 'nl', audience: 'anonymous');
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/kaal', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(['title' => '', 'description' => '', 'noindex' => false, 'image' => ''], $page['seo']);
 	}//end testAPageWithoutSearchFieldsServesEmptyOnes()
@@ -730,12 +730,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page(
-			portal: 'open-tilburg',
-			route: '/over-ons',
-			locale: 'nl',
-			audience: 'anonymous'
-		);
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame('markdown', $page['body']['type']);
 		$this->assertSame($markdown, $page['body']['markdown']);
@@ -790,12 +785,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page(
-			portal: 'open-tilburg',
-			route: '/',
-			locale: 'nl',
-			audience: 'anonymous'
-		);
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(['a', 'b', 'c'], array_column($page['body']['widgets'], 'id'));
 	}//end testGridWidgetsAreOrderedByRowThenColumn()
@@ -829,7 +819,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page(portal: 'open-tilburg', route: '/', locale: 'nl', audience: 'anonymous');
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(['hero', 'intro', 'typo'], array_column($page['body']['widgets'], 'id'), 'body.widgets is unchanged');
 		$this->assertSame(['hero', 'main'], array_keys($page['body']['regions']));
@@ -856,8 +846,8 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$home = $this->reader->page(portal: 'open-tilburg', route: '/', locale: 'nl', audience: 'anonymous');
-		$over = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+		$home = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']);
+		$over = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(expected: ['width' => 340, 'gap' => 56], actual: $home['body']['aside']);
 		$this->assertArrayNotHasKey(key: 'aside', array: $over['body'], message: 'an aside without a width is not served');
@@ -879,8 +869,8 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$home = $this->reader->page(portal: 'open-tilburg', route: '/', locale: 'nl', audience: 'anonymous');
-		$over = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+		$home = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']);
+		$over = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(expected: 40, actual: $home['body']['columnGap']);
 		$this->assertArrayNotHasKey(key: 'columnGap', array: $over['body'], message: 'a gap that is no number is not served');
@@ -902,8 +892,8 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$home = $this->reader->page(portal: 'open-tilburg', route: '/', locale: 'nl', audience: 'anonymous');
-		$over = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+		$home = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']);
+		$over = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(expected: [['from' => 0, 'to' => 4, 'tone' => 'primary-light']], actual: $home['body']['bands']);
 		$this->assertArrayNotHasKey(key: 'bands', array: $over['body']);
@@ -934,8 +924,8 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$service = $this->reader->page(portal: 'open-tilburg', route: '/verhuizing-doorgeven', locale: 'nl', audience: 'anonymous');
-		$over    = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+		$service = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/verhuizing-doorgeven', 'locale' => 'nl', 'audience' => 'anonymous']);
+		$over    = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(
 			expected: [['label' => 'Alle diensten', 'route' => '/diensten'], ['label' => 'Wonen en verhuizen', 'route' => '/diensten']],
@@ -959,7 +949,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page(portal: 'open-tilburg', route: '/diep', locale: 'nl', audience: 'anonymous');
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/diep', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(
 			expected: ['/stap-1', '/stap-2', '/stap-3', '/stap-4', '/stap-5'],
@@ -981,10 +971,10 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$grid = $this->reader->page(portal: 'open-tilburg', route: '/leeg', locale: 'nl', audience: 'anonymous');
+		$grid = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/leeg', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$this->assertSame('{}', json_encode($grid['body']['regions']));
 
-		$markdown = $this->reader->page(portal: 'open-tilburg', route: '/tekst', locale: 'nl', audience: 'anonymous');
+		$markdown = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/tekst', 'locale' => 'nl', 'audience' => 'anonymous']);
 		$this->assertSame(['hero'], $markdown['body']['clearedRegions']);
 	}//end testEmptyRegionsStayAnObject()
 
@@ -1010,12 +1000,7 @@ class CmsReaderTest extends TestCase {
 		);
 
 		$this->assertNull(
-			$this->reader->page(
-				portal: 'open-tilburg',
-				route: '/over-ons',
-				locale: 'nl',
-				audience: 'anonymous'
-			)
+			$this->reader->page(portal: 'open-tilburg', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous'])
 		);
 	}//end testANonMatchingRouteReturnsNull()
 
@@ -1079,8 +1064,8 @@ class CmsReaderTest extends TestCase {
 	public function testEachLocaleGetsItsOwnPageAtTheSameRoute(): void {
 		$this->withRows($this->overOnsInTwoLanguages());
 
-		$nl = $this->reader->page(portal: 'open-tilburg', route: '/over-ons', locale: 'nl', audience: 'anonymous', defaultLocale: 'nl');
-		$en = $this->reader->page(portal: 'open-tilburg', route: '/over-ons', locale: 'en', audience: 'anonymous', defaultLocale: 'nl');
+		$nl = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous', 'defaultLocale' => 'nl']);
+		$en = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over-ons', 'locale' => 'en', 'audience' => 'anonymous', 'defaultLocale' => 'nl']);
 
 		$this->assertSame('Over ons', $nl['title']);
 		$this->assertSame('nl', $nl['locale']);
@@ -1103,7 +1088,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page(portal: 'open-tilburg', route: '/over-ons', locale: 'fr', audience: 'anonymous', defaultLocale: 'nl');
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over-ons', 'locale' => 'fr', 'audience' => 'anonymous', 'defaultLocale' => 'nl']);
 
 		$this->assertSame('Over ons', $page['title']);
 	}//end testAnUntranslatedLocaleIsServedThePortalsDefault()
@@ -1124,8 +1109,8 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$nl = $this->reader->page(portal: 'open-tilburg', route: '/contact', locale: 'nl', audience: 'anonymous', defaultLocale: 'nl');
-		$en = $this->reader->page(portal: 'open-tilburg', route: '/contact', locale: 'en', audience: 'anonymous', defaultLocale: 'nl');
+		$nl = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/contact', 'locale' => 'nl', 'audience' => 'anonymous', 'defaultLocale' => 'nl']);
+		$en = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/contact', 'locale' => 'en', 'audience' => 'anonymous', 'defaultLocale' => 'nl']);
 
 		$this->assertSame('Contact', $nl['title']);
 		$this->assertSame('Contact (EN)', $en['title']);
@@ -1141,7 +1126,7 @@ class CmsReaderTest extends TestCase {
 	public function testAPageOnlyInAnotherLanguageIsNotHidden(): void {
 		$this->withRows([['title' => 'About us', 'route' => '/over-ons', 'locale' => 'en', 'body' => ['type' => 'markdown']]]);
 
-		$page = $this->reader->page(portal: 'open-tilburg', route: '/over-ons', locale: 'nl', audience: 'anonymous', defaultLocale: 'nl');
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous', 'defaultLocale' => 'nl']);
 
 		$this->assertSame('About us', $page['title']);
 	}//end testAPageOnlyInAnotherLanguageIsNotHidden()
@@ -1163,8 +1148,8 @@ class CmsReaderTest extends TestCase {
 			}
 		);
 
-		$this->reader->page(portal: 'open-tilburg', route: '/over-ons', locale: 'nl', audience: 'anonymous', defaultLocale: 'nl');
-		$this->reader->page(portal: 'open-tilburg', route: '/over-ons', locale: 'en', audience: 'anonymous', defaultLocale: 'nl');
+		$this->reader->page(portal: 'open-tilburg', read: ['route' => '/over-ons', 'locale' => 'nl', 'audience' => 'anonymous', 'defaultLocale' => 'nl']);
+		$this->reader->page(portal: 'open-tilburg', read: ['route' => '/over-ons', 'locale' => 'en', 'audience' => 'anonymous', 'defaultLocale' => 'nl']);
 
 		$this->assertSame('Over ons', $stored['open-tilburg|page|/over-ons|nl|anonymous']['title']);
 		$this->assertSame('About us', $stored['open-tilburg|page|/over-ons|en|anonymous']['title']);
@@ -1309,12 +1294,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$page = $this->reader->page(
-			portal: 'open-tilburg',
-			route: '/',
-			locale: 'nl',
-			audience: 'anonymous'
-		);
+		$page = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$widget = $page['body']['widgets'][0];
 
@@ -1389,12 +1369,7 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$widget = $this->reader->page(
-			portal: 'open-tilburg',
-			route: '/',
-			locale: 'nl',
-			audience: 'anonymous'
-		)['body']['widgets'][0];
+		$widget = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous'])['body']['widgets'][0];
 
 		$this->assertSame('smuggled', $widget['id']);
 		$this->assertSame('markdown', $widget['widgetKey']);
@@ -1431,8 +1406,8 @@ class CmsReaderTest extends TestCase {
 			]
 		);
 
-		$grid     = $this->reader->page(portal: 'open-tilburg', route: '/', locale: 'nl', audience: 'anonymous');
-		$markdown = $this->reader->page(portal: 'open-tilburg', route: '/tekst', locale: 'nl', audience: 'anonymous');
+		$grid     = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/', 'locale' => 'nl', 'audience' => 'anonymous']);
+		$markdown = $this->reader->page(portal: 'open-tilburg', read: ['route' => '/tekst', 'locale' => 'nl', 'audience' => 'anonymous']);
 
 		$this->assertSame(self::GRID_PAGE, json_encode($grid));
 		$this->assertSame(self::MARKDOWN_PAGE, json_encode($markdown));
