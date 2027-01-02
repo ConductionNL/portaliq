@@ -26,7 +26,7 @@ class PortalAccountServiceTest extends TestCase {
 	public function testANewIdentityMintsAFreshSubjectRefWhenNoOverrideIsGiven(): void {
 		[$service] = $this->serviceWithStore();
 
-		$account = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-1', organisation: 'gemeente-x', audience: 'supplier');
+		$account = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'supplier']);
 
 		$this->assertNotNull($account);
 		$this->assertTrue($account['isNew']);
@@ -51,7 +51,7 @@ class PortalAccountServiceTest extends TestCase {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('minted-1');
 
-		$account = (new PortalAccountService($reader, $writer, $random))->findOrCreate(identityType: 'digid', identityRef: 'bsn-1', organisation: 'gemeente-x', audience: 'client');
+		$account = (new PortalAccountService($reader, $writer, $random))->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-1', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
 
 		$this->assertSame(['subjectRef' => 'minted-1', 'isNew' => true, 'audience' => 'client'], $account);
 		$this->assertSame(['portaliq', 'portalAccount', '', '', 'gemeente-x'], array_slice($written, 0, 5));
@@ -138,7 +138,7 @@ class PortalAccountServiceTest extends TestCase {
 	public function testANewIdentityUsesAValidatedClaimOverrideWhenGiven(): void {
 		[$service] = $this->serviceWithStore();
 
-		$account = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-1', organisation: 'gemeente-x', audience: 'supplier', subjectRefOverride: 'claim-derived-ref-1');
+		$account = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'supplier', 'subjectRefOverride' => 'claim-derived-ref-1']);
 
 		$this->assertSame('claim-derived-ref-1', $account['subjectRef']);
 		$this->assertTrue($account['isNew']);
@@ -148,8 +148,8 @@ class PortalAccountServiceTest extends TestCase {
 	public function testAReturningIdentityReusesItsOwnExistingSubjectRefRegardlessOfAnyOverride(): void {
 		[$service] = $this->serviceWithStore();
 
-		$first = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-pseudonym-1', organisation: 'gemeente-x', audience: 'client');
-		$second = $service->findOrCreate(identityType: 'digid', identityRef: 'bsn-pseudonym-1', organisation: 'gemeente-x', audience: 'client', subjectRefOverride: 'a-different-claim-value');
+		$first = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-pseudonym-1', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
+		$second = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'bsn-pseudonym-1', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client', 'subjectRefOverride' => 'a-different-claim-value']);
 
 		$this->assertSame($first['subjectRef'], $second['subjectRef']);
 		$this->assertFalse($second['isNew']);
@@ -165,8 +165,8 @@ class PortalAccountServiceTest extends TestCase {
 	public function testAReturningIdentityKeepsItsOwnAudience(): void {
 		[$service] = $this->serviceWithStore();
 
-		$first  = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-7', organisation: 'gemeente-x', audience: 'employer');
-		$second = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-7', organisation: 'gemeente-x', audience: 'supplier');
+		$first  = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-7', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'employer']);
+		$second = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-7', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'supplier']);
 
 		$this->assertSame('employer', $first['audience']);
 		$this->assertSame('employer', $second['audience']);
@@ -182,7 +182,7 @@ class PortalAccountServiceTest extends TestCase {
 	public function testANewIdentityTakesTheProposedAudience(): void {
 		[$service] = $this->serviceWithStore();
 
-		$account = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-8', organisation: 'gemeente-x', audience: 'supplier');
+		$account = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-8', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'supplier']);
 
 		$this->assertSame('supplier', $account['audience']);
 
@@ -191,8 +191,8 @@ class PortalAccountServiceTest extends TestCase {
 	public function testDifferentOrganisationsGetDistinctAccountsForTheSameIdentityRef(): void {
 		[$service] = $this->serviceWithStore();
 
-		$orgA = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-shared', organisation: 'gemeente-a', audience: 'supplier');
-		$orgB = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'kvk-shared', organisation: 'gemeente-b', audience: 'supplier');
+		$orgA = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-shared', 'organisation' => 'gemeente-a'], proposal: ['audience' => 'supplier']);
+		$orgB = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'kvk-shared', 'organisation' => 'gemeente-b'], proposal: ['audience' => 'supplier']);
 
 		$this->assertNotSame($orgA['subjectRef'], $orgB['subjectRef']);
 
@@ -201,8 +201,8 @@ class PortalAccountServiceTest extends TestCase {
 	public function testDifferentIdentityTypesGetDistinctAccountsForTheSameIdentityRefValue(): void {
 		[$service] = $this->serviceWithStore();
 
-		$digid = $service->findOrCreate(identityType: 'digid', identityRef: 'shared-value', organisation: 'gemeente-x', audience: 'client');
-		$eherkenning = $service->findOrCreate(identityType: 'eherkenning', identityRef: 'shared-value', organisation: 'gemeente-x', audience: 'supplier');
+		$digid = $service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'shared-value', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'client']);
+		$eherkenning = $service->findOrCreate(identity: ['identityType' => 'eherkenning', 'identityRef' => 'shared-value', 'organisation' => 'gemeente-x'], proposal: ['audience' => 'supplier']);
 
 		$this->assertNotSame($digid['subjectRef'], $eherkenning['subjectRef']);
 
@@ -211,9 +211,9 @@ class PortalAccountServiceTest extends TestCase {
 	public function testMissingRequiredFieldsFailsClosed(): void {
 		[$service] = $this->serviceWithStore();
 
-		$this->assertNull($service->findOrCreate(identityType: '', identityRef: 'x', organisation: 'o', audience: 'supplier'));
-		$this->assertNull($service->findOrCreate(identityType: 'digid', identityRef: '', organisation: 'o', audience: 'supplier'));
-		$this->assertNull($service->findOrCreate(identityType: 'digid', identityRef: 'x', organisation: '', audience: 'supplier'));
+		$this->assertNull($service->findOrCreate(identity: ['identityType' => '', 'identityRef' => 'x', 'organisation' => 'o'], proposal: ['audience' => 'supplier']));
+		$this->assertNull($service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => '', 'organisation' => 'o'], proposal: ['audience' => 'supplier']));
+		$this->assertNull($service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'x', 'organisation' => ''], proposal: ['audience' => 'supplier']));
 
 	}//end testMissingRequiredFieldsFailsClosed()
 
@@ -229,7 +229,7 @@ class PortalAccountServiceTest extends TestCase {
 
 		$service = new PortalAccountService($reader, $writer, $random);
 
-		$this->assertNull($service->findOrCreate(identityType: 'digid', identityRef: 'x', organisation: 'o', audience: 'client'));
+		$this->assertNull($service->findOrCreate(identity: ['identityType' => 'digid', 'identityRef' => 'x', 'organisation' => 'o'], proposal: ['audience' => 'client']));
 
 	}//end testAnOpenRegisterWriteFailureFailsClosed()
 

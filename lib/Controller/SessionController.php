@@ -716,12 +716,12 @@ class SessionController extends Controller {
 	 */
 	private function oidcLoginAccount(OidcLoginRun $run): ?array {
 		return $this->accounts->findOrCreate(
-			identityType: $run->mapped['identityType'],
-			identityRef: $run->mapped['identityRef'],
-			organisation: $run->pending['org'],
-			audience: $run->mapped['audience'],
-			subjectRefOverride: $run->mapped['subjectRef'],
-			verifiedEmail: $this->rules()->verifiedEmail(claims: $run->claims)
+			identity: ['identityType' => $run->mapped['identityType'], 'identityRef' => $run->mapped['identityRef'], 'organisation' => $run->pending['org']],
+			proposal: [
+				'audience' => $run->mapped['audience'],
+				'subjectRefOverride' => $run->mapped['subjectRef'],
+				'verifiedEmail' => $this->rules()->verifiedEmail(claims: $run->claims),
+			]
 		);
 	}//end oidcLoginAccount()
 
