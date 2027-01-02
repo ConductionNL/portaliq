@@ -58,6 +58,20 @@ class PlainSiteSearch {
 	public const PUBLICATIONS_ENDPOINT = '/index.php/apps/portaliq/portal/api/site/publications';
 
 	/**
+	 * The word a row's kind is shown with, as a key of the catalogue.
+	 *
+	 * @var array<string, string>
+	 */
+	private const KINDS = ['page' => 'Page', 'news' => 'News', 'subject' => 'Subject', 'product' => 'Product', 'publication' => 'Publication'];
+
+	/**
+	 * The paging the template asks for; the site search has one page.
+	 *
+	 * @var array<string, string>
+	 */
+	private const NO_PAGING = ['previous' => '', 'next' => '', 'previousLabel' => '', 'nextLabel' => '', 'pageText' => ''];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PlainSiteSearchReader  $reader  The three public reads.
@@ -75,69 +89,108 @@ class PlainSiteSearch {
 	 * The search block of one widget.
 	 *
 	 * @param array<string, mixed> $props   The widget's props.
-	 * @param string               $route   The route of the page it is on.
-	 * @param string               $query   The request's `_search`.
-	 * @param PlainAddress         $address The page's addresses.
+	 * @param PlainContext         $context The request: the page's route, the term and the addresses.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
 	 */
-	public function build(array $props, string $route, string $query, PlainAddress $address): array {
-		$query = trim($query);
-		$block = $this->frame(props: $props, route: $route, query: $query, address: $address);
-		if ($query === '') {
+	public function build(array $props, PlainContext $context): array {
+		$term  = trim($context->query);
+		$block = $this->form(props: $props, context: $context);
+		if ($term === '') {
 			return $block + $this->listing(rows: [], failed: []);
 		}
 
-		$endpoints = [
-			'content'      => $this->endpoint(props: $props, key: 'contentEndpoint', fallback: $this->contentEndpoint(address: $address)),
-			'subjects'     => $this->endpoint(props: $props, key: 'subjectsEndpoint', fallback: self::SUBJECTS_ENDPOINT),
-			'publications' => $this->endpoint(props: $props, key: 'publicationsEndpoint', fallback: self::PUBLICATIONS_ENDPOINT),
-		];
-		$named     = array_filter($endpoints, fn (string $endpoint): bool => $endpoint !== '');
-		$read      = $this->reader->read(endpoints: $named, term: $query);
+		$read = $this->reader->read(endpoints: $this->endpoints(props: $props, context: $context), term: $term);
 		if ($read['answers'] === []) {
 			return $block + $this->unavailable();
 		}
 
 		$rows = $this->results->merge(answers: $read['answers'], options: $props);
 
-		return $block + $this->listing(rows: $this->rows(merged: $rows, address: $address, query: $query), failed: $read['failed']);
+		return $block + $this->listing(rows: $this->rows(merged: $rows, context: $context), failed: $read['failed']);
 	}//end build()
+
+	/**
+	 * The endpoint of each read that the props do not leave out.
+	 *
+	 * A prop that is an empty string, or not a string, leaves that read out.
+	 *
+	 * @param array<string, mixed> $props   The widget's props.
+	 * @param PlainContext         $context The request.
+	 *
+	 * @return array<string, string>
+	 */
+	private function endpoints(array $props, PlainContext $context): array {
+		$props += [
+			'contentEndpoint'      => $this->contentEndpoint(slug: $context->address->portalSlug()),
+			'subjectsEndpoint'     => self::SUBJECTS_ENDPOINT,
+			'publicationsEndpoint' => self::PUBLICATIONS_ENDPOINT,
+		];
+		$named = [
+			'content'      => $props['contentEndpoint'],
+			'subjects'     => $props['subjectsEndpoint'],
+			'publications' => $props['publicationsEndpoint'],
+		];
+
+		return array_filter(array_map(fn (mixed $endpoint): string => PlainProps::string(value: $endpoint, fallback: ''), $named));
+	}//end endpoints()
 
 	/**
 	 * The form half of the block: what it shows whether or not the reads work.
 	 *
 	 * @param array<string, mixed> $props   The widget's props.
-	 * @param string               $route   The page's route.
-	 * @param string               $query   The term.
-	 * @param PlainAddress         $address The page's addresses.
+	 * @param PlainContext         $context The request.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function frame(array $props, string $route, string $query, PlainAddress $address): array {
-		$extra = [];
-		if ($query !== '') {
-			$extra['_search'] = $query;
-		}
+	private function form(array $props, PlainContext $context): array {
+		$address = $context->address;
 
 		return [
-			'kind'      => 'search',
-			'title'     => $this->string(value: $props['heading'] ?? null, fallback: ''),
-			'action'    => $address->plainBase(),
-			'route'     => '/'.trim($route, '/'),
-			'portal'    => $address->portalSlug(),
-			'label'     => $this->string(value: $props['inputLabel'] ?? null, fallback: $this->l10n->t('Search term')),
-			'submit'    => $this->string(value: $props['submitLabel'] ?? null, fallback: $this->l10n->t('Search')),
-			'query'     => $query,
-			'fullUrl'   => $address->full(route: $route, extra: $extra),
-			'fullLabel' => $this->l10n->t('Open the full page'),
-		];
-	}//end frame()
+			'kind'   => 'search',
+			'title'  => PlainProps::string(value: $props['heading'] ?? null, fallback: ''),
+			'action' => $address->plainBase(),
+			'route'  => '/'.trim($context->route, '/'),
+			'portal' => $address->portalSlug(),
+			'query'  => trim($context->query),
+		] + $this->formWords(props: $props) + ['fullUrl' => $this->fullUrl(context: $context)];
+	}//end form()
 
 	/**
-	 * The counts, the notice and the rows once at least one read answered.
+	 * The words of the form: the field label, the button and the link to the full page.
+	 *
+	 * @param array<string, mixed> $props The widget's props.
+	 *
+	 * @return array<string, string>
+	 */
+	private function formWords(array $props): array {
+		return [
+			'label'     => PlainProps::string(value: $props['inputLabel'] ?? null, fallback: $this->l10n->t('Search term')),
+			'submit'    => PlainProps::string(value: $props['submitLabel'] ?? null, fallback: $this->l10n->t('Search')),
+			'fullLabel' => $this->l10n->t('Open the full page'),
+		];
+	}//end formWords()
+
+	/**
+	 * The address of the full page, carrying the term.
+	 *
+	 * @param PlainContext $context The request.
+	 *
+	 * @return string
+	 */
+	private function fullUrl(PlainContext $context): string {
+		$extra = [];
+		if (trim($context->query) !== '') {
+			$extra['_search'] = trim($context->query);
+		}
+
+		return $context->address->full(route: $context->route, extra: $extra);
+	}//end fullUrl()
+
+	/**
+	 * The counts, the notices and the rows once at least one read answered.
 	 *
 	 * @param array<int, array<string, string>> $rows   The rows as the page shows them.
 	 * @param array<int, string>                $failed The sources that could not be read.
@@ -145,31 +198,47 @@ class PlainSiteSearch {
 	 * @return array<string, mixed>
 	 */
 	private function listing(array $rows, array $failed): array {
-		$empty = '';
-		if ($rows === [] && $failed === []) {
-			$empty = $this->l10n->t('Nothing found for this search term.');
-		}
-
-		$notice = '';
-		if ($failed !== []) {
-			$notice = $this->l10n->t('Part of the website could not be searched right now. Try again later.');
-		}
-
 		return [
-			'state'        => 'ok',
-			'sentence'     => '',
-			'notice'       => $notice,
-			'total'        => count($rows),
-			'totalText'    => $this->l10n->n('%n result', '%n results', count($rows)),
-			'empty'        => $empty,
-			'results'      => $rows,
-			'previous'     => '',
-			'next'         => '',
-			'previousLabel' => '',
-			'nextLabel'    => '',
-			'pageText'     => '',
-		];
+			'state'         => 'ok',
+			'sentence'      => '',
+			'notice'        => $this->notice(failed: $failed),
+			'total'         => count($rows),
+			'totalText'     => $this->l10n->n('%n result', '%n results', count($rows)),
+			'empty'         => $this->emptyText(rows: $rows, failed: $failed),
+			'results'       => $rows,
+		] + self::NO_PAGING;
 	}//end listing()
+
+	/**
+	 * The notice that part of the site could not be searched, or ''.
+	 *
+	 * @param array<int, string> $failed The sources that could not be read.
+	 *
+	 * @return string
+	 */
+	private function notice(array $failed): string {
+		if ($failed === []) {
+			return '';
+		}
+
+		return $this->l10n->t('Part of the website could not be searched right now. Try again later.');
+	}//end notice()
+
+	/**
+	 * The sentence for a search that found nothing, or ''.
+	 *
+	 * @param array<int, array<string, string>> $rows   The rows.
+	 * @param array<int, string>                $failed The sources that could not be read.
+	 *
+	 * @return string
+	 */
+	private function emptyText(array $rows, array $failed): string {
+		if ($rows !== [] || $failed !== []) {
+			return '';
+		}
+
+		return $this->l10n->t('Nothing found for this search term.');
+	}//end emptyText()
 
 	/**
 	 * What a search in which every read failed shows.
@@ -188,95 +257,51 @@ class PlainSiteSearch {
 	 * The merged rows in the shape the search template draws.
 	 *
 	 * @param array<int, array<string, string>> $merged  The merged rows: kind, key, title, text and href.
-	 * @param PlainAddress                    $address The page's addresses.
-	 * @param string                          $query   The term, carried to a publication's plain page.
+	 * @param PlainContext                      $context The request.
 	 *
 	 * @return array<int, array<string, string>>
 	 */
-	private function rows(array $merged, PlainAddress $address, string $query): array {
-		$rows = [];
-		foreach ($merged as $row) {
-			$extra = [];
-			if ($row['kind'] === 'publication') {
-				$extra['_search'] = $query;
-			}
-
-			$rows[] = [
-				'kind'    => $this->kindLabel(kind: $row['kind']),
-				'title'   => $row['title'],
-				'href'    => $address->plain(route: $row['href'], extra: $extra),
-				'date'    => '',
-				'summary' => $row['text'],
-			];
-		}
-
-		return $rows;
+	private function rows(array $merged, PlainContext $context): array {
+		return array_map(fn (array $row): array => $this->row(row: $row, context: $context), $merged);
 	}//end rows()
 
 	/**
-	 * The word a kind is shown with.
+	 * One merged row as the page shows it.
 	 *
-	 * @param string $kind The kind.
+	 * A publication's link carries the term, as the block's does.
 	 *
-	 * @return string
+	 * @param array<string, string> $row     The merged row.
+	 * @param PlainContext          $context The request.
+	 *
+	 * @return array<string, string>
 	 */
-	private function kindLabel(string $kind): string {
-		return match ($kind) {
-			'page'        => $this->l10n->t('Page'),
-			'news'        => $this->l10n->t('News'),
-			'subject'     => $this->l10n->t('Subject'),
-			'product'     => $this->l10n->t('Product'),
-			'publication' => $this->l10n->t('Publication'),
-			default       => $kind,
-		};
-	}//end kindLabel()
+	private function row(array $row, PlainContext $context): array {
+		$extra = [];
+		if ($row['kind'] === 'publication') {
+			$extra['_search'] = trim($context->query);
+		}
+
+		return [
+			'kind'    => $this->l10n->t(self::KINDS[$row['kind']] ?? $row['kind']),
+			'title'   => PlainProps::string(value: $row['title'], fallback: $this->l10n->t('Untitled')),
+			'href'    => $context->address->plain(route: $row['href'], extra: $extra),
+			'date'    => '',
+			'summary' => $row['text'],
+		];
+	}//end row()
 
 	/**
 	 * The content search of the request's portal.
 	 *
-	 * @param PlainAddress $address The page's addresses.
+	 * @param string $slug The portal slug, '' when the host names it.
 	 *
 	 * @return string
 	 */
-	private function contentEndpoint(PlainAddress $address): string {
-		$slug = $address->portalSlug();
+	private function contentEndpoint(string $slug): string {
 		if ($slug === '') {
 			return self::CONTENT_ENDPOINT;
 		}
 
 		return self::CONTENT_ENDPOINT.'?'.http_build_query(['portal' => $slug], '', '&', PHP_QUERY_RFC3986);
 	}//end contentEndpoint()
-
-	/**
-	 * An endpoint prop: the fallback when absent, '' when the prop is an empty string (the read is left out).
-	 *
-	 * @param array<string, mixed> $props    The widget's props.
-	 * @param string               $key      The prop.
-	 * @param string               $fallback The default.
-	 *
-	 * @return string
-	 */
-	private function endpoint(array $props, string $key, string $fallback): string {
-		if (array_key_exists($key, $props) === false || is_string($props[$key]) === false) {
-			return $fallback;
-		}
-
-		return trim($props[$key]);
-	}//end endpoint()
-
-	/**
-	 * A prop as a trimmed string, else the fallback.
-	 *
-	 * @param mixed  $value    The prop.
-	 * @param string $fallback The default.
-	 *
-	 * @return string
-	 */
-	private function string(mixed $value, string $fallback): string {
-		if (is_string($value) === true && trim($value) !== '') {
-			return trim($value);
-		}
-
-		return $fallback;
-	}//end string()
 }//end class

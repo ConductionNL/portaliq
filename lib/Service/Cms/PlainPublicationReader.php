@@ -58,13 +58,6 @@ use Throwable;
 class PlainPublicationReader {
 
 	/**
-	 * Seconds a call may take before the publications count as unavailable.
-	 *
-	 * @var int
-	 */
-	private const TIMEOUT = 5;
-
-	/**
 	 * The app that serves the endpoint.
 	 *
 	 * @var string
@@ -79,16 +72,24 @@ class PlainPublicationReader {
 	private readonly PlainPublicationRows $rows;
 
 	/**
+	 * The anonymous read through the instance loopback.
+	 *
+	 * @var PlainAnonymousRequest
+	 */
+	private readonly PlainAnonymousRequest $anonymous;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param InstanceLoopback $loopback   The call to this instance.
 	 * @param IAppManager      $appManager Whether opencatalogi is there.
 	 */
 	public function __construct(
-		private readonly InstanceLoopback $loopback,
+		InstanceLoopback $loopback,
 		private readonly IAppManager $appManager,
 	) {
 		$this->rows = new PlainPublicationRows();
+		$this->anonymous = new PlainAnonymousRequest($loopback);
 	}//end __construct()
 
 	/**
@@ -242,30 +243,7 @@ class PlainPublicationReader {
 			$path .= '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
 		}
 
-		try {
-			$response = $this->loopback->request(
-				method: 'GET',
-				path: $path,
-				options: [
-					// Only these headers: no cookie and no Authorization, so the
-					// endpoint answers what any anonymous visitor may read.
-					'headers' => ['Accept' => 'application/json'],
-					'timeout' => self::TIMEOUT,
-					'connect_timeout' => self::TIMEOUT,
-					'http_errors' => false,
-				]
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
-		$body = $response->getBody();
-		$decoded = null;
-		if (is_string($body) === true) {
-			$decoded = json_decode($body, true);
-		}
-
-		return ['status' => (int)$response->getStatusCode(), 'body' => $decoded];
+		return $this->anonymous->get(path: $path);
 	}//end get()
 
 	/**

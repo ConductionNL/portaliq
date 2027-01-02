@@ -22,9 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Cms;
 
-use OCA\Portaliq\Service\InstanceLoopback;
-use Throwable;
-
 /**
  * Calls the three public reads of the site search (content, subjects and
  * publications) from the server, the way the JavaScript block calls them from
@@ -34,8 +31,6 @@ use Throwable;
  * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
  */
 class PlainSiteSearchReader {
-
-	private const TIMEOUT = 5;
 
 	/**
 	 * Rows asked of each read, as the block does.
@@ -47,10 +42,10 @@ class PlainSiteSearchReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param InstanceLoopback $loopback The call to this instance.
+	 * @param PlainAnonymousRequest $anonymous The anonymous call to this instance.
 	 */
 	public function __construct(
-		private readonly InstanceLoopback $loopback,
+		private readonly PlainAnonymousRequest $anonymous,
 	) {
 	}//end __construct()
 
@@ -69,23 +64,13 @@ class PlainSiteSearchReader {
 	 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
 	 */
 	public function read(array $endpoints, string $term): array {
-		$answers = [];
-		$failed  = [];
-		foreach ($endpoints as $source => $endpoint) {
-			if ($this->isLocal(endpoint: $endpoint) === false) {
-				continue;
-			}
+		$local  = array_filter($endpoints, fn (string $endpoint): bool => $this->isLocal(endpoint: $endpoint));
+		$bodies = array_map(fn (string $endpoint): mixed => $this->get(endpoint: $endpoint, term: $term), $local);
 
-			$body = $this->get(endpoint: $endpoint, term: $term);
-			if ($body === null) {
-				$failed[] = $source;
-				continue;
-			}
-
-			$answers[$source] = $body;
-		}
-
-		return ['answers' => $answers, 'failed' => $failed];
+		return [
+			'answers' => array_filter($bodies, fn (mixed $body): bool => $body !== null),
+			'failed'  => array_keys(array_filter($bodies, fn (mixed $body): bool => $body === null)),
+		];
 	}//end read()
 
 	/**
@@ -118,33 +103,12 @@ class PlainSiteSearchReader {
 			$glue = '&';
 		}
 
-		$path     = $endpoint.$glue.http_build_query(['_search' => $term, '_limit' => (string)self::LIMIT], '', '&', PHP_QUERY_RFC3986);
-
-		try {
-			$response = $this->loopback->request(
-				method: 'GET',
-				path: $path,
-				options: [
-					'headers'         => ['Accept' => 'application/json'],
-					'timeout'         => self::TIMEOUT,
-					'connect_timeout' => self::TIMEOUT,
-					'http_errors'     => false,
-				]
-			);
-		} catch (Throwable) {
+		$query  = http_build_query(['_search' => $term, '_limit' => (string)self::LIMIT], '', '&', PHP_QUERY_RFC3986);
+		$answer = $this->anonymous->get(path: $endpoint.$glue.$query);
+		if ($answer === null || $answer['status'] !== 200 || is_array($answer['body']) === false) {
 			return null;
 		}
 
-		$body = $response->getBody();
-		if ((int)$response->getStatusCode() !== 200 || is_string($body) === false) {
-			return null;
-		}
-
-		$decoded = json_decode($body, true);
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		return $decoded;
+		return $answer['body'];
 	}//end get()
 }//end class

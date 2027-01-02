@@ -67,20 +67,34 @@ class PlainReadWidgets {
 	 */
 	public function block(string $key, array $props, PlainContext $context): ?array {
 		return match ($key) {
-			'federatedSearch' => $this->search->build(
-				props: $props,
-				route: $context->route,
-				query: $context->query,
-				page: $context->page,
-				address: $context->address,
-				locale: $context->locale
-			),
+			'federatedSearch' => $this->publicationSearch(props: $props, context: $context),
 			'publicationDetail' => $this->detailBlock(props: $props, context: $context),
 			'publicRecords' => $this->records->build(props: $props, context: $context),
-			'nlSiteSearch' => $this->site->build(props: $props, route: $context->route, query: $context->query, address: $context->address),
+			'nlSiteSearch' => $this->site->build(props: $props, context: $context),
 			default => null,
 		};
 	}//end block()
+
+	/**
+	 * The publication search widget, for the request's route, term, page and language.
+	 *
+	 * @param array<string, mixed> $props   The props.
+	 * @param PlainContext         $context The request.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
+	 */
+	private function publicationSearch(array $props, PlainContext $context): array {
+		return $this->search->build(
+			props: $props,
+			route: $context->route,
+			query: $context->query,
+			page: $context->page,
+			address: $context->address,
+			locale: $context->locale
+		);
+	}//end publicationSearch()
 
 	/**
 	 * The publication detail widget, for the route's trailing segment. On the

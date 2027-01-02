@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\PlainAnonymousRequest;
 use OCA\Portaliq\Service\Cms\PlainSiteSearchReader;
 use OCA\Portaliq\Service\InstanceLoopback;
 use OCP\Http\Client\IResponse;
@@ -120,6 +121,6 @@ class PlainSiteSearchReaderTest extends TestCase {
 			}
 		);
 
-		return new PlainSiteSearchReader($loopback);
+		return new PlainSiteSearchReader(new PlainAnonymousRequest($loopback));
 	}//end reader()
 }//end class

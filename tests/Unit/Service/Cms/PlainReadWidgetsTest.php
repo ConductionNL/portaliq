@@ -117,7 +117,7 @@ class PlainReadWidgetsTest extends TestCase {
 		$widgets = $this->widgets();
 		$context = self::context();
 		$this->site->expects($this->once())->method('build')
-			->with(['heading' => 'Zoek'], '/zoeken', 'afval', $context->address)
+			->with(['heading' => 'Zoek'], $context)
 			->willReturn(['kind' => 'search']);
 		$this->assertSame(['kind' => 'search'], $widgets->block('nlSiteSearch', ['heading' => 'Zoek'], $context));
 	}//end testSiteSearchIsBuiltFromTheContext()

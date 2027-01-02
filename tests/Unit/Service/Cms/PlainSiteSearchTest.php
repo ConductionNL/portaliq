@@ -25,6 +25,9 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\PlainAddress;
+use OCA\Portaliq\Service\Cms\PlainContext;
+use OCA\Portaliq\Service\Cms\PlainProps;
+use OCA\Portaliq\Service\Cms\PlainQuery;
 use OCA\Portaliq\Service\Cms\PlainSiteSearch;
 use OCA\Portaliq\Service\Cms\PlainSiteSearchReader;
 use OCA\Portaliq\Service\Cms\PlainSiteSearchResults;
@@ -32,6 +35,11 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Portaliq\Service\Cms\PlainSiteSearch
+ * @uses \OCA\Portaliq\Service\Cms\PlainProps
+ * @uses \OCA\Portaliq\Service\Cms\PlainSiteSearchResults
+ * @uses \OCA\Portaliq\Service\Cms\PlainAddress
+ * @uses \OCA\Portaliq\Service\Cms\PlainContext
+ * @uses \OCA\Portaliq\Service\Cms\PlainQuery
  */
 class PlainSiteSearchTest extends TestCase {
 
@@ -55,7 +63,7 @@ class PlainSiteSearchTest extends TestCase {
 			'publications' => ['results' => [['@self' => ['id' => 'abc-1'], 'name' => 'Besluit']]],
 		]]);
 
-		$block = $this->search(reader: $reader)->build([], '/zoeken', 'afval', new PlainAddress('/site', 'demo'));
+		$block = $this->search(reader: $reader)->build([], $this->context(term: 'afval', portal: 'demo'));
 
 		$this->assertSame(expected: 'ok', actual: $block['state']);
 		$this->assertSame(expected: 3, actual: $block['total']);
@@ -78,7 +86,7 @@ class PlainSiteSearchTest extends TestCase {
 		$reader = $this->createMock(PlainSiteSearchReader::class);
 		$reader->method('read')->willReturn(['failed' => ['publications'], 'answers' => ['content' => [['route' => '/afval', 'title' => 'Afval']]]]);
 
-		$block = $this->search(reader: $reader)->build([], '/zoeken', 'afval', new PlainAddress('/site', ''));
+		$block = $this->search(reader: $reader)->build([], $this->context(term: 'afval', portal: ''));
 
 		$this->assertSame(expected: 'ok', actual: $block['state']);
 		$this->assertSame(expected: 1, actual: $block['total']);
@@ -95,7 +103,7 @@ class PlainSiteSearchTest extends TestCase {
 		$reader = $this->createMock(PlainSiteSearchReader::class);
 		$reader->method('read')->willReturn(['failed' => ['content', 'subjects', 'publications'], 'answers' => []]);
 
-		$block = $this->search(reader: $reader)->build([], '/zoeken', 'afval', new PlainAddress('/site', ''));
+		$block = $this->search(reader: $reader)->build([], $this->context(term: 'afval', portal: ''));
 
 		$this->assertSame(expected: 'unavailable', actual: $block['state']);
 		$this->assertSame(expected: [], actual: $block['results']);
@@ -114,14 +122,62 @@ class PlainSiteSearchTest extends TestCase {
 			->willReturn(['failed' => [], 'answers' => ['content' => []]]);
 		$search = $this->search(reader: $reader);
 
-		$empty = $search->build([], '/zoeken', '  ', new PlainAddress('/site', ''));
+		$empty = $search->build([], $this->context(term: '  ', portal: ''));
 		$this->assertSame(expected: 'ok', actual: $empty['state']);
 		$this->assertSame(expected: [], actual: $empty['results']);
 
-		$none = $search->build(['subjectsEndpoint' => ''], '/zoeken', 'x', new PlainAddress('/site', ''));
+		$none = $search->build(['subjectsEndpoint' => ''], $this->context(term: 'x', portal: ''));
 		$this->assertSame(expected: [], actual: $none['results']);
 		$this->assertNotSame(expected: '', actual: $none['empty']);
 	}//end testNoTermReadsNothingAndAnEmptyEndpointLeavesARead()
+
+	/**
+	 * A row without a title is named by the page, in the page's language.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutATitleIsNamedUntitled(): void {
+		$reader = $this->createMock(PlainSiteSearchReader::class);
+		$reader->method('read')->willReturn(['failed' => [], 'answers' => ['content' => [['route' => '/afval']]]]);
+
+		$block = $this->search(reader: $reader)->build([], $this->context(term: 'afval', portal: ''));
+
+		$this->assertSame(expected: ['Untitled'], actual: array_column($block['results'], 'title'));
+	}//end testARowWithoutATitleIsNamedUntitled()
+
+	/**
+	 * The form carries the route, the portal and the term, and the props' own words.
+	 *
+	 * @return void
+	 */
+	public function testTheFormCarriesTheRequestAndTheWordsOfTheProps(): void {
+		$reader = $this->createMock(PlainSiteSearchReader::class);
+		$reader->method('read')->willReturn(['failed' => [], 'answers' => ['content' => []]]);
+
+		$block = $this->search(reader: $reader)->build(['heading' => ' Zoek ', 'inputLabel' => 'Zoekterm'], $this->context(term: 'afval', portal: 'demo'));
+
+		$this->assertSame(expected: 'search', actual: $block['kind']);
+		$this->assertSame(expected: 'Zoek', actual: $block['title']);
+		$this->assertSame(expected: 'Zoekterm', actual: $block['label']);
+		$this->assertSame(expected: 'Search', actual: $block['submit']);
+		$this->assertSame(expected: '/zoeken', actual: $block['route']);
+		$this->assertSame(expected: 'demo', actual: $block['portal']);
+		$this->assertSame(expected: 'afval', actual: $block['query']);
+		$this->assertStringContainsString(needle: '_search=afval', haystack: $block['fullUrl']);
+		$this->assertSame(expected: 'Nothing found for this search term.', actual: $block['empty']);
+	}//end testTheFormCarriesTheRequestAndTheWordsOfTheProps()
+
+	/**
+	 * A request for a term on a route, on the portal named.
+	 *
+	 * @param string $term   The `_search` term.
+	 * @param string $portal The portal slug.
+	 *
+	 * @return PlainContext
+	 */
+	private function context(string $term, string $portal): PlainContext {
+		return new PlainContext('/zoeken', '', new PlainQuery($term, 1), new PlainAddress('/site', $portal), 'nl');
+	}//end context()
 
 	/**
 	 * The search under test.

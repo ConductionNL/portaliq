@@ -80,17 +80,17 @@ class PlainSiteSearchResultsTest extends TestCase {
 	}//end testUnsafeRowsAreDroppedAndDuplicatesListedOnce()
 
 	/**
-	 * A source that failed or answered something else adds nothing, and a missing title reads as untitled.
+	 * A source that failed or answered something else adds nothing, and a missing title stays empty for the page to name.
 	 *
 	 * @return void
 	 */
-	public function testAMissingAnswerAddsNothingAndATitleFallsBack(): void {
+	public function testAMissingAnswerAddsNothingAndAMissingTitleStaysEmpty(): void {
 		$merge = new PlainSiteSearchResults();
 
 		$this->assertSame(expected: [], actual: $merge->merge(answers: ['content' => null, 'subjects' => 'no', 'publications' => ['x' => 1]]));
 		$this->assertSame(
-			expected: 'Zonder titel',
+			expected: '',
 			actual: $merge->merge(answers: ['content' => [['route' => '/a']]])[0]['title']
 		);
-	}//end testAMissingAnswerAddsNothingAndATitleFallsBack()
+	}//end testAMissingAnswerAddsNothingAndAMissingTitleStaysEmpty()
 }//end class
