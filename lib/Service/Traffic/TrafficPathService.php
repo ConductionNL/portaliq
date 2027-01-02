@@ -239,13 +239,40 @@ class TrafficPathService implements TrafficPathServiceInterface {
 			return $hit;
 		}
 
-		$run = [
+		$out = $this->readDays(run: $this->newRun(portal: $portal, timeout: $timeout, scope: $scope), scope: $scope);
+		$this->remember(key: $key, value: $out);
+
+		return $out;
+	}
+
+	/**
+	 * The run that folds the visits: the portal, the session timeout, the segment, the goals and an empty fold.
+	 *
+	 * @param string               $portal  The portal slug.
+	 * @param int                  $timeout The session timeout in minutes.
+	 * @param array<string, mixed> $scope   The window, the resolved segment and the portal's configuration.
+	 *
+	 * @return array<string, mixed> The run.
+	 */
+	private function newRun(string $portal, int $timeout, array $scope): array {
+		return [
 			'portal' => $portal,
 			'timeout' => $timeout,
 			'segment' => $scope['segment'],
 			'goals' => (array)($scope['config']['goals'] ?? []),
 			'out' => ['folded' => [], 'coveredFrom' => null, 'coveredTo' => null, 'partialDay' => null, 'truncated' => false, 'scanned' => 0, 'sessions' => 0],
 		];
+	}
+
+	/**
+	 * Read the days from the scope's last back to its first, newest first, until the event cap stops it.
+	 *
+	 * @param array<string, mixed> $run   The run to fold into.
+	 * @param array<string, mixed> $scope The window's first and last day.
+	 *
+	 * @return array<string, mixed> The fold and what it covers.
+	 */
+	private function readDays(array $run, array $scope): array {
 		for ($day = $scope['last']; $day >= $scope['first']; $day = $this->shift(day: $day, offset: '-1 day')) {
 			// The cap was reached exactly at the end of the newer day: this
 			// day is not read at all, so it is not covered either.
@@ -259,8 +286,6 @@ class TrafficPathService implements TrafficPathServiceInterface {
 				break;
 			}
 		}
-
-		$this->remember(key: $key, value: $run['out']);
 
 		return $run['out'];
 	}
