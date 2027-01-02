@@ -44,6 +44,7 @@ use OCA\Portaliq\Kernel\Contracts\ReportProjectionInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportTermsServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportThreadFactsInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportThreadServiceInterface;
+use OCA\Portaliq\Service\Reports\ReportSubmission;
 use OCA\Portaliq\Kernel\Contracts\RevealServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -214,13 +215,15 @@ class ReportController extends Controller {
 	 * @return array{code: string, reportId: string}|null
 	 */
 	private function acceptedReport(ReportFiling $filing): ?array {
-		return $this->intake->accept(
-			portal: (string)($filing->site['slug'] ?? ''),
-			caseType: $filing->caseType,
-			report: $filing->report,
-			contact: $filing->contact,
-			caseTypeRegister: $filing->register,
-			caseTypeSchema: $filing->schema
+		return $this->intake->acceptSubmission(
+			submission: new ReportSubmission(
+				portal: (string)($filing->site['slug'] ?? ''),
+				caseType: $filing->caseType,
+				report: $filing->report,
+				contact: $filing->contact,
+				caseTypeRegister: $filing->register,
+				caseTypeSchema: $filing->schema
+			)
 		);
 	}//end acceptedReport()
 

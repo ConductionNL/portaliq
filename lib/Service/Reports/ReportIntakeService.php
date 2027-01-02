@@ -83,43 +83,6 @@ class ReportIntakeService implements ReportIntakeServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Accept a report.
-	 *
-	 * @param string $portal The portal it was filed on.
-	 * @param string $caseType The case type governing it.
-	 * @param array<string, mixed> $report `subject`, `body` and the rest of the
-	 *                                     form's answers.
-	 * @param array<string, mixed> $contact What the reporter gave about
-	 *                                      themselves, possibly nothing.
-	 * @param string $caseTypeRegister The register the case type lives in.
-	 * @param string $caseTypeSchema The schema the case type lives in.
-	 *
-	 * @return array{code: string, reportId: string}|null Null when the portal
-	 *         is unknown or the write failed. A report with no contact detail
-	 *         is never a failure.
-	 *
-	 * @spec openspec/specs/report-without-an-account/spec.md
-	 */
-	public function accept(
-		string $portal,
-		string $caseType,
-		array $report,
-		array $contact = [],
-		string $caseTypeRegister = '',
-		string $caseTypeSchema = '',
-	): ?array {
-		$submission = new ReportSubmission(
-			portal: $portal,
-			caseType: $caseType,
-			report: $report,
-			contact: $contact,
-			caseTypeRegister: $caseTypeRegister,
-			caseTypeSchema: $caseTypeSchema
-		);
-		return $this->acceptSubmission(submission: $submission);
-	}//end accept()
-
-	/**
 	 * Accept a report handed in on a portal.
 	 *
 	 * @param ReportSubmission $submission The report as the form handed it in.

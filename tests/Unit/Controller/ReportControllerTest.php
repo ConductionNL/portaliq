@@ -11,6 +11,7 @@ use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\PortalResolver;
 use OCA\Portaliq\Service\Reports\ReportIntakeService;
+use OCA\Portaliq\Service\Reports\ReportSubmission;
 use OCA\Portaliq\Service\Reports\ReportProjection;
 use OCA\Portaliq\Service\Reports\ReportTermsService;
 use OCA\Portaliq\Service\Reports\ReportThreadFacts;
@@ -54,7 +55,7 @@ class ReportControllerTest extends TestCase {
 
 	public function testAFilingOnNoPortalIsNotFound(): void {
 		$controller = $this->controller(site: null);
-		$this->doubles['intake']->expects($this->never())->method('accept');
+		$this->doubles['intake']->expects($this->never())->method('acceptSubmission');
 
 		$response = $controller->file(caseType: 'misstand');
 
@@ -104,7 +105,7 @@ class ReportControllerTest extends TestCase {
 	public function testAnUnsolvedChallengeStopsTheFilingBeforeAnythingIsAccepted(): void {
 		$controller = $this->controller();
 		$this->doubles['challenge']->method('accepts')->willReturn(false);
-		$this->doubles['intake']->expects($this->never())->method('accept');
+		$this->doubles['intake']->expects($this->never())->method('acceptSubmission');
 
 		$response = $controller->file(caseType: 'misstand', report: ['body' => 'Er klopt iets niet.']);
 
@@ -116,7 +117,7 @@ class ReportControllerTest extends TestCase {
 	public function testAnEmptyReportIsRefusedWithNothingRecorded(): void {
 		$controller = $this->controller();
 		$this->doubles['challenge']->method('accepts')->willReturn(true);
-		$this->doubles['intake']->expects($this->never())->method('accept');
+		$this->doubles['intake']->expects($this->never())->method('acceptSubmission');
 
 		$response = $controller->file(caseType: 'misstand', report: ['body' => '   ']);
 
@@ -128,7 +129,7 @@ class ReportControllerTest extends TestCase {
 	public function testAnAcceptedFilingAnswersTheCodeOnceAndSaysItCannotBeRecovered(): void {
 		$controller = $this->controller();
 		$this->doubles['challenge']->method('accepts')->willReturn(true);
-		$this->doubles['intake']->method('accept')->willReturn(['code' => 'MELD-7Q2X', 'id' => 'report-1']);
+		$this->doubles['intake']->method('acceptSubmission')->willReturn(['code' => 'MELD-7Q2X', 'id' => 'report-1']);
 
 		$data = $controller->file(caseType: 'misstand', report: ['body' => 'Er klopt iets niet.'])->getData();
 
@@ -151,8 +152,9 @@ class ReportControllerTest extends TestCase {
 		$this->doubles['challenge']->expects($this->exactly(2))->method('accepts')
 			->with(['slug' => 'gemeente-x'], 'report', ['body' => 'Er klopt iets niet.'], 'n-1', 's-1', 1700000000, 'sig-1')
 			->willReturn(true);
-		$this->doubles['intake']->expects($this->exactly(2))->method('accept')
-			->with('gemeente-x', 'misstand', ['body' => 'Er klopt iets niet.'], ['email' => 'a@example.org'], 'reg', 'sch')
+		$this->doubles['intake']->expects($this->exactly(2))->method('acceptSubmission')
+			->with($this->callback(static fn (ReportSubmission $submission): bool => [$submission->portal, $submission->caseType, $submission->report, $submission->contact, $submission->caseTypeRegister, $submission->caseTypeSchema]
+				=== ['gemeente-x', 'misstand', ['body' => 'Er klopt iets niet.'], ['email' => 'a@example.org'], 'reg', 'sch']))
 			->willReturnOnConsecutiveCalls(['code' => 'MELD-1', 'id' => 'report-1'], null);
 
 		$filed = fn () => $controller->file(
@@ -547,7 +549,7 @@ class ReportControllerTest extends TestCase {
 		$this->doubles = [
 			'request' => $request,
 			'challenge' => $this->double(PortalChallengeService::class, ['accepts']),
-			'intake' => $this->double(ReportIntakeService::class, ['accept']),
+			'intake' => $this->double(ReportIntakeService::class, ['acceptSubmission']),
 			'threads' => $this->double(ReportThreadService::class, ['openByCode', 'messagesForReporter', 'allMessages', 'write', 'acknowledge', 'recordFeedback']),
 			'terms' => $this->double(ReportTermsService::class, ['forReport']),
 			'facts' => $this->double(ReportThreadFacts::class, ['forReport']),
