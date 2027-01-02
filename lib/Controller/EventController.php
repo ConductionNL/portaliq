@@ -200,7 +200,17 @@ class EventController extends Controller {
 	 * @return array<string, mixed>
 	 */
 	private function draftEvent(array $fields, string $authorRef): array {
-		return ($fields + ['status' => 'draft', 'authorRef' => $authorRef]);
+		return [
+			'title' => $fields['title'],
+			'description' => $fields['description'],
+			'start' => $fields['start'],
+			'end' => $fields['end'],
+			'target' => $fields['target'],
+			'status' => 'draft',
+			'rsvpEnabled' => $fields['rsvpEnabled'],
+			'signupRoles' => $fields['signupRoles'],
+			'authorRef' => $authorRef,
+		];
 	}//end draftEvent()
 
 	/**

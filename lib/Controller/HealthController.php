@@ -108,12 +108,13 @@ class HealthController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function report(bool $openRegister): JSONResponse {
-		$healthy = ($openRegister === true);
-		$body    = ['status' => 'degraded', 'app' => AppIdentity::APP_ID, 'version' => '0.1.0', 'dependencies' => ['openregister' => $openRegister]];
-		if ($healthy === true) {
+		$body = ['status' => 'degraded', 'app' => AppIdentity::APP_ID, 'version' => '0.1.0', 'dependencies' => ['openregister' => $openRegister]];
+		if ($openRegister === true) {
 			$body['status'] = 'ok';
+
+			return new JSONResponse($body, Http::STATUS_OK);
 		}
 
-		return new JSONResponse($body, ($healthy === true) ? Http::STATUS_OK : Http::STATUS_SERVICE_UNAVAILABLE);
+		return new JSONResponse($body, Http::STATUS_SERVICE_UNAVAILABLE);
 	}//end report()
 }//end class
