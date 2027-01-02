@@ -38,7 +38,7 @@ class TaskAnswerRequestTest extends TestCase {
 	 * @return TaskAnswerRequest
 	 */
 	private function reader(mixed $answers=null, mixed $file=null, mixed $files=null): TaskAnswerRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturn($answers);
 		$request->method('getUploadedFile')->willReturnMap([['file', $file], ['files', $files]]);
 		return new TaskAnswerRequest(request: $request);

@@ -40,9 +40,9 @@ class ActionReminderJobTest extends TestCase {
 	 */
 	public function testTheJobRunsOnceADay(): void {
 		$job = new ActionReminderJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			reminders: $this->createMock(originalClassName: ActionReminderServiceInterface::class),
-			planReminders: $this->createMock(originalClassName: PlanEndReminderServiceInterface::class)
+			time: $this->createMock(ITimeFactory::class),
+			reminders: $this->createMock(ActionReminderServiceInterface::class),
+			planReminders: $this->createMock(PlanEndReminderServiceInterface::class)
 		);
 
 		$this->assertSame(expected: 86400, actual: $job->getInterval());
@@ -54,13 +54,13 @@ class ActionReminderJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunSendsBothKindsOfReminderOnce(): void {
-		$reminders = $this->createMock(originalClassName: ActionReminderServiceInterface::class);
+		$reminders = $this->createMock(ActionReminderServiceInterface::class);
 		$reminders->expects($this->once())->method('remindDue')->with()->willReturn(2);
-		$planReminders = $this->createMock(originalClassName: PlanEndReminderServiceInterface::class);
+		$planReminders = $this->createMock(PlanEndReminderServiceInterface::class);
 		$planReminders->expects($this->once())->method('remindDue')->with()->willReturn(1);
 
 		$job = new ActionReminderJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			reminders: $reminders,
 			planReminders: $planReminders
 		);

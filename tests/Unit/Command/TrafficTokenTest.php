@@ -37,7 +37,7 @@ class TrafficTokenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMintedTokenIsPrintedWithHowToUseIt(): void {
-		$tokens = $this->createMock(originalClassName: TrafficServerTokenInterface::class);
+		$tokens = $this->createMock(TrafficServerTokenInterface::class);
 		$tokens->expects($this->once())->method('issue')->with(slug: 'noorderwaard')->willReturn('secret-token');
 
 		$tester = new CommandTester(command: new TrafficToken(tokens: $tokens));
@@ -56,7 +56,7 @@ class TrafficTokenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownPortalFailsTheCommand(): void {
-		$tokens = $this->createMock(originalClassName: TrafficServerTokenInterface::class);
+		$tokens = $this->createMock(TrafficServerTokenInterface::class);
 		$tokens->method('issue')->willReturn(null);
 
 		$tester = new CommandTester(command: new TrafficToken(tokens: $tokens));
@@ -73,7 +73,7 @@ class TrafficTokenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCommandIsNamedAndNeedsAPortal(): void {
-		$command = new TrafficToken(tokens: $this->createMock(originalClassName: TrafficServerTokenInterface::class));
+		$command = new TrafficToken(tokens: $this->createMock(TrafficServerTokenInterface::class));
 
 		$this->assertSame(expected: 'portaliq:traffic:token', actual: $command->getName());
 		$this->assertTrue(condition: $command->getDefinition()->getArgument(name: 'portal')->isRequired());
