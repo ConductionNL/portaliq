@@ -20,12 +20,16 @@ export default {
 		'What you do not use lapses on {date}':
 			'Wat je niet gebruikt, vervalt op {date}',
 		'valid until {date}': 'geldig tot {date}',
+		'Last booked: {hours} on {date}, {note}.':
+			'Laatst geboekt: {hours} op {date}, {note}.',
+		'Last booked: {hours} on {date}.': 'Laatst geboekt: {hours} op {date}.',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Je logt in met je Nextcloud-account.',
 		'You sign in with DigiD.': 'Je logt in met DigiD.',
 		'You sign in with eHerkenning.': 'Je logt in met eHerkenning.',
-		'You sign in with a link sent to your e-mail address.': 'Je logt in met een link die we naar je e-mailadres sturen.',
+		'You sign in with a link sent to your e-mail address.':
+			'Je logt in met een link die we naar je e-mailadres sturen.',
 		"You sign in through your organisation's account.":
 			'Je logt in via het account van je organisatie.',
 		'Second step': 'Tweede stap',
@@ -35,23 +39,26 @@ export default {
 		'This session': 'Deze sessie',
 		'Signed in on {date}': 'Ingelogd op {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
-		"Where you are signed in": "Waar je bent ingelogd",
+		'Where you are signed in': 'Waar je bent ingelogd',
 		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
-		"Display": "Weergave",
-		"Light, dark or follow your device.": "Licht, donker of volg je apparaat.",
-		"Follow my device": "Volg mijn apparaat",
-		"Light": "Licht",
-		"Dark": "Donker",
-		"This device": "Dit apparaat",
-		"Sign that device out": "Log uit",
-		"Phone": "Telefoon",
-		"Tablet": "Tablet",
-		"Computer": "Computer",
-		"Unknown device": "Onbekend apparaat",
-		"Last active {when}": "Laatst actief {when}",
-		"Last active {when} · signed in on {date}": "Laatst actief {when} · ingelogd op {date}",
-		"Last active {when} · signed in with the link of {date}": "Laatst actief {when} · ingelogd via de link van {date}",
-		"Your devices could not be loaded.": "Je apparaten konden niet worden geladen.",
+		Display: 'Weergave',
+		'Light, dark or follow your device.': 'Licht, donker of volg je apparaat.',
+		'Follow my device': 'Volg mijn apparaat',
+		Light: 'Licht',
+		Dark: 'Donker',
+		'This device': 'Dit apparaat',
+		'Sign that device out': 'Log uit',
+		Phone: 'Telefoon',
+		Tablet: 'Tablet',
+		Computer: 'Computer',
+		'Unknown device': 'Onbekend apparaat',
+		'Last active {when}': 'Laatst actief {when}',
+		'Last active {when} · signed in on {date}':
+			'Laatst actief {when} · ingelogd op {date}',
+		'Last active {when} · signed in with the link of {date}':
+			'Laatst actief {when} · ingelogd via de link van {date}',
+		'Your devices could not be loaded.':
+			'Je apparaten konden niet worden geladen.',
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Onderhoudsvenster',
 		'Update planned': 'Update gepland',
@@ -211,8 +218,7 @@ export default {
 		'{used} seat in use': '{used} plek in gebruik',
 		'Only an administrator sees the team.':
 			'Alleen een beheerder ziet het team.',
-		'Sign in through your organisation':
-			'Inloggen via je organisatie',
+		'Sign in through your organisation': 'Inloggen via je organisatie',
 		'Your organisation signs in with portal accounts.':
 			'Je organisatie logt in met portaalaccounts.',
 		'Your organisation signs in through {provider} of {domain}.':
@@ -221,8 +227,7 @@ export default {
 			'Je organisatie logt in via {provider} van {domain} sinds {since}.',
 		'Only an administrator sees how the organisation signs in.':
 			'Alleen een beheerder ziet hoe de organisatie inlogt.',
-		'Ask for a change':
-			'Vraag een wijziging aan',
+		'Ask for a change': 'Vraag een wijziging aan',
 		'Make administrator': 'Maak beheerder',
 		'Make member': 'Maak lid',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -326,7 +331,8 @@ export default {
 			'Uw gesprekken konden niet worden geladen.',
 		'Your appointments could not be loaded.':
 			'Uw afspraken konden niet worden geladen.',
-		'The service levels could not be loaded.': 'De servicenormen konden niet worden geladen.',
+		'The service levels could not be loaded.':
+			'De servicenormen konden niet worden geladen.',
 		'{minutes} min': '{minutes} min',
 		'{hours} h': '{hours} uur',
 		'{hours} h {minutes} min': '{hours} uur {minutes} min',
@@ -415,12 +421,16 @@ export default {
 		'What you do not use lapses on {date}':
 			'What you do not use lapses on {date}',
 		'valid until {date}': 'valid until {date}',
+		'Last booked: {hours} on {date}, {note}.':
+			'Last booked: {hours} on {date}, {note}.',
+		'Last booked: {hours} on {date}.': 'Last booked: {hours} on {date}.',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'You sign in with your Nextcloud account.',
 		'You sign in with DigiD.': 'You sign in with DigiD.',
 		'You sign in with eHerkenning.': 'You sign in with eHerkenning.',
-		'You sign in with a link sent to your e-mail address.': 'You sign in with a link sent to your e-mail address.',
+		'You sign in with a link sent to your e-mail address.':
+			'You sign in with a link sent to your e-mail address.',
 		"You sign in through your organisation's account.":
 			"You sign in through your organisation's account.",
 		'Second step': 'Second step',
@@ -430,23 +440,25 @@ export default {
 		'This session': 'This session',
 		'Signed in on {date}': 'Signed in on {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
-		"Where you are signed in": "Where you are signed in",
+		'Where you are signed in': 'Where you are signed in',
 		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
-		"Display": "Display",
-		"Light, dark or follow your device.": "Light, dark or follow your device.",
-		"Follow my device": "Follow my device",
-		"Light": "Light",
-		"Dark": "Dark",
-		"This device": "This device",
-		"Sign that device out": "Sign out",
-		"Phone": "Phone",
-		"Tablet": "Tablet",
-		"Computer": "Computer",
-		"Unknown device": "Unknown device",
-		"Last active {when}": "Last active {when}",
-		"Last active {when} · signed in on {date}": "Last active {when} · signed in on {date}",
-		"Last active {when} · signed in with the link of {date}": "Last active {when} · signed in with the link of {date}",
-		"Your devices could not be loaded.": "Your devices could not be loaded.",
+		Display: 'Display',
+		'Light, dark or follow your device.': 'Light, dark or follow your device.',
+		'Follow my device': 'Follow my device',
+		Light: 'Light',
+		Dark: 'Dark',
+		'This device': 'This device',
+		'Sign that device out': 'Sign out',
+		Phone: 'Phone',
+		Tablet: 'Tablet',
+		Computer: 'Computer',
+		'Unknown device': 'Unknown device',
+		'Last active {when}': 'Last active {when}',
+		'Last active {when} · signed in on {date}':
+			'Last active {when} · signed in on {date}',
+		'Last active {when} · signed in with the link of {date}':
+			'Last active {when} · signed in with the link of {date}',
+		'Your devices could not be loaded.': 'Your devices could not be loaded.',
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Maintenance window',
 		'Update planned': 'Update planned',
@@ -604,8 +616,7 @@ export default {
 		'{used} seat in use': '{used} seat in use',
 		'Only an administrator sees the team.':
 			'Only an administrator sees the team.',
-		'Sign in through your organisation':
-			'Sign in through your organisation',
+		'Sign in through your organisation': 'Sign in through your organisation',
 		'Your organisation signs in with portal accounts.':
 			'Your organisation signs in with portal accounts.',
 		'Your organisation signs in through {provider} of {domain}.':
@@ -614,8 +625,7 @@ export default {
 			'Your organisation signs in through {provider} of {domain} since {since}.',
 		'Only an administrator sees how the organisation signs in.':
 			'Only an administrator sees how the organisation signs in.',
-		'Ask for a change':
-			'Ask for a change',
+		'Ask for a change': 'Ask for a change',
 		'Make administrator': 'Make administrator',
 		'Make member': 'Make member',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -711,7 +721,8 @@ export default {
 			'Your conversations could not be loaded.',
 		'Your appointments could not be loaded.':
 			'Your appointments could not be loaded.',
-		'The service levels could not be loaded.': 'The service levels could not be loaded.',
+		'The service levels could not be loaded.':
+			'The service levels could not be loaded.',
 		'{minutes} min': '{minutes} min',
 		'{hours} h': '{hours} h',
 		'{hours} h {minutes} min': '{hours} h {minutes} min',
@@ -800,12 +811,17 @@ export default {
 		'What you do not use lapses on {date}':
 			"Ce que vous n'utilisez pas expire le {date}",
 		'valid until {date}': "valable jusqu'au {date}",
+		'Last booked: {hours} on {date}, {note}.':
+			'Dernière réservation : {hours} le {date}, {note}.',
+		'Last booked: {hours} on {date}.':
+			'Dernière réservation : {hours} le {date}.',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Vous vous connectez avec votre compte Nextcloud.',
 		'You sign in with DigiD.': 'Vous vous connectez avec DigiD.',
 		'You sign in with eHerkenning.': 'Vous vous connectez avec eHerkenning.',
-		'You sign in with a link sent to your e-mail address.': 'Vous vous connectez avec un lien envoyé à votre adresse e-mail.',
+		'You sign in with a link sent to your e-mail address.':
+			'Vous vous connectez avec un lien envoyé à votre adresse e-mail.',
 		"You sign in through your organisation's account.":
 			'Vous vous connectez via le compte de votre organisation.',
 		'Second step': 'Deuxième étape',
@@ -815,23 +831,27 @@ export default {
 		'This session': 'Cette session',
 		'Signed in on {date}': 'Connecté le {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
-		"Where you are signed in": "Où vous êtes connecté",
+		'Where you are signed in': 'Où vous êtes connecté',
 		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
-		"Display": "Affichage",
-		"Light, dark or follow your device.": "Clair, sombre ou selon votre appareil.",
-		"Follow my device": "Suivre mon appareil",
-		"Light": "Clair",
-		"Dark": "Sombre",
-		"This device": "Cet appareil",
-		"Sign that device out": "Déconnecter",
-		"Phone": "Téléphone",
-		"Tablet": "Tablette",
-		"Computer": "Ordinateur",
-		"Unknown device": "Appareil inconnu",
-		"Last active {when}": "Dernière activité {when}",
-		"Last active {when} · signed in on {date}": "Dernière activité {when} · connecté le {date}",
-		"Last active {when} · signed in with the link of {date}": "Dernière activité {when} · connecté avec le lien du {date}",
-		"Your devices could not be loaded.": "Vos appareils n'ont pas pu être chargés.",
+		Display: 'Affichage',
+		'Light, dark or follow your device.':
+			'Clair, sombre ou selon votre appareil.',
+		'Follow my device': 'Suivre mon appareil',
+		Light: 'Clair',
+		Dark: 'Sombre',
+		'This device': 'Cet appareil',
+		'Sign that device out': 'Déconnecter',
+		Phone: 'Téléphone',
+		Tablet: 'Tablette',
+		Computer: 'Ordinateur',
+		'Unknown device': 'Appareil inconnu',
+		'Last active {when}': 'Dernière activité {when}',
+		'Last active {when} · signed in on {date}':
+			'Dernière activité {when} · connecté le {date}',
+		'Last active {when} · signed in with the link of {date}':
+			'Dernière activité {when} · connecté avec le lien du {date}',
+		'Your devices could not be loaded.':
+			"Vos appareils n'ont pas pu être chargés.",
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Fenêtre de maintenance',
 		'Update planned': 'Mise à jour planifiée',
@@ -990,8 +1010,7 @@ export default {
 		'{used} seat in use': '{used} place utilisée',
 		'Only an administrator sees the team.':
 			"Seul un administrateur voit l'équipe.",
-		'Sign in through your organisation':
-			'Se connecter via votre organisation',
+		'Sign in through your organisation': 'Se connecter via votre organisation',
 		'Your organisation signs in with portal accounts.':
 			'Votre organisation se connecte avec des comptes du portail.',
 		'Your organisation signs in through {provider} of {domain}.':
@@ -1000,8 +1019,7 @@ export default {
 			'Votre organisation se connecte via {provider} de {domain} depuis le {since}.',
 		'Only an administrator sees how the organisation signs in.':
 			"Seul un administrateur voit comment l'organisation se connecte.",
-		'Ask for a change':
-			'Demander une modification',
+		'Ask for a change': 'Demander une modification',
 		'Make administrator': 'Nommer administrateur',
 		'Make member': 'Nommer membre',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -1099,7 +1117,8 @@ export default {
 			"Vos conversations n'ont pas pu être chargées.",
 		'Your appointments could not be loaded.':
 			"Vos rendez-vous n'ont pas pu être chargés.",
-		'The service levels could not be loaded.': "Les niveaux de service n'ont pas pu être chargés.",
+		'The service levels could not be loaded.':
+			"Les niveaux de service n'ont pas pu être chargés.",
 		'{minutes} min': '{minutes} min',
 		'{hours} h': '{hours} h',
 		'{hours} h {minutes} min': '{hours} h {minutes} min',
@@ -1192,12 +1211,16 @@ export default {
 		'What you do not use lapses on {date}':
 			'Was Sie nicht nutzen, verfällt am {date}',
 		'valid until {date}': 'gültig bis {date}',
+		'Last booked: {hours} on {date}, {note}.':
+			'Zuletzt gebucht: {hours} am {date}, {note}.',
+		'Last booked: {hours} on {date}.': 'Zuletzt gebucht: {hours} am {date}.',
 		// board conduction/PtAccount Beveiliging: nlOwnSecurity
 		'You sign in with your Nextcloud account.':
 			'Sie melden sich mit Ihrem Nextcloud-Konto an.',
 		'You sign in with DigiD.': 'Sie melden sich mit DigiD an.',
 		'You sign in with eHerkenning.': 'Sie melden sich mit eHerkenning an.',
-		'You sign in with a link sent to your e-mail address.': 'Sie melden sich mit einem Link an, der an Ihre E-Mail-Adresse gesendet wird.',
+		'You sign in with a link sent to your e-mail address.':
+			'Sie melden sich mit einem Link an, der an Ihre E-Mail-Adresse gesendet wird.',
 		"You sign in through your organisation's account.":
 			'Sie melden sich über das Konto Ihrer Organisation an.',
 		'Second step': 'Zweiter Schritt',
@@ -1207,23 +1230,26 @@ export default {
 		'This session': 'Diese Sitzung',
 		'Signed in on {date}': 'Angemeldet am {date}',
 		// account-signed-in-devices: nlOwnSecurity devices list (board conduction/PtAccount)
-		"Where you are signed in": "Wo Sie angemeldet sind",
+		'Where you are signed in': 'Wo Sie angemeldet sind',
 		// portal-display-scheme: the Weergave choice (boards conduction/PtAccount, PtAccountDark)
-		"Display": "Darstellung",
-		"Light, dark or follow your device.": "Hell, dunkel oder wie Ihr Gerät.",
-		"Follow my device": "Wie mein Gerät",
-		"Light": "Hell",
-		"Dark": "Dunkel",
-		"This device": "Dieses Gerät",
-		"Sign that device out": "Abmelden",
-		"Phone": "Telefon",
-		"Tablet": "Tablet",
-		"Computer": "Computer",
-		"Unknown device": "Unbekanntes Gerät",
-		"Last active {when}": "Zuletzt aktiv {when}",
-		"Last active {when} · signed in on {date}": "Zuletzt aktiv {when} · angemeldet am {date}",
-		"Last active {when} · signed in with the link of {date}": "Zuletzt aktiv {when} · angemeldet mit dem Link vom {date}",
-		"Your devices could not be loaded.": "Ihre Geräte konnten nicht geladen werden.",
+		Display: 'Darstellung',
+		'Light, dark or follow your device.': 'Hell, dunkel oder wie Ihr Gerät.',
+		'Follow my device': 'Wie mein Gerät',
+		Light: 'Hell',
+		Dark: 'Dunkel',
+		'This device': 'Dieses Gerät',
+		'Sign that device out': 'Abmelden',
+		Phone: 'Telefon',
+		Tablet: 'Tablet',
+		Computer: 'Computer',
+		'Unknown device': 'Unbekanntes Gerät',
+		'Last active {when}': 'Zuletzt aktiv {when}',
+		'Last active {when} · signed in on {date}':
+			'Zuletzt aktiv {when} · angemeldet am {date}',
+		'Last active {when} · signed in with the link of {date}':
+			'Zuletzt aktiv {when} · angemeldet mit dem Link vom {date}',
+		'Your devices could not be loaded.':
+			'Ihre Geräte konnten nicht geladen werden.',
 		// environment-maintenance-window: nlOwnMaintenance card label (board conduction/PtEnvironment)
 		'Maintenance window': 'Wartungsfenster',
 		'Update planned': 'Update geplant',
@@ -1384,8 +1410,7 @@ export default {
 		'{used} seat in use': '{used} Platz belegt',
 		'Only an administrator sees the team.':
 			'Nur ein Administrator sieht das Team.',
-		'Sign in through your organisation':
-			'Anmelden über Ihre Organisation',
+		'Sign in through your organisation': 'Anmelden über Ihre Organisation',
 		'Your organisation signs in with portal accounts.':
 			'Ihre Organisation meldet sich mit Portalkonten an.',
 		'Your organisation signs in through {provider} of {domain}.':
@@ -1394,8 +1419,7 @@ export default {
 			'Ihre Organisation meldet sich seit {since} über {provider} von {domain} an.',
 		'Only an administrator sees how the organisation signs in.':
 			'Nur ein Administrator sieht, wie sich die Organisation anmeldet.',
-		'Ask for a change':
-			'Änderung anfragen',
+		'Ask for a change': 'Änderung anfragen',
 		'Make administrator': 'Zum Administrator machen',
 		'Make member': 'Zum Mitglied machen',
 		// board conduction/PtTeam: the team table's heads and what each role may
@@ -1498,7 +1522,8 @@ export default {
 			'Ihre Gespräche konnten nicht geladen werden.',
 		'Your appointments could not be loaded.':
 			'Ihre Termine konnten nicht geladen werden.',
-		'The service levels could not be loaded.': 'Die Servicelevels konnten nicht geladen werden.',
+		'The service levels could not be loaded.':
+			'Die Servicelevels konnten nicht geladen werden.',
 		'{minutes} min': '{minutes} Min.',
 		'{hours} h': '{hours} Std.',
 		'{hours} h {minutes} min': '{hours} Std. {minutes} Min.',
@@ -1506,7 +1531,8 @@ export default {
 		'{duration} within the target': '{duration} innerhalb der Vereinbarung',
 		'{duration} over the target': '{duration} über der Vereinbarung',
 		'Within {duration}': 'Innerhalb von {duration}',
-		'This month on average {duration}': 'Diesen Monat durchschnittlich {duration}',
+		'This month on average {duration}':
+			'Diesen Monat durchschnittlich {duration}',
 		'Nothing measured this month': 'Diesen Monat noch nichts gemessen',
 		'Took place': 'Fand statt',
 		Planned: 'Geplant',
