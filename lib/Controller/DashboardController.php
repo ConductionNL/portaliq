@@ -107,26 +107,37 @@ class DashboardController extends Controller {
 			return $this->refusal();
 		}
 
-		// The app menu shows only the pages this user's role may use
-		// (admin-menu-follows-roles). Without the flags the app shows the
-		// pages every signed-in user may use, never more.
-		if ($this->initialState !== null) {
-			$flags = $this->access->forCurrentUser();
-			$this->initialState->provideInitialState('access', $flags);
-			// The two walkthrough preferences the shell reads on every page
-			// travel with it, so that boot burst loses two requests.
-			$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->bootState?->walkthroughPreferences());
-			// Every stored preference (the saved-view menu, list columns) and an
-			// administrator's setup status travel with it too: nextcloud-vue reads
-			// `user_preferences` and `setup_status` before it asks
-			// `GET /api/preferences/{key}` and `GET /api/setup/status`.
-			$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->bootState?->userPreferences());
-			$admin = ($flags['admin'] ?? false) === true;
-			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->bootState?->setupStatus(admin: $admin));
-		}
+		$this->provideBootState();
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
+
+	/**
+	 * Hand the shell the flags of this user's role and its boot state.
+	 *
+	 * @return void
+	 */
+	private function provideBootState(): void {
+		// The app menu shows only the pages this user's role may use
+		// (admin-menu-follows-roles). Without the flags the app shows the
+		// pages every signed-in user may use, never more.
+		if ($this->initialState === null || $this->access === null) {
+			return;
+		}
+
+		$flags = $this->access->forCurrentUser();
+		$this->initialState->provideInitialState('access', $flags);
+		// The two walkthrough preferences the shell reads on every page
+		// travel with it, so that boot burst loses two requests.
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->bootState?->walkthroughPreferences());
+		// Every stored preference (the saved-view menu, list columns) and an
+		// administrator's setup status travel with it too: nextcloud-vue reads
+		// `user_preferences` and `setup_status` before it asks
+		// `GET /api/preferences/{key}` and `GET /api/setup/status`.
+		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->bootState?->userPreferences());
+		$admin = ($flags['admin'] ?? false) === true;
+		$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->bootState?->setupStatus(admin: $admin));
+	}//end provideBootState()
 
 	/**
 	 * Serve the SPA for deep links (Vue history mode). Delegates to {@see page()}.
