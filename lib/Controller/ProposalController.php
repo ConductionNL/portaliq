@@ -87,11 +87,9 @@ class ProposalController extends Controller {
 	/**
 	 * Propose a change from the portal, as the bearer's subject.
 	 *
-	 * @param string $register The register the record lives in.
-	 * @param string $schema The schema the record lives in.
-	 * @param string $id The record.
-	 * @param array<int, array<string, mixed>> $changes Each `property` and `proposedValue`.
-	 * @param string $note What the proposer says about it.
+	 * The request body carries `register`, `schema` and `id` (the record), `changes`
+	 * (each `property` and `proposedValue`) and `note` (what the proposer says about it);
+	 * see proposalInput() for how a missing field is read.
 	 *
 	 * @return JSONResponse The queued proposal, or a refusal.
 	 *
@@ -100,7 +98,9 @@ class ProposalController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
-	public function proposeFromPortal(string $register, string $schema, string $id, array $changes = [], string $note = ''): JSONResponse {
+	public function proposeFromPortal(): JSONResponse {
+		['register' => $register, 'schema' => $schema, 'id' => $id, 'changes' => $changes, 'note' => $note] = $this->proposalInput();
+
 		$subject = $this->session->resolveFromBearer($this->request->getHeader('Authorization'));
 		if ($subject === null) {
 			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
@@ -134,11 +134,8 @@ class ProposalController extends Controller {
 	 * not a parameter and is never read: the caller does not choose its own
 	 * allow-list.
 	 *
-	 * @param string $register The register the record lives in.
-	 * @param string $schema The schema the record lives in.
-	 * @param string $id The record.
-	 * @param array<int, array<string, mixed>> $changes Each `property` and `proposedValue`.
-	 * @param string $note What the proposer says about it.
+	 * The request body carries `register`, `schema`, `id`, `changes` and `note`, read
+	 * as in proposalInput().
 	 *
 	 * @return JSONResponse The queued proposal, or a refusal.
 	 *
@@ -147,13 +144,9 @@ class ProposalController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	#[NoAdminRequired]
-	public function proposeAsColleague(
-		string $register,
-		string $schema,
-		string $id,
-		array $changes = [],
-		string $note = '',
-	): JSONResponse {
+	public function proposeAsColleague(): JSONResponse {
+		['register' => $register, 'schema' => $schema, 'id' => $id, 'changes' => $changes, 'note' => $note] = $this->proposalInput();
+
 		$colleague = $this->colleagueOn(register: $register, schema: $schema, id: $id);
 		if ($colleague instanceof JSONResponse) {
 			return $colleague;
@@ -163,6 +156,27 @@ class ProposalController extends Controller {
 
 		return $this->proposeStaffChange(subject: $subject, proposal: ['changes' => $changes, 'proposable' => $colleague['proposable'], 'note' => $note], uid: $colleague['uid']);
 	}//end proposeAsColleague()
+
+	/**
+	 * The record and the proposed change, read from the request.
+	 *
+	 * A missing or non-string `register`, `schema`, `id` or `note` reads as an empty
+	 * string and a missing or non-array `changes` as an empty list, as the old
+	 * parameter defaults did.
+	 *
+	 * @return array{register: string, schema: string, id: string, changes: array<int, array<string, mixed>>, note: string}
+	 */
+	private function proposalInput(): array {
+		$input = ['register' => '', 'schema' => '', 'id' => '', 'changes' => [], 'note' => ''];
+		foreach ($input as $key => $default) {
+			$value = $this->request->getParam($key, $default);
+			if (gettype($value) === gettype($default)) {
+				$input[$key] = $value;
+			}
+		}
+
+		return $input;
+	}//end proposalInput()
 
 	/**
 	 * The signed-in user and the properties they may propose a change on for a record they can see, or the refusal.
