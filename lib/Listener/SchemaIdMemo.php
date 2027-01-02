@@ -117,6 +117,30 @@ final class SchemaIdMemo {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-public-content-reads-must-be-cached-keyed-by-audience
 	 */
 	public function ownerOf(object $mapper, string $schemaId): ?array {
+		$schema = $this->readSchema(mapper: $mapper, schemaId: $schemaId);
+		if ($schema === null) {
+			return null;
+		}
+
+		$application = (string)$schema->getApplication();
+		if ($application === '') {
+			// No owner recorded: leave the answer to the slug lookup.
+			return null;
+		}
+
+		return ['application' => $application, 'slug' => (string)$schema->getSlug()];
+	}//end ownerOf()
+
+	/**
+	 * The schema with this id as the mapper keeps it, or null when it cannot be read or
+	 * does not tell its application and slug.
+	 *
+	 * @param object $mapper   OpenRegister's schema mapper.
+	 * @param string $schemaId The schema id.
+	 *
+	 * @return object|null
+	 */
+	private function readSchema(object $mapper, string $schemaId): ?object {
 		if (ctype_digit($schemaId) === false || method_exists($mapper, 'find') === false) {
 			return null;
 		}
@@ -131,14 +155,8 @@ final class SchemaIdMemo {
 			return null;
 		}
 
-		$application = (string)$schema->getApplication();
-		if ($application === '') {
-			// No owner recorded: leave the answer to the slug lookup.
-			return null;
-		}
-
-		return ['application' => $application, 'slug' => (string)$schema->getSlug()];
-	}//end ownerOf()
+		return $schema;
+	}//end readSchema()
 
 	/**
 	 * The id of the portaliq schema with this slug, or null when the app owns

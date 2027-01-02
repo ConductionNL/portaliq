@@ -138,14 +138,52 @@ class CaseResultLink {
 	 * @return bool
 	 */
 	private function trusted(string $url): bool {
-		$parts = parse_url($url);
-		if (is_array($parts) === false || strtolower((string)($parts['scheme'] ?? '')) !== 'https') {
+		$parts = $this->httpsParts(url: $url);
+		if ($parts === null) {
 			return false;
 		}
 
+		$target = $this->hostAndPort(parts: $parts);
+		if ($target === null) {
+			return false;
+		}
+
+		foreach ((array)$this->config->getSystemValue('trusted_domains', []) as $domain) {
+			if ($this->matches(domain: strtolower(trim((string)$domain)), host: $target['host'], withPort: $target['withPort']) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end trusted()
+
+	/**
+	 * The parts of a url when it is https, else null.
+	 *
+	 * @param string $url The url.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function httpsParts(string $url): ?array {
+		$parts = parse_url($url);
+		if (is_array($parts) === false || strtolower((string)($parts['scheme'] ?? '')) !== 'https') {
+			return null;
+		}
+
+		return $parts;
+	}//end httpsParts()
+
+	/**
+	 * The host, and the host with its port, of url parts that name a host and carry no credentials; else null.
+	 *
+	 * @param array<string, mixed> $parts The url parts.
+	 *
+	 * @return array{host: string, withPort: string}|null
+	 */
+	private function hostAndPort(array $parts): ?array {
 		$host = strtolower((string)($parts['host'] ?? ''));
 		if ($host === '' || isset($parts['user']) === true || isset($parts['pass']) === true) {
-			return false;
+			return null;
 		}
 
 		$withPort = $host;
@@ -153,14 +191,8 @@ class CaseResultLink {
 			$withPort = $host . ':' . (string)$parts['port'];
 		}
 
-		foreach ((array)$this->config->getSystemValue('trusted_domains', []) as $domain) {
-			if ($this->matches(domain: strtolower(trim((string)$domain)), host: $host, withPort: $withPort) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end trusted()
+		return ['host' => $host, 'withPort' => $withPort];
+	}//end hostAndPort()
 
 	/**
 	 * Whether one trusted domain entry covers the host: exactly, with its
