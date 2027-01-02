@@ -1692,15 +1692,32 @@ class ContributionController extends Controller implements PortalProtected {
 				continue;
 			}
 
-			foreach (($contribution['actions'] ?? []) as $action) {
-				if (is_array($action) === true && ($action['id'] ?? null) === $actionId && ($action['type'] ?? '') === 'create') {
-					return $action;
-				}
+			$action = $this->createActionNamed(actions: ($contribution['actions'] ?? []), actionId: $actionId);
+			if ($action !== null) {
+				return $action;
 			}
 		}
 
 		return null;
 	}//end replyAction()
+
+	/**
+	 * The `create` action with the given id among a contribution's actions.
+	 *
+	 * @param mixed  $actions  The contribution's declared actions.
+	 * @param string $actionId The action id to find.
+	 *
+	 * @return array<string, mixed>|null The action, or null when none matches.
+	 */
+	private function createActionNamed(mixed $actions, string $actionId): ?array {
+		foreach ($actions as $action) {
+			if (is_array($action) === true && ($action['id'] ?? null) === $actionId && ($action['type'] ?? '') === 'create') {
+				return $action;
+			}
+		}
+
+		return null;
+	}//end createActionNamed()
 
 	/**
 	 * Find a `kind: inbox` collection matching (register, schema) in the
@@ -1724,16 +1741,37 @@ class ContributionController extends Controller implements PortalProtected {
 			return $match;
 		}
 
-		// Portaliq's own notices are an inbox source of every resident
-		// (PortalInboxReaderInterface::OWN_MESSAGES), declared or not. The write that
-		// follows is still scoped on the bearer's own subjectRef.
-		$own = PortalInboxReaderInterface::OWN_MESSAGES;
-		if ($match === null && $register === $own['register'] && $schema === $own['schema'] && in_array($collectionId, ['', $own['id']], true) === true) {
-			return ['collection' => $own, 'app' => 'portaliq'];
+		if ($match === null) {
+			return $this->ownInboxCollection(register: $register, schema: $schema, collectionId: $collectionId);
 		}
 
 		return null;
 	}//end authorisedInboxCollection()
+
+	/**
+	 * Portaliq's own notices as an inbox collection, when the request names them.
+	 *
+	 * They are an inbox source of every resident (PortalInboxReaderInterface::OWN_MESSAGES),
+	 * declared or not. The write that follows is still scoped on the bearer's own subjectRef.
+	 *
+	 * @param string $register     The requested register.
+	 * @param string $schema       The requested schema.
+	 * @param string $collectionId The requested collection id, or '' for none.
+	 *
+	 * @return array{collection: array<string, mixed>, app: string}|null
+	 */
+	private function ownInboxCollection(string $register, string $schema, string $collectionId): ?array {
+		$own = PortalInboxReaderInterface::OWN_MESSAGES;
+		if ($register !== $own['register'] || $schema !== $own['schema']) {
+			return null;
+		}
+
+		if (in_array($collectionId, ['', $own['id']], true) === false) {
+			return null;
+		}
+
+		return ['collection' => $own, 'app' => 'portaliq'];
+	}//end ownInboxCollection()
 
 	/**
 	 * Read the objects in one contribution collection, scoped to the subject.
