@@ -93,7 +93,8 @@ class IntakeDelivery {
 			return $this->refusals->cosignerMissing(waiting: $waiting);
 		}
 
-		$server    = $this->serverFacts(site: $site, prepared: $prepared, origin: (string)($request['origin'] ?? '')) + $extra + (array)($waiting['server'] ?? []);
+		$server    = $this->serverFacts(site: $site, prepared: $prepared, origin: (string)($request['origin'] ?? ''));
+		$server   += $extra + (array)($waiting['server'] ?? []);
 		$submitted = $this->submit(binding: $binding, render: $render, prepared: $prepared, subject: $subject, server: $server, request: $request);
 		if ($submitted === null || $submitted['ok'] === false) {
 			$refusal = (new DestinationRefusal())->forSubmission(submitted: $submitted);
