@@ -153,9 +153,10 @@ class ObjectAccountService {
 			return $this->undo(refusal: $answer, user: $user);
 		}
 
-		$claims = $this->fields->claims(ask: $ask, object: $object, name: $name);
+		$claims  = $this->fields->claims(ask: $ask, object: $object, name: $name);
+		$account = ['loginName' => $email, 'organisationName' => $name];
 
-		return $this->claimAndInvite(answer: $answer, user: $user, portal: $portal, claims: $claims, account: ['loginName' => $email, 'organisationName' => $name]);
+		return $this->claimAndInvite(answer: $answer, user: $user, portal: $portal, claims: $claims, account: $account);
 	}//end provisionFor()
 
 	/**
@@ -193,7 +194,8 @@ class ObjectAccountService {
 	 * @param array<string, string>                                  $claims  Claim name to value, read from the object.
 	 * @param array{loginName: string, organisationName: string}    $account The login name and organisation name.
 	 *
-	 * @return array{subjectRef: string, loginName: string, organisationName: string, isNew: bool, status: string, state: string}|string The account, or `mail_not_sent`.
+	 * @return array{subjectRef: string, loginName: string, organisationName: string, isNew: bool, status: string, state: string}|string
+	 *         The account, or `mail_not_sent`.
 	 *
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
