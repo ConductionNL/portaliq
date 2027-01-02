@@ -83,21 +83,31 @@ class PlainPublicationDetail {
 
 		$read = $this->reader->publication(endpoint: $endpoint, id: $id);
 		if ($read['state'] === 'not-found') {
-			return $block + [
-				'state' => 'not-found',
-				'title' => $this->l10n->t('Publication not found'),
-				'sentence' => $this->l10n->t('This publication does not exist, or it is not public.'),
-			];
+			return $block + $this->notFound();
 		}
 
 		if ($read['state'] !== 'ok') {
 			return $block + $this->unavailable();
 		}
 
+		return $block + $this->found(read: $read, props: $props, locale: $locale);
+	}//end build()
+
+	/**
+	 * The block of a publication that was read: title, summary, facts and
+	 * documents.
+	 *
+	 * @param array<string, mixed> $read   The reader's answer, `state` `ok`.
+	 * @param array<string, mixed> $props  The widget's props.
+	 * @param string               $locale The document language.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function found(array $read, array $props, string $locale): array {
 		$publication = (array)($read['publication'] ?? []);
 		$themesEndpoint = $this->string(value: $props['themesEndpoint'] ?? null, fallback: self::DEFAULT_THEMES_ENDPOINT);
 
-		return $block + [
+		return [
 			'state' => 'ok',
 			'title' => $this->titleOf(publication: $publication),
 			'summary' => $this->first(values: [$publication['summary'] ?? null, $publication['description'] ?? null]),
@@ -105,7 +115,21 @@ class PlainPublicationDetail {
 			'documentsLabel' => $this->l10n->t('Documents'),
 			'documents' => $this->documents(documents: (array)($read['documents'] ?? []), locale: $locale),
 		];
-	}//end build()
+	}//end found()
+
+	/**
+	 * What a publication that does not exist, or may not be read, shows. The
+	 * two read the same (REQ-SHJ-004).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function notFound(): array {
+		return [
+			'state' => 'not-found',
+			'title' => $this->l10n->t('Publication not found'),
+			'sentence' => $this->l10n->t('This publication does not exist, or it is not public.'),
+		];
+	}//end notFound()
 
 	/**
 	 * What a publication that could not be read shows.
