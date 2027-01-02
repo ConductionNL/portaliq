@@ -304,21 +304,8 @@ class PortalAccountLookup implements PortalAccountLookupInterface {
 			return [];
 		}
 
-		$rows = $this->reader->readCollection(
-			register: self::REGISTER,
-			schema: self::SCHEMA,
-			scopeField: 'clientOrganisation',
-			subjectRef: $clientOrganisation,
-			organisation: $organisation,
-			limit: 500
-		);
-
 		$team = [];
-		foreach ($rows as $row) {
-			if ((string)($row['clientOrganisation'] ?? '') !== $clientOrganisation) {
-				continue;
-			}
-
+		foreach ($this->clientOrganisationRows(clientOrganisation: $clientOrganisation, organisation: $organisation) as $row) {
 			if (($row['status'] ?? self::STATUS_ACTIVE) !== self::STATUS_ACTIVE) {
 				continue;
 			}
@@ -344,6 +331,25 @@ class PortalAccountLookup implements PortalAccountLookupInterface {
 			return 0;
 		}
 
+		$open = 0;
+		foreach ($this->clientOrganisationRows(clientOrganisation: $clientOrganisation, organisation: $organisation) as $row) {
+			if (($row['status'] ?? '') === self::STATUS_PENDING) {
+				$open++;
+			}
+		}
+
+		return $open;
+	}//end openInvitations()
+
+	/**
+	 * The account rows that belong to one client organisation.
+	 *
+	 * @param string $clientOrganisation The client organisation.
+	 * @param string $organisation       The portal tenant to constrain to.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function clientOrganisationRows(string $clientOrganisation, string $organisation): array {
 		$rows = $this->reader->readCollection(
 			register: self::REGISTER,
 			schema: self::SCHEMA,
@@ -353,15 +359,13 @@ class PortalAccountLookup implements PortalAccountLookupInterface {
 			limit: 500
 		);
 
-		$open = 0;
-		foreach ($rows as $row) {
-			if ((string)($row['clientOrganisation'] ?? '') === $clientOrganisation && ($row['status'] ?? '') === self::STATUS_PENDING) {
-				$open++;
-			}
-		}
-
-		return $open;
-	}//end openInvitations()
+		return array_values(
+			array_filter(
+				$rows,
+				static fn (array $row): bool => (string)($row['clientOrganisation'] ?? '') === $clientOrganisation
+			)
+		);
+	}//end clientOrganisationRows()
 
 	/**
 	 * A row's identifier, wherever OpenRegister put it.
