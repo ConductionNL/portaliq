@@ -156,28 +156,68 @@ class CaseCosign {
 			return ['errors' => [$invitee['field'] => $this->l10n->t('Fill in the e-mail address of the person who co-signs.')]];
 		}
 
-		$cosign = (array)($binding['cosign'] ?? []);
-		$days   = (int)($cosign['deadlineDays'] ?? 0);
-		if ($days <= 0) {
-			$days = self::DEFAULT_DEADLINE_DAYS;
-		}
-
 		$code  = $this->code();
-		$entry = [
+		$entry = $this->entry(binding: $binding, claim: ['invitee' => $invitee, 'code' => $code, 'now' => $now]);
+
+		return ['entry' => $entry, 'code' => $code, 'invitee' => $invitee, 'server' => [self::FIELD => [$entry]]];
+	}//end prepare()
+
+	/**
+	 * The co-sign entry the case carries while it waits: who co-signs, by
+	 * when, and the digest of the code that claims it.
+	 *
+	 * @param array<string, mixed>                                                                              $binding The form binding.
+	 * @param array{invitee: array{email: string, field: string, name: string}, code: string, now: DateTimeImmutable} $claim   The person who co-signs,
+	 *        the claim code and the moment of submission.
+	 *
+	 * @return array<string, string>
+	 */
+	private function entry(array $binding, array $claim): array {
+		$cosign = (array)($binding['cosign'] ?? []);
+		$entry  = [
 			'kind' => self::kindOf(binding: $binding),
-			'holderName' => $invitee['name'],
-			'holderEmail' => $invitee['email'],
-			'dueAt' => $now->modify('+' . $days . ' days')->format('Y-m-d'),
+			'holderName' => $claim['invitee']['name'],
+			'holderEmail' => $claim['invitee']['email'],
+			'dueAt' => $claim['now']->modify('+' . $this->deadlineDays(cosign: $cosign) . ' days')->format('Y-m-d'),
 			'state' => self::AWAITING,
-			'claimDigest' => hash('sha256', (string)preg_replace('/[^A-Z0-9]/', '', $code)),
+			'claimDigest' => hash('sha256', (string)preg_replace('/[^A-Z0-9]/', '', $claim['code'])),
 		];
+
+		return self::withTitle(entry: $entry, cosign: $cosign);
+	}//end entry()
+
+	/**
+	 * The entry with the binding's co-sign title, when it has one.
+	 *
+	 * @param array<string, string> $entry  The co-sign entry.
+	 * @param array<string, mixed>  $cosign The binding's co-sign settings.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function withTitle(array $entry, array $cosign): array {
 		$title = trim((string)($cosign['title'] ?? ''));
 		if ($title !== '') {
 			$entry['title'] = $title;
 		}
 
-		return ['entry' => $entry, 'code' => $code, 'invitee' => $invitee, 'server' => [self::FIELD => [$entry]]];
-	}//end prepare()
+		return $entry;
+	}//end withTitle()
+
+	/**
+	 * The days the co-signer has: the binding's own, else the default.
+	 *
+	 * @param array<string, mixed> $cosign The binding's co-sign settings.
+	 *
+	 * @return int
+	 */
+	private function deadlineDays(array $cosign): int {
+		$days = (int)($cosign['deadlineDays'] ?? 0);
+		if ($days <= 0) {
+			return self::DEFAULT_DEADLINE_DAYS;
+		}
+
+		return $days;
+	}//end deadlineDays()
 
 	/**
 	 * Mail the co-signer the link to the case's co-sign page, code included.

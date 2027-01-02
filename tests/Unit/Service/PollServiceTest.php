@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/parent-polls/spec.md
  */
 class PollServiceTest extends TestCase {
+	use PollDraftTrait;
 	use PortalIdentityStoreTrait;
 
 	protected function setUp(): void {
@@ -32,13 +33,13 @@ class PollServiceTest extends TestCase {
 	public function testCreatingAPollNeedsAtLeastTwoOptions(): void {
 		$service = $this->service();
 
-		$result = $service->create(
-			question: 'Welke datum?',
-			options: [['id' => 'a', 'label' => 'Dinsdag']],
-			audience: 'parent',
-			organisation: 'gemeente-x',
-			createdBy: 'clerk-anna'
-		);
+		$result = $service->create(draft: $this->draft([
+			'question' => 'Welke datum?',
+			'options' => [['id' => 'a', 'label' => 'Dinsdag']],
+			'audience' => 'parent',
+			'organisation' => 'gemeente-x',
+			'createdBy' => 'clerk-anna'
+		]));
 
 		$this->assertSame(expected: 'needs_two_options', actual: $result['error']);
 		$this->assertSame(expected: [], actual: $this->storedRows('portalPoll'));
@@ -48,13 +49,13 @@ class PollServiceTest extends TestCase {
 	public function testACreatedPollRecordsWhoMadeIt(): void {
 		$service = $this->service();
 
-		$result = $service->create(
-			question: 'Welke datum?',
-			options: [['id' => 'a', 'label' => 'Dinsdag'], ['id' => 'b', 'label' => 'Donderdag']],
-			audience: 'parent',
-			organisation: 'gemeente-x',
-			createdBy: 'clerk-anna'
-		);
+		$result = $service->create(draft: $this->draft([
+			'question' => 'Welke datum?',
+			'options' => [['id' => 'a', 'label' => 'Dinsdag'], ['id' => 'b', 'label' => 'Donderdag']],
+			'audience' => 'parent',
+			'organisation' => 'gemeente-x',
+			'createdBy' => 'clerk-anna'
+		]));
 
 		$this->assertArrayNotHasKey(key: 'error', array: $result);
 		$this->assertSame(expected: 'clerk-anna', actual: $this->storedRows('portalPoll')[0]['createdBy']);
