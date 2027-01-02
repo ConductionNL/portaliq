@@ -337,11 +337,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * that cannot be added without tripping the complexity budget is a guard
 	 * that gets left out.
 	 *
-	 * @param string $register The register to write to.
-	 * @param string $schema The schema to write to.
-	 * @param string $scopeField The field carrying the ownership scope.
-	 * @param string $subjectRef The resolved ownership scope value.
-	 * @param string $organisation The subject's organisation.
+	 * @param array{register: string, schema: string, scopeField: string, subjectRef: string, organisation: string} $scope The register and schema to write to, the field carrying the ownership scope, its resolved value and the subject's organisation.
 	 * @param string $id The object id (never trusted; ownership re-checked in the writer).
 	 * @param array<string, mixed>|\Closure $data The literal fields to write, or a closure that returns them from the verified row.
 	 * @param string $context Short label naming the caller, for the log line only.
@@ -349,48 +345,56 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return array<string, mixed>|JSONResponse The updated object, or the response to return.
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
 	 */
-	private function writeScoped(
-		string $register,
-		string $schema,
-		string $scopeField,
-		string $subjectRef,
-		string $organisation,
-		string $id,
-		array|\Closure $data,
-		string $context,
-	): array|JSONResponse {
-		try {
-			$updated = $this->writer->updateObject(
-				register: $register,
-				schema: $schema,
-				scopeField: $scopeField,
-				subjectRef: $subjectRef,
-				organisation: $organisation,
-				id: $id,
-				data: $data
-			);
-		} catch (\Throwable $e) {
-			$this->logger->error($context . ' failed: ' . $e->getMessage(), ['exception' => $e]);
-			return new JSONResponse(['error' => 'server_error'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+	private function writeScoped(array $scope, string $id, array|\Closure $data, string $context): array|JSONResponse {
+		$updated = $this->attemptUpdate(scope: $scope, id: $id, data: $data, context: $context);
 
 		// Null = ownership re-verification failed OR the row does not exist —
 		// a single 404, indistinguishable, and nothing was written. Only a
 		// value the store refused on the owned row names its field
 		// (site-action-forms).
 		if ($updated === null) {
-			// A closure names no fields up front, so nothing can be reported invalid.
-			$named = [];
-			if (is_array($data) === true) {
-				$named = $data;
-			}
-
-			return $this->writeRefusal->response(failure: $this->writer->lastFailure(), data: $named)
-				?? new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+			return $this->refusedWrite(data: $data);
 		}
 
 		return $updated;
 	}//end writeScoped()
+
+	/**
+	 * Write through the scoped writer, answering a 500 when it throws.
+	 *
+	 * @param array{register: string, schema: string, scopeField: string, subjectRef: string, organisation: string} $scope Where to write and the ownership scope.
+	 * @param string $id The object id (never trusted; ownership re-checked in the writer).
+	 * @param array<string, mixed>|\Closure $data The literal fields to write, or a closure that returns them from the verified row.
+	 * @param string $context Short label naming the caller, for the log line only.
+	 *
+	 * @return array<string, mixed>|JSONResponse|null The updated object, the 500, or null when nothing was written.
+	 */
+	private function attemptUpdate(array $scope, string $id, array|\Closure $data, string $context): array|JSONResponse|null {
+		try {
+			return $this->writer->updateObject(...$scope, id: $id, data: $data);
+		} catch (\Throwable $e) {
+			$this->logger->error($context . ' failed: ' . $e->getMessage(), ['exception' => $e]);
+			return new JSONResponse(['error' => 'server_error'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+	}//end attemptUpdate()
+
+	/**
+	 * The answer for a write the store did not take: the field it refused, else a 404.
+	 *
+	 * @param array<string, mixed>|\Closure $data The literal fields that were to be written, or a closure.
+	 *
+	 * @return JSONResponse The refusal naming the field, or 404.
+	 */
+	private function refusedWrite(array|\Closure $data): JSONResponse {
+		// A closure names no fields up front, so nothing can be reported invalid.
+		$named = [];
+		if (is_array($data) === true) {
+			$named = $data;
+		}
+
+		return $this->writeRefusal->response(failure: $this->writer->lastFailure(), data: $named)
+			?? new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+	}//end refusedWrite()
 
 	/**
 	 * List the contributions the authenticated subject may see — or, when no
@@ -1058,11 +1062,13 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function writeUnread(array $subject, array $match, string $scopeValue, array $ask): array|JSONResponse {
 		return $this->writeScoped(
-			register: $ask['register'],
-			schema: $ask['schema'],
-			scopeField: (string)($match['collection']['scopeField'] ?? 'subjectRef'),
-			subjectRef: $scopeValue,
-			organisation: (string)($subject['organisation'] ?? ''),
+			scope: [
+				'register'     => $ask['register'],
+				'schema'       => $ask['schema'],
+				'scopeField'   => (string)($match['collection']['scopeField'] ?? 'subjectRef'),
+				'subjectRef'   => $scopeValue,
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			],
 			id: $ask['id'],
 			data: ['read' => false],
 			context: 'markUnread'
@@ -1197,14 +1203,16 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$write = [
-			...$target,
+		$scope = [
+			'register'     => $target['register'],
+			'schema'       => $target['schema'],
 			'scopeField'   => (string)($owner['inbox']['collection']['scopeField'] ?? 'subjectRef'),
 			'subjectRef'   => $scopeValue,
 			'organisation' => (string)($owner['subject']['organisation'] ?? ''),
-			'context'      => 'archiveMessage',
 		];
-		return $this->objectResponse(updated: $this->writeScoped(...$write));
+		$written = $this->writeScoped(scope: $scope, id: $target['id'], data: $target['data'], context: 'archiveMessage');
+
+		return $this->objectResponse(updated: $written);
 	}//end writeOwnMessage()
 
 	/**
@@ -1318,11 +1326,13 @@ class ContributionController extends Controller implements PortalProtected {
 		$payload = $this->readMarkPayload(collection: $collection);
 
 		return $this->writeScoped(
-			register: $target['register'],
-			schema: $target['schema'],
-			scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-			subjectRef: $scopeValue,
-			organisation: (string)($subject['organisation'] ?? ''),
+			scope: [
+				'register'     => $target['register'],
+				'schema'       => $target['schema'],
+				'scopeField'   => (string)($collection['scopeField'] ?? 'subjectRef'),
+				'subjectRef'   => $scopeValue,
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			],
 			id: $target['id'],
 			data: $payload,
 			context: 'markRead'
@@ -3481,11 +3491,13 @@ class ContributionController extends Controller implements PortalProtected {
 	private function scopedUpdate(array $subject, array $resolved, array $object, array $data): array|JSONResponse {
 		['action' => $action, 'scopeValue' => $scopeValue] = $resolved;
 		return $this->writeScoped(
-			register: $object['register'],
-			schema: $object['schema'],
-			scopeField: (string)($action['scopeField'] ?? 'subjectRef'),
-			subjectRef: $scopeValue,
-			organisation: (string)($subject['organisation'] ?? ''),
+			scope: [
+				'register'     => $object['register'],
+				'schema'       => $object['schema'],
+				'scopeField'   => (string)($action['scopeField'] ?? 'subjectRef'),
+				'subjectRef'   => $scopeValue,
+				'organisation' => (string)($subject['organisation'] ?? ''),
+			],
 			id: $object['id'],
 			data: $data,
 			context: 'update'
