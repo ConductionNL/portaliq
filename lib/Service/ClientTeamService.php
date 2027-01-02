@@ -80,20 +80,25 @@ class ClientTeamService {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-changes-a-role-or-withdraws-access-req-cou-004
 	 */
 	public function changeRole(array $actor, string $organisation, array $team, string $subject, string $newRole): string {
-		if ($this->rules->mayManage(actor: $actor, organisation: $organisation) === false) {
-			return self::FORBIDDEN;
+		$target = $this->gate(actor: $actor, organisation: $organisation, team: $team, subject: $subject);
+		if (is_string($target) === true) {
+			return $target;
 		}
 
-		$target = $this->memberOf(team: $team, subject: $subject);
-		if ($target === null) {
-			return self::NOT_FOUND;
-		}
+		return $this->setRoleOf(context: ['actor' => $actor, 'organisation' => $organisation, 'team' => $team, 'subject' => $subject], target: $target, newRole: $this->clientRole(role: $newRole));
+	}//end changeRole()
 
-		if ($newRole !== ClientTeamRules::ADMINISTRATOR) {
-			$newRole = ClientTeamRules::MEMBER;
-		}
-
-		if ($this->rules->keepsAnAdministrator(team: $team, subject: $subject, newRole: $newRole) === false) {
+	/**
+	 * Set the new role on a member, unless that leaves the organisation without an administrator.
+	 *
+	 * @param array{actor: array<string, mixed>, organisation: string, team: list<array<string, mixed>>, subject: string} $context The acting account, the organisation, its team and the subjectRef changed.
+	 * @param array<string, mixed> $target  The account whose role changes.
+	 * @param string               $newRole The new role, already one of the two roles.
+	 *
+	 * @return string LAST_ADMINISTRATOR, FAILED or CHANGED.
+	 */
+	private function setRoleOf(array $context, array $target, string $newRole): string {
+		if ($this->rules->keepsAnAdministrator(team: $context['team'], subject: $context['subject'], newRole: $newRole) === false) {
 			return self::LAST_ADMINISTRATOR;
 		}
 
@@ -102,20 +107,68 @@ class ClientTeamService {
 			return self::FAILED;
 		}
 
-		$this->audit->record(
-			verb: 'update',
-			fact: [
-				'subjectRef' => (string)($actor['subjectRef'] ?? ''),
-				'organisation' => $organisation,
-				'register' => 'portaliq',
-				'schema' => 'portalAccount',
-				'id' => $subject,
-				'detail' => ['clientRole.from' => $from, 'clientRole.to' => $newRole],
-			],
-		);
+		$detail = ['clientRole.from' => $from, 'clientRole.to' => $newRole];
+		$this->auditAccount(verb: 'update', context: $context, id: $context['subject'], detail: $detail);
 
 		return self::CHANGED;
-	}//end changeRole()
+	}//end setRoleOf()
+
+	/**
+	 * The role a person can hold: administrator, else member.
+	 *
+	 * @param string $role The role asked for.
+	 *
+	 * @return string One of the two roles.
+	 */
+	private function clientRole(string $role): string {
+		if ($role === ClientTeamRules::ADMINISTRATOR) {
+			return ClientTeamRules::ADMINISTRATOR;
+		}
+
+		return ClientTeamRules::MEMBER;
+	}//end clientRole()
+
+	/**
+	 * The team member to act on, or the reason the actor may not: FORBIDDEN or NOT_FOUND.
+	 *
+	 * @param array<string, mixed>       $actor        The acting portal account.
+	 * @param string                     $organisation The client organisation acted for.
+	 * @param list<array<string, mixed>> $team         The accounts of the organisation with access.
+	 * @param string                     $subject      The subjectRef of the person acted on.
+	 *
+	 * @return array<string, mixed>|string The member, or the refusal constant.
+	 */
+	private function gate(array $actor, string $organisation, array $team, string $subject): array|string {
+		if ($this->rules->mayManage(actor: $actor, organisation: $organisation) === false) {
+			return self::FORBIDDEN;
+		}
+
+		return ($this->memberOf(team: $team, subject: $subject) ?? self::NOT_FOUND);
+	}//end gate()
+
+	/**
+	 * Record a change to a portal account in the audit trail.
+	 *
+	 * @param string $verb    The audit verb.
+	 * @param array{actor: array<string, mixed>, organisation: string} $context The acting account and the organisation acted for.
+	 * @param string $id      The subjectRef of the account changed.
+	 * @param array<string, string> $detail What changed.
+	 *
+	 * @return void
+	 */
+	private function auditAccount(string $verb, array $context, string $id, array $detail): void {
+		$this->audit->record(
+			verb: $verb,
+			fact: [
+				'subjectRef' => (string)($context['actor']['subjectRef'] ?? ''),
+				'organisation' => $context['organisation'],
+				'register' => 'portaliq',
+				'schema' => 'portalAccount',
+				'id' => $id,
+				'detail' => $detail,
+			],
+		);
+	}//end auditAccount()
 
 	/**
 	 * Withdraw one person's access: the account is withdrawn and its portal sessions end.
@@ -131,39 +184,38 @@ class ClientTeamService {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-changes-a-role-or-withdraws-access-req-cou-004
 	 */
 	public function withdraw(array $actor, string $organisation, array $team, string $subject, string $tenant): string {
-		if ($this->rules->mayManage(actor: $actor, organisation: $organisation) === false) {
-			return self::FORBIDDEN;
+		$target = $this->gate(actor: $actor, organisation: $organisation, team: $team, subject: $subject);
+		if (is_string($target) === true) {
+			return $target;
 		}
 
-		$target = $this->memberOf(team: $team, subject: $subject);
-		if ($target === null) {
-			return self::NOT_FOUND;
-		}
+		return $this->withdrawAccount(context: ['actor' => $actor, 'organisation' => $organisation, 'team' => $team, 'subject' => $subject], target: $target, tenant: $tenant);
+	}//end withdraw()
 
-		if ($this->rules->keepsAnAdministrator(team: $team, subject: $subject, newRole: null) === false) {
+	/**
+	 * Withdraw the account and end its portal sessions, unless it is the last administrator.
+	 *
+	 * @param array{actor: array<string, mixed>, organisation: string, team: list<array<string, mixed>>, subject: string} $context The acting account, the organisation, its team and the subjectRef withdrawn.
+	 * @param array<string, mixed> $target The account withdrawn.
+	 * @param string               $tenant The portal tenant the sessions belong to.
+	 *
+	 * @return string LAST_ADMINISTRATOR, FAILED or CHANGED.
+	 */
+	private function withdrawAccount(array $context, array $target, string $tenant): string {
+		if ($this->rules->keepsAnAdministrator(team: $context['team'], subject: $context['subject'], newRole: null) === false) {
 			return self::LAST_ADMINISTRATOR;
 		}
 
-		$actorRef = (string)($actor['subjectRef'] ?? '');
+		$actorRef = (string)($context['actor']['subjectRef'] ?? '');
 		if ($this->accounts->withdraw(account: $target, reason: 'withdrawn by client administrator ' . $actorRef) === false) {
 			return self::FAILED;
 		}
 
-		$this->sessions->revokeAll(organisation: $tenant, admin: $actorRef, subjectRef: $subject);
-		$this->audit->record(
-			verb: 'update',
-			fact: [
-				'subjectRef' => $actorRef,
-				'organisation' => $organisation,
-				'register' => 'portaliq',
-				'schema' => 'portalAccount',
-				'id' => $subject,
-				'detail' => ['status.from' => 'active', 'status.to' => 'void'],
-			],
-		);
+		$this->sessions->revokeAll(organisation: $tenant, admin: $actorRef, subjectRef: $context['subject']);
+		$this->auditAccount(verb: 'update', context: $context, id: $context['subject'], detail: ['status.from' => 'active', 'status.to' => 'void']);
 
 		return self::CHANGED;
-	}//end withdraw()
+	}//end withdrawAccount()
 
 	/**
 	 * Whether the actor may invite a colleague now: the role gate, then the seat check.
@@ -206,49 +258,39 @@ class ClientTeamService {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
 	public function invite(array $actor, array $invitation): array {
-		$organisation = $invitation['organisation'];
-		$tenant       = $invitation['tenant'];
-		$email        = $invitation['email'];
-		$role         = $invitation['role'];
-		$seatsInUse   = $invitation['seatsInUse'];
-		$seatLimit    = $invitation['seatLimit'];
-
-		$may = $this->mayInvite(actor: $actor, organisation: $organisation, seatsInUse: $seatsInUse, seatLimit: $seatLimit);
+		$may = $this->mayInvite(actor: $actor, organisation: $invitation['organisation'], seatsInUse: $invitation['seatsInUse'], seatLimit: $invitation['seatLimit']);
 		if ($may !== self::MAY_INVITE) {
 			return ['result' => $may, 'subjectRef' => ''];
 		}
 
-		$actorRef   = (string)($actor['subjectRef'] ?? '');
-		$newRole    = ClientTeamRules::MEMBER;
-		if ($role === ClientTeamRules::ADMINISTRATOR) {
-			$newRole = ClientTeamRules::ADMINISTRATOR;
-		}
-
-		$subjectRef = $this->roster->invite(
-			email: trim($email),
-			organisation: $tenant,
-			clientOrganisation: $organisation,
-			role: $role,
-			invitedBy: $actorRef
-		);
+		$subjectRef = $this->invitedRef(actor: $actor, invitation: $invitation);
 		if ($subjectRef === null) {
 			return ['result' => self::FAILED, 'subjectRef' => ''];
 		}
 
-		$this->audit->record(
-			verb: 'create',
-			fact: [
-				'subjectRef' => $actorRef,
-				'organisation' => $organisation,
-				'register' => 'portaliq',
-				'schema' => 'portalAccount',
-				'id' => $subjectRef,
-				'detail' => ['invited' => 'true', 'clientRole.to' => $newRole],
-			],
-		);
+		$detail = ['invited' => 'true', 'clientRole.to' => $this->clientRole(role: $invitation['role'])];
+		$this->auditAccount(verb: 'create', context: ['actor' => $actor, 'organisation' => $invitation['organisation']], id: $subjectRef, detail: $detail);
 
 		return ['result' => self::INVITED, 'subjectRef' => $subjectRef];
 	}//end invite()
+
+	/**
+	 * Create the waiting account for an invitation.
+	 *
+	 * @param array<string, mixed> $actor The acting portal account.
+	 * @param array{organisation: string, tenant: string, email: string, role: string, seatsInUse: int, seatLimit: int} $invitation What to invite for.
+	 *
+	 * @return string|null The new subjectRef, or null when the account could not be created.
+	 */
+	private function invitedRef(array $actor, array $invitation): ?string {
+		return $this->roster->invite(
+			email: trim($invitation['email']),
+			organisation: $invitation['tenant'],
+			clientOrganisation: $invitation['organisation'],
+			role: $invitation['role'],
+			invitedBy: (string)($actor['subjectRef'] ?? '')
+		);
+	}//end invitedRef()
 
 	/**
 	 * The team member with this subjectRef, or null.
