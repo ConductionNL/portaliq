@@ -22,19 +22,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-
 /**
  * The object a file goes to, and its register when the object does not name it.
+ *
+ * OpenRegister types the object as ObjectEntity|string. This mirror takes any object, because
+ * without OpenRegister there is no ObjectEntity to load, and a stub of it would make the tests that
+ * skip when OpenRegister is absent run against a class without Entity's accessors.
  */
 final class FileTarget {
 
 	/**
-	 * @param ObjectEntity|string $object     The object, or its id.
-	 * @param int|string|null     $registerId The register, when the object does not name it.
+	 * @param object|string   $object     The object, or its id.
+	 * @param int|string|null $registerId The register, when the object does not name it.
 	 */
 	public function __construct(
-		public readonly ObjectEntity|string $object,
+		public readonly object|string $object,
 		public readonly int|string|null $registerId=null,
 	) {
 	}//end __construct()

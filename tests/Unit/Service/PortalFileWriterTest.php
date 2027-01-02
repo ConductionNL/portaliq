@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Portaliq\Service\PortalFileWriter;
+use OCA\Portaliq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use stdClass;
-use OCA\Portaliq\Tests\Support\LegacyObjectArgs;
 
 /**
  * A resident's upload is tagged, so the case screen can list it apart from
@@ -38,20 +40,14 @@ class PortalFileWriterTest extends TestCase {
 			/**
 			 * OpenRegister's addFile(), recorded.
 			 *
-			 * @param mixed      $objectEntity The object.
-			 * @param string     $fileName     The name.
-			 * @param mixed      $content      The bytes.
-			 * @param bool       $share        Share it.
-			 * @param array      $tags         The tags.
-			 * @param mixed|null $_schema      The schema.
-			 * @param mixed|null $_register    The register.
-			 * @param mixed|null $registerId   The register id.
+			 * @param FileTarget $target The object the file goes to.
+			 * @param FileUpload $upload The name, bytes, share toggle and tags.
 			 *
 			 * @return object
 			 */
-			public function addFile(mixed $objectEntity, string $fileName, mixed $content, bool $share = false, array $tags = [], mixed $_schema = null, mixed $_register = null, mixed $registerId = null): object {
-				$this->tags[] = $tags;
-				return new class ($fileName) {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$this->tags[] = $upload->tags;
+				return new class ($upload->fileName) {
 					/**
 					 * @param string $name The name.
 					 */
