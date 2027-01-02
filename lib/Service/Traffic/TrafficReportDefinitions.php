@@ -35,6 +35,8 @@ namespace OCA\Portaliq\Service\Traffic;
  */
 class TrafficReportDefinitions {
 
+	use TrafficDefinitionFields;
+
 	/**
 	 * The cadences a report may have.
 	 *
@@ -165,23 +167,6 @@ class TrafficReportDefinitions {
 		return array_values($out);
 	}
 
-	/**
-	 * The ids of the portal's goals.
-	 *
-	 * @param array<int, array<string, mixed>> $goals The portal's resolved goals.
-	 *
-	 * @return array<string, true>
-	 */
-	private function goalIds(array $goals): array {
-		$goalIds = [];
-		foreach ($goals as $goal) {
-			if (is_array($goal) === true && isset($goal['id']) === true) {
-				$goalIds[(string)$goal['id']] = true;
-			}
-		}
-
-		return $goalIds;
-	}
 
 	/**
 	 * One usable alert.
@@ -325,27 +310,9 @@ class TrafficReportDefinitions {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function rows(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return array_slice(array_values(array_filter($value, static fn ($row): bool => is_array($row))), 0, self::MAX);
+		return $this->mapRows(value: $value, max: self::MAX);
 	}
 
-	/**
-	 * A bounded token id, or ''.
-	 *
-	 * @param mixed $value The configured id.
-	 *
-	 * @return string The id.
-	 */
-	private function token(mixed $value): string {
-		if (is_string($value) === false || preg_match('/^[A-Za-z0-9_-]{1,64}$/', $value) !== 1) {
-			return '';
-		}
-
-		return $value;
-	}
 
 	/**
 	 * A bounded display name, falling back when none was given.
@@ -356,10 +323,6 @@ class TrafficReportDefinitions {
 	 * @return string The name.
 	 */
 	private function name(mixed $value, string $fallback): string {
-		if (is_string($value) === false || trim($value) === '') {
-			return $fallback;
-		}
-
-		return mb_substr(trim($value), 0, 128);
+		return $this->boundedName(value: $value, fallback: $fallback, max: 128);
 	}
 }
