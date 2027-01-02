@@ -67,6 +67,17 @@ class PagedSchemaReadSaveRowTest extends TestCase {
 			public function store(object $objectService, array $row): bool {
 				return $this->saveRow(objectService: $objectService, row: $row, uuid: 'u-1', failure: 'could not store');
 			}
+
+			/**
+			 * Read a row's uuid through the trait.
+			 *
+			 * @param array<string, mixed> $row The row.
+			 *
+			 * @return string
+			 */
+			public function uuid(array $row): string {
+				return $this->storedUuid(row: $row);
+			}
 		};
 	}
 
@@ -110,5 +121,19 @@ class PagedSchemaReadSaveRowTest extends TestCase {
 			->with('could not store', ['uuid' => 'u-1', 'reason' => 'register locked']);
 
 		$this->assertFalse($this->step($logger)->store($service, ['title' => 'A']));
+	}
+
+	/**
+	 * The uuid comes from `@self` first, then its id, then the row's id, else nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheUuidIsReadFromSelfThenFromTheRow(): void {
+		$step = $this->step($this->createMock(LoggerInterface::class));
+
+		$this->assertSame('a', $step->uuid(['@self' => ['uuid' => 'a', 'id' => 'b'], 'id' => 'c']));
+		$this->assertSame('b', $step->uuid(['@self' => ['id' => 'b'], 'id' => 'c']));
+		$this->assertSame('c', $step->uuid(['id' => 'c']));
+		$this->assertSame('', $step->uuid(['title' => 'no id']));
 	}
 }

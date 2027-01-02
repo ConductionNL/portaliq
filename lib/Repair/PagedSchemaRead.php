@@ -119,4 +119,20 @@ trait PagedSchemaRead {
 
 		return true;
 	}//end saveRow()
+
+	/**
+	 * The uuid of a stored row: its `@self` uuid or id, else its id; '' when it has none.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return string The uuid, or ''.
+	 */
+	private function storedUuid(array $row): string {
+		$self = [];
+		if (is_array($row['@self'] ?? null) === true) {
+			$self = $row['@self'];
+		}
+
+		return (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
+	}//end storedUuid()
 }//end trait

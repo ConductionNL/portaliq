@@ -221,12 +221,7 @@ class MoveActionSummarySentence extends RegisterRepairStep {
 	 */
 	private function move(object $objectService, array $row): bool {
 		$actions = $this->movedActions(row: $row);
-		$self    = [];
-		if (is_array(($row['@self'] ?? null)) === true) {
-			$self = $row['@self'];
-		}
-
-		$uuid = (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
+		$uuid    = $this->storedUuid(row: $row);
 		if ($actions === null || $uuid === '') {
 			return false;
 		}

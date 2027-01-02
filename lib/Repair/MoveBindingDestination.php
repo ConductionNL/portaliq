@@ -138,7 +138,7 @@ class MoveBindingDestination extends RegisterRepairStep {
 			$outcome = $this->repair(objectService: $objectService, row: $row);
 			$moved  += (int)($outcome === 'moved');
 			if ($outcome === 'without') {
-				$without[] = $this->uuidOf(row: $row);
+				$without[] = $this->storedUuid(row: $row);
 			}
 		}
 
@@ -213,7 +213,7 @@ class MoveBindingDestination extends RegisterRepairStep {
 			return 'kept';
 		}
 
-		if ($this->save(objectService: $objectService, row: $binding, uuid: $this->uuidOf(row: $row)) === true) {
+		if ($this->save(objectService: $objectService, row: $binding, uuid: $this->storedUuid(row: $row)) === true) {
 			return 'moved';
 		}
 
@@ -237,19 +237,6 @@ class MoveBindingDestination extends RegisterRepairStep {
 
 		return trim((string)($destination['register'] ?? '')) === '' && trim((string)($row['caseRegister'] ?? '')) === '';
 	}//end needsDestination()
-
-	/**
-	 * The binding's uuid, flat or in `@self`.
-	 *
-	 * @param array<string, mixed> $row The stored binding.
-	 *
-	 * @return string
-	 */
-	private function uuidOf(array $row): string {
-		$self = (array)($row['@self'] ?? []);
-
-		return (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
-	}//end uuidOf()
 
 	/**
 	 * Store a moved binding.

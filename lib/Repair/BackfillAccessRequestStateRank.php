@@ -121,12 +121,7 @@ class BackfillAccessRequestStateRank extends RegisterRepairStep {
 	 * @return bool True when the request was written.
 	 */
 	private function stamp(object $objectService, array $row): bool {
-		$self = [];
-		if (is_array($row['@self'] ?? null) === true) {
-			$self = $row['@self'];
-		}
-
-		$uuid  = (string)($self['uuid'] ?? $self['id'] ?? $row['id'] ?? '');
+		$uuid  = $this->storedUuid(row: $row);
 		$state = (string)($row['state'] ?? '');
 		$rank  = PortalAccessRequestServiceInterface::STATE_RANKS[$state] ?? null;
 		if ($uuid === '' || $rank === null || ($row['stateRank'] ?? null) === $rank) {
