@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Intake;
 
+use OCA\Portaliq\Service\Mail\MailDelivery;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -100,10 +101,6 @@ abstract class FormMailer {
 	 * @return bool True when the mail server took it.
 	 */
 	protected function dispatch(string $email, IEMailTemplate $mail): bool {
-		$message = $this->mailer->createMessage();
-		$message->setTo([$email]);
-		$message->useTemplate($mail);
-
-		return (count($this->mailer->send($message)) === 0);
+		return MailDelivery::accepted(mailer: $this->mailer, email: $email, mail: $mail);
 	}//end dispatch()
 }//end class

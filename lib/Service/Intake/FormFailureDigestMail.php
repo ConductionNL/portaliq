@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Intake;
 
 use OCA\Portaliq\Kernel\AppIdentity;
+use OCA\Portaliq\Service\Mail\MailDelivery;
 use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -87,11 +88,7 @@ class FormFailureDigestMail {
 			}
 
 			$mail->addFooter();
-			$message = $this->mailer->createMessage();
-			$message->setTo([$address]);
-			$message->useTemplate($mail);
-
-			return (count($this->mailer->send($message)) === 0);
+			return MailDelivery::accepted(mailer: $this->mailer, email: $address, mail: $mail);
 		} catch (Throwable $failure) {
 			// The exception's own message is left out: a transport error may quote the recipient.
 			$this->logger->warning('Portaliq: form failure digest not sent', ['exception' => get_class($failure), 'app' => AppIdentity::APP_ID]);
