@@ -317,50 +317,33 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * session's `jti`, so the receiving app can correlate the action to the
 	 * revocable session for audit. Same HS256 signing + secret as sessions.
 	 *
-	 * @param string $subjectRef Server-derived subject reference.
-	 * @param string $audience External audience of the subject.
-	 * @param string $organisation Tenant the subject is scoped to.
-	 * @param string $trust Normalised trust level (`low|substantial|high`).
-	 * @param string $jti The originating SESSION's token id.
-	 * @param int|null $ttl Override the assertion TTL (seconds).
-	 * @param string $scopeClaim The action's declared scope claim (`app.claimName` or `claimName`), or ''.
-	 * @param string $scopeValue The server-resolved value of that claim, or ''.
-	 * @param array<string, string> $optional The optional claims by name: `branch` (decision 173) and `clientRole`; empty values add none.
+	 * @param array<string, string> $subject The `subjectRef`, `audience`, `organisation`, `trust` and `jti` of the subject.
+	 * @param array<string, mixed> $options Optional `ttl` (seconds), `scopeClaim`, `scopeValue` and `optional` claims by name.
 	 *
 	 * @return string Compact JWT string.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T7
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-frozen-assertion-wire-format
 	 */
-	public function createAssertion(
-		string $subjectRef,
-		string $audience,
-		string $organisation,
-		string $trust,
-		string $jti,
-		?int $ttl = null,
-		string $scopeClaim = '',
-		string $scopeValue = '',
-		array $optional = [],
-	): string {
+	public function createAssertion(array $subject, array $options = []): string {
 		$iat = time();
-		$exp = ($iat + ($ttl ?? self::ASSERTION_TTL));
+		$exp = ($iat + ($options['ttl'] ?? self::ASSERTION_TTL));
 
 		$claims = [
-			'sub' => $subjectRef,
-			'audience' => $audience,
-			'organisation' => $organisation,
-			'trust' => $trust,
-			'jti' => $jti,
+			'sub' => $subject['subjectRef'],
+			'audience' => $subject['audience'],
+			'organisation' => $subject['organisation'],
+			'trust' => $subject['trust'],
+			'jti' => $subject['jti'],
 			'use' => self::USE_ASSERTION,
 			'iat' => $iat,
 			'exp' => $exp,
 			'iss' => self::ISSUER,
 		];
 
-		$scope = $this->scopeClaim(scopeClaim: $scopeClaim, scopeValue: $scopeValue);
+		$scope = $this->scopeClaim(scopeClaim: ($options['scopeClaim'] ?? ''), scopeValue: ($options['scopeValue'] ?? ''));
 
-		return $this->signed(claims: array_replace($claims, $this->optionalClaims(optional: $optional), $scope));
+		return $this->signed(claims: array_replace($claims, $this->optionalClaims(optional: ($options['optional'] ?? [])), $scope));
 	}//end createAssertion()
 
 	/**
@@ -477,38 +460,27 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * minutes (identity-ways-in-screens D2). It carries `use: reference`, so
 	 * the portal session resolver refuses it on every other route.
 	 *
-	 * @param string $subjectRef `reference:<hash of the link id>`.
-	 * @param string $organisation The tenant.
-	 * @param string $caseReference The case number it may read.
-	 * @param string $register The case collection's register.
-	 * @param string $schema The case collection's schema.
-	 * @param string $jti Unique token id (for revocation).
+	 * @param array{subjectRef: string, organisation: string, jti: string} $identity The subject, the tenant and the unique token id.
+	 * @param array{reference: string, register: string, schema: string} $case The case number it may read, its register and schema.
 	 *
 	 * @return string Compact JWT string.
 	 *
 	 * @spec openspec/changes/archive/2026-10-02-identity-ways-in-screens/design.md
 	 */
-	public function createReferenceSession(
-		string $subjectRef,
-		string $organisation,
-		string $caseReference,
-		string $register,
-		string $schema,
-		string $jti,
-	): string {
+	public function createReferenceSession(array $identity, array $case): string {
 		$iat = time();
 
 		$claims = [
-			'sub' => $subjectRef,
+			'sub' => $identity['subjectRef'],
 			'audience' => 'client',
-			'organisation' => $organisation,
+			'organisation' => $identity['organisation'],
 			'trust' => 'low',
 			'roles' => [],
-			'jti' => $jti,
+			'jti' => $identity['jti'],
 			'use' => self::USE_REFERENCE,
-			'caseReference' => $caseReference,
-			'register' => $register,
-			'schema' => $schema,
+			'caseReference' => $case['reference'],
+			'register' => $case['register'],
+			'schema' => $case['schema'],
 			'iat' => $iat,
 			'exp' => ($iat + self::REFERENCE_TTL),
 			'iss' => self::ISSUER,

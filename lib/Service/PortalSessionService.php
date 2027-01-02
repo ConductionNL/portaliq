@@ -638,12 +638,8 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 */
 	private function referenceToken(PortalJwtService $jwt, array $identity, array $case): string {
 		return $jwt->createReferenceSession(
-			subjectRef: $identity['subjectRef'],
-			organisation: $identity['organisation'],
-			caseReference: $case[0],
-			register: $case[1],
-			schema: $case[2],
-			jti: $identity['jti']
+			identity: $identity,
+			case: ['reference' => $case[0], 'register' => $case[1], 'schema' => $case[2]]
 		);
 	}//end referenceToken()
 
