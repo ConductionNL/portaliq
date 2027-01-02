@@ -235,39 +235,73 @@ class PortaliqToolProvider implements IMcpToolProvider {
 			return self::forbidden();
 		}
 
+		$query = $this->trafficQuery(arguments: $arguments);
+		if (isset($query['error']) === true) {
+			return $query;
+		}
+
+		return $this->trafficTotals(portal: $query['portal'], days: $query['days']);
+	}//end trafficSummary()
+
+	/**
+	 * The portal and the number of days of a traffic summary, or the refusal for a bad argument.
+	 *
+	 * @param array<string, mixed> $arguments `portal`, optional `days`.
+	 *
+	 * @return array<string, mixed> `{portal, days}`, or `{error, message}`.
+	 */
+	private function trafficQuery(array $arguments): array {
 		$portal = self::text(arguments: $arguments, key: 'portal');
 		if (preg_match('/^[A-Za-z0-9][A-Za-z0-9-]{0,127}$/', $portal) !== 1) {
 			return self::error(code: 'invalid_argument', message: 'portal must be a portal slug.');
 		}
 
+		$days = $this->summaryDays(arguments: $arguments);
+		if ($days === '') {
+			return self::error(code: 'invalid_argument', message: 'days must be one of ' . implode(', ', TrafficReportController::SUMMARY_DAYS) . '.');
+		}
+
+		return ['portal' => $portal, 'days' => (int)$days];
+	}//end trafficQuery()
+
+	/**
+	 * The period of a traffic summary: the asked days (30 when none), or '' when it is not an offered period.
+	 *
+	 * @param array<string, mixed> $arguments `days`.
+	 *
+	 * @return string The days, or ''.
+	 */
+	private function summaryDays(array $arguments): string {
 		$days = self::text(arguments: $arguments, key: 'days');
 		if ($days === '') {
 			$days = '30';
 		}
+
 		if (in_array($days, TrafficReportController::SUMMARY_DAYS, true) === false) {
-			$periods = implode(', ', TrafficReportController::SUMMARY_DAYS);
-			return self::error(code: 'invalid_argument', message: 'days must be one of ' . $periods . '.');
+			return '';
 		}
 
-		$today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
-		$from = $today->modify('-' . ((int)$days - 1) . ' days')->format('Y-m-d');
-		$to = $today->format('Y-m-d');
-		$folded = $this->numbers->fold(records: $this->traffic->dailyBetween(portal: $portal, from: $from, to: $to));
+		return $days;
+	}//end summaryDays()
 
-		return [
-			'result' => [
-				'portal' => $portal,
-				'from' => $from,
-				'to' => $to,
-				'days' => (int)$days,
-				'pageViews' => $folded['pageViews'] ?? 0,
-				'sessions' => $folded['sessions'] ?? 0,
-				'visitors' => $folded['visitors'] ?? 0,
-				'engagedSessions' => $folded['engagedSessions'] ?? 0,
-			],
-			'audit' => ['schema' => 'trafficSummary', 'id' => $portal],
-		];
-	}//end trafficSummary()
+	/**
+	 * The folded traffic totals of a portal for the last days, with the audit entry.
+	 *
+	 * @param string $portal The portal slug.
+	 * @param int    $days   The number of days, today included.
+	 *
+	 * @return array<string, mixed> The outcome.
+	 */
+	private function trafficTotals(string $portal, int $days): array {
+		$today  = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+		$from   = $today->modify('-' . ($days - 1) . ' days')->format('Y-m-d');
+		$to     = $today->format('Y-m-d');
+		$folded = $this->numbers->fold(records: $this->traffic->dailyBetween(portal: $portal, from: $from, to: $to));
+		$result = ['portal' => $portal, 'from' => $from, 'to' => $to, 'days' => $days];
+		$result += ['pageViews' => ($folded['pageViews'] ?? 0), 'sessions' => ($folded['sessions'] ?? 0), 'visitors' => ($folded['visitors'] ?? 0), 'engagedSessions' => ($folded['engagedSessions'] ?? 0)];
+
+		return ['result' => $result, 'audit' => ['schema' => 'trafficSummary', 'id' => $portal]];
+	}//end trafficTotals()
 
 	/**
 	 * Edit a page draft, a menu or a glossary term as a content editor.
@@ -283,15 +317,27 @@ class PortaliqToolProvider implements IMcpToolProvider {
 			return self::forbidden();
 		}
 
+		$request = $this->contentRequest(arguments: $arguments);
+		if (isset($request['error']) === true) {
+			return $request;
+		}
+
+		return $this->saveContent(request: $request);
+	}//end updatePortalContent()
+
+	/**
+	 * The schema, id and fields of a content edit, or the refusal for a bad argument.
+	 *
+	 * @param array<string, mixed> $arguments `schema`, `id`, `fields`.
+	 *
+	 * @return array<string, mixed> `{schema, id, fields}`, or `{error, message}`.
+	 */
+	private function contentRequest(array $arguments): array {
 		$schema = self::text(arguments: $arguments, key: 'schema');
-		$id = self::text(arguments: $arguments, key: 'id');
+		$id     = self::text(arguments: $arguments, key: 'id');
 		$fields = ($arguments['fields'] ?? null);
-		$valid = (isset(self::CONTENT_FIELDS[$schema]) === true && $id !== '' && is_array($fields) === true && $fields !== []);
-		if ($valid === false) {
-			return self::error(
-				code: 'invalid_argument',
-				message: 'schema (page, menu or glossaryTerm), id and a non-empty fields object are required.'
-			);
+		if (isset(self::CONTENT_FIELDS[$schema]) === false || $id === '' || is_array($fields) === false || $fields === []) {
+			return self::error(code: 'invalid_argument', message: 'schema (page, menu or glossaryTerm), id and a non-empty fields object are required.');
 		}
 
 		$refused = array_values(array_diff(array_keys($fields), self::CONTENT_FIELDS[$schema]));
@@ -299,21 +345,29 @@ class PortaliqToolProvider implements IMcpToolProvider {
 			return self::error(code: 'invalid_argument', message: 'These fields cannot be changed with this tool: ' . implode(', ', $refused) . '.');
 		}
 
+		return ['schema' => $schema, 'id' => $id, 'fields' => $fields];
+	}//end contentRequest()
+
+	/**
+	 * Merge the fields into the stored content object and save it.
+	 *
+	 * @param array<string, mixed> $request `{schema, id, fields}`.
+	 *
+	 * @return array<string, mixed> The outcome.
+	 */
+	private function saveContent(array $request): array {
+		['schema' => $schema, 'id' => $id, 'fields' => $fields] = $request;
 		$current = $this->objects->find(schema: $schema, id: $id);
 		if ($current === null) {
 			return self::notFound();
 		}
 
-		$saved = $this->objects->save(schema: $schema, object: array_merge(self::withoutEnvelope(row: $current), $fields), id: $id);
-		if ($saved === null) {
+		if ($this->objects->save(schema: $schema, object: array_merge(self::withoutEnvelope(row: $current), $fields), id: $id) === null) {
 			return self::saveFailed();
 		}
 
-		return [
-			'result' => ['id' => $id, 'schema' => $schema, 'updated' => array_keys($fields)],
-			'audit' => ['schema' => $schema, 'id' => $id],
-		];
-	}//end updatePortalContent()
+		return ['result' => ['id' => $id, 'schema' => $schema, 'updated' => array_keys($fields)], 'audit' => ['schema' => $schema, 'id' => $id]];
+	}//end saveContent()
 
 	/**
 	 * Set a portal's region composition: known regions only, in render order.
@@ -329,32 +383,37 @@ class PortaliqToolProvider implements IMcpToolProvider {
 			return self::forbidden();
 		}
 
-		$id = self::text(arguments: $arguments, key: 'portal');
+		$id      = self::text(arguments: $arguments, key: 'portal');
 		$regions = ($arguments['regions'] ?? null);
 		if ($id === '' || is_array($regions) === false || array_is_list($regions) === true) {
 			return self::error(code: 'invalid_argument', message: 'portal and a regions object (region name to widget list) are required.');
 		}
 
+		return $this->saveRegions(id: $id, regions: $regions);
+	}//end updatePageRegions()
+
+	/**
+	 * Save the portal with its regions in render order.
+	 *
+	 * @param string               $id      The portal object id.
+	 * @param array<string, mixed> $regions Region name to widget list.
+	 *
+	 * @return array<string, mixed> The outcome.
+	 */
+	private function saveRegions(string $id, array $regions): array {
 		$current = $this->objects->find(schema: 'portal', id: $id);
 		if ($current === null) {
 			return self::notFound();
 		}
 
 		$ordered = $this->regions->ordered(regions: $regions);
-		$saved = $this->objects->save(
-			schema: 'portal',
-			object: array_merge(self::withoutEnvelope(row: $current), ['regions' => $this->regions->forJson(regions: $ordered)]),
-			id: $id
-		);
-		if ($saved === null) {
+		$object  = array_merge(self::withoutEnvelope(row: $current), ['regions' => $this->regions->forJson(regions: $ordered)]);
+		if ($this->objects->save(schema: 'portal', object: $object, id: $id) === null) {
 			return self::saveFailed();
 		}
 
-		return [
-			'result' => ['id' => $id, 'regions' => array_keys($ordered)],
-			'audit' => ['schema' => 'portal', 'id' => $id],
-		];
-	}//end updatePageRegions()
+		return ['result' => ['id' => $id, 'regions' => array_keys($ordered)], 'audit' => ['schema' => 'portal', 'id' => $id]];
+	}//end saveRegions()
 
 	/**
 	 * Choose a portal's theme, refused on the same grounds as the admin screen.
