@@ -674,10 +674,11 @@ test('a laid-out collection table picks its columns, in order', async () => {
 	assert.deepEqual(withBlockLayout(page, layout, 'pipelinq', 'en').blocks[0].columns, boardColumns)
 })
 
-// Board conduction/PtTickets draws four tabs, commonground/PtTickets three.
+// Board conduction/PtTickets draws four tabs; commonground/PtTickets three on status
+// plus 'Storingen en onderhoud' on its own field (openspec/changes/tab-own-field).
 const boardTabs = {
 	'mijn-conduction': ['Open', 'Wacht op jou', 'Opgelost', 'Alles'],
-	'mijn-commonground': ['Open', 'Wacht op jou', 'Gesloten'],
+	'mijn-commonground': ['Open', 'Wacht op jou', 'Gesloten', 'Storingen en onderhoud'],
 }
 for (const [site, labels] of Object.entries(boardTabs)) {
 	test(`${site} draws the ticket list with the board's tabs`, () => {

@@ -1990,8 +1990,7 @@ body:has(.pq-site) {
 .pq-signin--split {
 	grid-template-columns: var(
 		--nldesign-website-signin-columns,
-		var(--nldesign-website-signin-panel-width, minmax(0, 1fr))
-			minmax(0, 1fr)
+		var(--nldesign-website-signin-panel-width, minmax(0, 1fr)) minmax(0, 1fr)
 	);
 	gap: var(--nldesign-website-signin-gap, 0);
 	align-items: stretch;
@@ -4156,7 +4155,8 @@ html.pq-closed-boot--panel .pq-site--closed-wait {
 
 /* A card that names its own icon draws that icon alone, not the briefcase
    beside it (signin-card-matches-board). */
-.pq-site:has(.pq-site__header--designed) .pq-signin__mark--eherkenning:has(svg)::before {
+.pq-site:has(.pq-site__header--designed)
+	.pq-signin__mark--eherkenning:has(svg)::before {
 	content: none;
 }
 
@@ -9270,7 +9270,10 @@ button.pq-password-signin__lost {
 
 	/* The name and address show here: the account chip's rule above keeps
 	   them for screen readers only on a phone. */
-	.pq-site .pq-site__header--designed .pq-header-tools__phone-account .pq-header-tools__who {
+	.pq-site
+		.pq-site__header--designed
+		.pq-header-tools__phone-account
+		.pq-header-tools__who {
 		position: static;
 		display: flex;
 		flex-direction: column;

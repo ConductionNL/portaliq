@@ -87,7 +87,11 @@ async function openContract(
 		'**/portal/api/collections/pipelinq/salesContract?*',
 		(route: Route) =>
 			route.fulfill({
-				json: { register: 'pipelinq', schema: 'salesContract', objects: [CONTRACT] },
+				json: {
+					register: 'pipelinq',
+					schema: 'salesContract',
+					objects: [CONTRACT],
+				},
 			}),
 	)
 	await page.goto(

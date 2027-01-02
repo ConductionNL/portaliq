@@ -21,7 +21,10 @@
 				class="utrecht-form-fieldset__legend utrecht-form-fieldset__legend--html-legend">
 				{{ heading || label }}
 			</legend>
-			<p v-if="intro" class="nl-language-nav__intro" data-testid="nl-language-intro">
+			<p
+				v-if="intro"
+				class="nl-language-nav__intro"
+				data-testid="nl-language-intro">
 				{{ intro }}
 			</p>
 			<ChoiceCards

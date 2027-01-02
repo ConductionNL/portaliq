@@ -15,7 +15,14 @@ export const metaOf = {
 	group: 'content',
 	label: 'Package calculator',
 	nlds: 'Form Field, Data Badge',
-	synonyms: ['prijs', 'calculator', 'pakket', 'prijsberekening', 'offerte', 'plans'],
+	synonyms: [
+		'prijs',
+		'calculator',
+		'pakket',
+		'prijsberekening',
+		'offerte',
+		'plans',
+	],
 	description:
 		'Pick a package, a number of users and options, and see the lines, the monthly sum without VAT and the price per user, from the package catalogue.',
 	sampleContent: {

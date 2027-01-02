@@ -9,7 +9,10 @@
 			v-for="(option, index) in options"
 			:key="String(option.value)"
 			class="pq-choice-pill"
-			:class="{ 'pq-choice-pill--checked': isChecked(option), 'pq-choice-pill--disabled': option.disabled === true }">
+			:class="{
+				'pq-choice-pill--checked': isChecked(option),
+				'pq-choice-pill--disabled': option.disabled === true,
+			}">
 			<input
 				:id="index === 0 ? id : `${id}-${index}`"
 				:data-testid="`${id}-pill-${option.value}`"

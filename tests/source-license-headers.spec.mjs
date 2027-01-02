@@ -42,6 +42,8 @@ function header(path) {
 	return source.slice(0, source.indexOf('*/') + 2)
 }
 
+// The patterns below name SPDX tags; REUSE must not read them as this file's own licence.
+// REUSE-IgnoreStart
 test('the two files the spec names declare their licence', () => {
 	for (const name of ['Repair/InitializeActions.php', 'Service/ActionAuthService.php']) {
 		const docblock = header(join(LIB, name))
@@ -63,3 +65,4 @@ test('every PHP file under lib/ carries the SPDX header', () => {
 	})
 	assert.deepEqual(missing.map((file) => file.slice(LIB.length + 1)), [])
 })
+// REUSE-IgnoreEnd

@@ -38,10 +38,10 @@ class MediaUsageJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunRefreshesTheUsageCountsOnce(): void {
-		$usage = $this->createMock(originalClassName: MediaUsageInterface::class);
+		$usage = $this->createMock(MediaUsageInterface::class);
 		$usage->expects($this->once())->method(constraint: 'refresh')->willReturn(3);
 
-		$job = new MediaUsageJob(time: $this->createMock(originalClassName: ITimeFactory::class), usage: $usage);
+		$job = new MediaUsageJob(time: $this->createMock(ITimeFactory::class), usage: $usage);
 		$run = new ReflectionMethod(objectOrMethod: $job, method: 'run');
 		$run->invoke($job, null);
 	}//end testRunRefreshesTheUsageCountsOnce()
@@ -53,8 +53,8 @@ class MediaUsageJobTest extends TestCase {
 	 */
 	public function testTheJobRunsOnceAnHour(): void {
 		$job = new MediaUsageJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			usage: $this->createMock(originalClassName: MediaUsageInterface::class)
+			time: $this->createMock(ITimeFactory::class),
+			usage: $this->createMock(MediaUsageInterface::class)
 		);
 
 		$this->assertSame(expected: 3600, actual: $job->getInterval());

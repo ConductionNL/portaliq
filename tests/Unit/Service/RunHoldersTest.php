@@ -63,7 +63,7 @@ class RunHoldersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClaimContextKeepsTheFactsOfTheClaim(): void {
-		$lookup  = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$lookup  = $this->createMock(PortalAccountLookup::class);
 		$moment  = new DateTimeImmutable('2026-12-29T11:30:00+00:00');
 		$context = new WaitingClaimContext(
 			account: ['id' => 'caller'],

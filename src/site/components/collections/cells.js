@@ -549,7 +549,11 @@ export function longDateOf(value, locale) {
 		return String(value)
 	}
 	try {
-		return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+		return date.toLocaleDateString(locale, {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+		})
 	} catch {
 		return String(value)
 	}
@@ -1158,7 +1162,9 @@ function filledPart(key, text) {
  * @return {object} The part.
  */
 function renderPart(render) {
-	return (render === 'text' || Object.hasOwn(RENDERED, String(render))) ? { render } : {}
+	return render === 'text' || Object.hasOwn(RENDERED, String(render))
+		? { render }
+		: {}
 }
 
 /**

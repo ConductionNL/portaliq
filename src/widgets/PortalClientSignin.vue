@@ -70,9 +70,13 @@
 								variant="tertiary"
 								:disabled="saving"
 								:aria-label="
-									t('portaliq', 'Remove the sign-in link of {client}', {
-										client: link.clientOrganisation,
-									})
+									t(
+										'portaliq',
+										'Remove the sign-in link of {client}',
+										{
+											client: link.clientOrganisation,
+										},
+									)
 								"
 								data-testid="portal-client-signin-remove"
 								@click="remove(link)">
@@ -216,8 +220,8 @@ export default {
 			}
 			this.noticeType = outcome === 'saved' ? 'success' : 'error'
 			this.notice =
-				notices[outcome] ||
-				t('portaliq', 'The client sign-in links could not be saved.')
+				notices[outcome]
+				|| t('portaliq', 'The client sign-in links could not be saved.')
 		},
 	},
 }

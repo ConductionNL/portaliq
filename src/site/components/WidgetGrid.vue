@@ -149,9 +149,7 @@ const FederatedSearchBlock = defineAsyncComponent(
  * The site-wide search, loaded on demand like the federated search: only the
  * search page carries it (site-wide-search).
  */
-const SiteSearchBlock = defineAsyncComponent(
-	() => import('./SiteSearchBlock.vue'),
-)
+const SiteSearchBlock = defineAsyncComponent(() => import('./SiteSearchBlock.vue'))
 
 /**
  * Loaded on demand as well. A landing page's form is reachable only from the
@@ -431,7 +429,10 @@ const HOST_PROPS = {
 	// `installed`, which disables the options the client already has (REQ-CPO-007).
 	contactForm: (vm, props) => ({
 		...withSignIn(vm, withPortal(vm, props)),
-		mijn: (props?.attach || props?.installed) && vm.signedIn === true ? vm.$props.mijn : null,
+		mijn:
+			(props?.attach || props?.installed) && vm.signedIn === true
+				? vm.$props.mijn
+				: null,
 	}),
 
 	// The report blocks file and read on THIS portal's report routes.
@@ -1128,8 +1129,12 @@ export default {
 /* A head on the page's surface (board conduction/PtDocuments): the band is
    white against the grey page ground and closes with a rule under it. */
 .pq-row-band--surface {
-	background: var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
-	box-shadow: 0 0 0 100vmax var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
+	background: var(
+		--nldesign-website-band-surface,
+		var(--color-main-background, #ffffff)
+	);
+	box-shadow: 0 0 0 100vmax
+		var(--nldesign-website-band-surface, var(--color-main-background, #ffffff));
 	clip-path: inset(0 -100vmax -1px);
 	position: relative;
 }
@@ -1144,8 +1149,12 @@ export default {
 	inset-inline: 0;
 	inset-block-end: -1px;
 	block-size: 1px;
-	background: var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
-	box-shadow: 0 0 0 100vmax var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
+	background: var(
+		--nldesign-website-band-surface-rule,
+		var(--color-border, #b6c2dd)
+	);
+	box-shadow: 0 0 0 100vmax
+		var(--nldesign-website-band-surface-rule, var(--color-border, #b6c2dd));
 	clip-path: inset(0 -100vmax);
 }
 

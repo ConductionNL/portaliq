@@ -99,7 +99,9 @@ test.describe('the full-bleed sign-in', () => {
 		await expect(legal.filter({ hasText: 'Privacy' })).toHaveCount(1)
 	})
 
-	test('a legal link to another site keeps its address on the sign-in', async ({ page }) => {
+	test('a legal link to another site keeps its address on the sign-in', async ({
+		page,
+	}) => {
 		// @e2e openspec/changes/signin-legal-links-keep-external/specs/site-navigation/spec.md#the-full-page-sign-ins-legal-links
 		await openSignIn(page, 'mijn-commonground')
 

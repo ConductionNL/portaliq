@@ -8,7 +8,6 @@
 //
 // @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
 
-
 /**
  * The non-empty segments of a route, without its query.
  *
@@ -17,7 +16,10 @@
  * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
  */
 function segmentsOf(route) {
-	return String(route || '').split('?')[0].split('/').filter((part) => part !== '')
+	return String(route || '')
+		.split('?')[0]
+		.split('/')
+		.filter((part) => part !== '')
 }
 
 /**
@@ -30,8 +32,13 @@ function segmentsOf(route) {
  */
 function opensWith(action, segments) {
 	const link = action?.answerLink
-	const declared = link && typeof link.path === 'string' && Array.isArray(link.params)
-	return Boolean(declared) && link.path === segments[0] && link.params.length === segments.length - 1
+	const declared =
+		link && typeof link.path === 'string' && Array.isArray(link.params)
+	return (
+		Boolean(declared)
+		&& link.path === segments[0]
+		&& link.params.length === segments.length - 1
+	)
 }
 
 /**
@@ -64,8 +71,14 @@ function valuesOf(action, segments) {
 function actionsOf(contributions) {
 	const list = Array.isArray(contributions) ? contributions : []
 	return list.flatMap((contribution) => {
-		const actions = Array.isArray(contribution?.actions) ? contribution.actions : []
-		return actions.map((action) => ({ appId: String(contribution.appId || contribution.id || ''), actions, action }))
+		const actions = Array.isArray(contribution?.actions)
+			? contribution.actions
+			: []
+		return actions.map((action) => ({
+			appId: String(contribution.appId || contribution.id || ''),
+			actions,
+			action,
+		}))
 	})
 }
 
@@ -83,12 +96,20 @@ function actionsOf(contributions) {
  */
 export function resolveAnswerLink(contributions, route) {
 	const segments = segmentsOf(route)
-	const found = segments.length < 2 ? undefined : actionsOf(contributions).find((entry) => opensWith(entry.action, segments))
+	const found =
+		segments.length < 2
+			? undefined
+			: actionsOf(contributions).find((entry) =>
+					opensWith(entry.action, segments),
+				)
 	const values = found ? valuesOf(found.action, segments) : null
 	if (!values) {
 		return null
 	}
-	const readAction = found.actions.find((candidate) => candidate?.id === found.action.answerLink.read) || null
+	const readAction =
+		found.actions.find(
+			(candidate) => candidate?.id === found.action.answerLink.read,
+		) || null
 	return { appId: found.appId, action: found.action, readAction, values }
 }
 
@@ -102,9 +123,23 @@ export function resolveAnswerLink(contributions, route) {
  */
 function rowsOf(body, show) {
 	return show
-		.map((entry) => (typeof entry === 'string' ? { field: entry, label: entry } : { field: entry?.field, label: entry?.label || entry?.field }))
-		.filter((entry) => entry.field && body[entry.field] !== undefined && body[entry.field] !== null && body[entry.field] !== '')
-		.map((entry) => ({ field: entry.field, label: entry.label, value: String(body[entry.field]) }))
+		.map((entry) =>
+			typeof entry === 'string'
+				? { field: entry, label: entry }
+				: { field: entry?.field, label: entry?.label || entry?.field },
+		)
+		.filter(
+			(entry) =>
+				entry.field
+				&& body[entry.field] !== undefined
+				&& body[entry.field] !== null
+				&& body[entry.field] !== '',
+		)
+		.map((entry) => ({
+			field: entry.field,
+			label: entry.label,
+			value: String(body[entry.field]),
+		}))
 }
 
 /**
@@ -115,10 +150,19 @@ function rowsOf(body, show) {
  * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
  */
 function optionsOf(action) {
-	const valueField = (action?.fields || []).find((field) => action?.fieldConfigs?.[field]?.options) || ''
+	const valueField =
+		(action?.fields || []).find(
+			(field) => action?.fieldConfigs?.[field]?.options,
+		) || ''
 	const config = valueField ? action.fieldConfigs[valueField] : { options: [] }
 	const labels = config.optionLabels || {}
-	return { valueField, options: config.options.map((value) => ({ value, label: labels[value] || value })) }
+	return {
+		valueField,
+		options: config.options.map((value) => ({
+			value,
+			label: labels[value] || value,
+		})),
+	}
 }
 
 /**
@@ -193,5 +237,11 @@ export function answerLinkState(answer, action) {
 		return { kind, rows: [], options: [], body }
 	}
 	const { valueField, options } = optionsOf(action)
-	return { kind, rows: rowsOf(body, showOf(action)), options: offeredOptions(kind, options), body, valueField }
+	return {
+		kind,
+		rows: rowsOf(body, showOf(action)),
+		options: offeredOptions(kind, options),
+		body,
+		valueField,
+	}
 }

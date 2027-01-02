@@ -781,12 +781,21 @@ function oneFieldWords(own, locale) {
 	// The sentence under a paused meter in the portal's own words (board
 	// conduction/PtTicket 'De klok staat stil zolang het ticket op jou wacht.').
 	const words = {
-		label: ownWord({ perLanguage: own.labels, plain: own.label }, locale).slice(0, 80),
+		label: ownWord({ perLanguage: own.labels, plain: own.label }, locale).slice(
+			0,
+			80,
+		),
 		render: FIELD_RENDERS.has(own.render) ? own.render : '',
-		note: ownWord({ perLanguage: own.notes, plain: own.note }, locale).slice(0, 120),
+		note: ownWord({ perLanguage: own.notes, plain: own.note }, locale).slice(
+			0,
+			120,
+		),
 		valueLabels: valueWordsIn(own.values, locale),
 	}
-	const empty = (key) => (key === 'valueLabels' ? Object.keys(words[key]).length === 0 : words[key] === '')
+	const empty = (key) =>
+		key === 'valueLabels'
+			? Object.keys(words[key]).length === 0
+			: words[key] === ''
 
 	return Object.fromEntries(Object.entries(words).filter(([key]) => !empty(key)))
 }

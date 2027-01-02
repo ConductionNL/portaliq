@@ -250,7 +250,9 @@
 						<a
 							class="utrecht-link"
 							:href="noticeLink.href"
-							data-testid="site-signin-notice-link">{{ noticeLink.label }}</a>
+							data-testid="site-signin-notice-link"
+							>{{ noticeLink.label }}</a
+						>
 					</p>
 				</div>
 			</div>

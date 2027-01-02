@@ -1423,8 +1423,10 @@ export default {
 	flex-direction: column;
 	align-items: flex-start;
 	gap: var(--utrecht-space-block-sm, 0.5rem);
-	padding: var(--utrecht-space-block-sm, 0.5rem) var(--utrecht-space-inline-md, 1rem);
-	border-inline-start: 4px solid var(--utrecht-feedback-info-border-color, currentcolor);
+	padding: var(--utrecht-space-block-sm, 0.5rem)
+		var(--utrecht-space-inline-md, 1rem);
+	border-inline-start: 4px solid
+		var(--utrecht-feedback-info-border-color, currentcolor);
 }
 
 .pq-case-deadline--soon {

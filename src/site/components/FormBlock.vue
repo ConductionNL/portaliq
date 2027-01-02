@@ -334,7 +334,7 @@
 					type="text"
 					tabindex="-1"
 					autocomplete="off"
-					data-testid="form-honeypot">
+					data-testid="form-honeypot" />
 			</div>
 
 			<button

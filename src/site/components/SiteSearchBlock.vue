@@ -8,13 +8,15 @@ SPDX-License-Identifier: EUPL-1.2
 			<label class="utrecht-form-label" :for="inputId">{{ inputLabel }}</label>
 			<div class="site-search__row">
 				<input
-:id="inputId"
+					:id="inputId"
 					v-model="draft"
 					class="utrecht-textbox"
 					type="search"
 					name="_search"
-					autocomplete="off">
-				<button class="utrecht-button utrecht-button--primary-action" type="submit">
+					autocomplete="off" />
+				<button
+					class="utrecht-button utrecht-button--primary-action"
+					type="submit">
 					{{ submitLabel }}
 				</button>
 			</div>
@@ -25,7 +27,10 @@ SPDX-License-Identifier: EUPL-1.2
 		</p>
 
 		<template v-else-if="term !== ''">
-			<p v-if="failed.length > 0" class="utrecht-paragraph site-search__notice" role="status">
+			<p
+				v-if="failed.length > 0"
+				class="utrecht-paragraph site-search__notice"
+				role="status">
 				{{ partialLabel }}
 			</p>
 
@@ -36,20 +41,28 @@ SPDX-License-Identifier: EUPL-1.2
 				<p class="utrecht-paragraph">
 					{{ emptyText }}
 				</p>
-				<a class="utrecht-link" :href="hrefOf(contactRoute)" @click.prevent="go(contactRoute)">{{ contactLabel }}</a>
+				<a
+					class="utrecht-link"
+					:href="hrefOf(contactRoute)"
+					@click.prevent="go(contactRoute)"
+					>{{ contactLabel }}</a
+				>
 			</div>
 
 			<template v-else>
-				<div class="site-search__kinds" role="group" :aria-label="kindFilterLabel">
+				<div
+					class="site-search__kinds"
+					role="group"
+					:aria-label="kindFilterLabel">
 					<button
-type="button"
+						type="button"
 						class="utrecht-button utrecht-button--secondary-action"
 						:aria-pressed="kind === '' ? 'true' : 'false'"
 						@click="kind = ''">
 						{{ allLabel }} ({{ results.length }})
 					</button>
 					<button
-v-for="entry in counts"
+						v-for="entry in counts"
 						:key="entry.kind"
 						type="button"
 						class="utrecht-button utrecht-button--secondary-action"
@@ -60,10 +73,20 @@ v-for="entry in counts"
 				</div>
 
 				<ol class="site-search__results">
-					<li v-for="result in shown" :key="result.key" class="site-search__result">
-						<span class="site-search__kind">{{ kindLabel(result.kind) }}</span>
+					<li
+						v-for="result in shown"
+						:key="result.key"
+						class="site-search__result">
+						<span class="site-search__kind">{{
+							kindLabel(result.kind)
+						}}</span>
 						<h3 class="utrecht-heading-3 site-search__title">
-							<a class="utrecht-link" :href="hrefOf(linkOf(result))" @click.prevent="go(linkOf(result))">{{ result.title }}</a>
+							<a
+								class="utrecht-link"
+								:href="hrefOf(linkOf(result))"
+								@click.prevent="go(linkOf(result))"
+								>{{ result.title }}</a
+							>
 						</h3>
 						<p v-if="result.text" class="utrecht-paragraph">
 							{{ result.text }}
@@ -129,9 +152,17 @@ export default {
 		loadingLabel: { type: String, default: 'Bezig met zoeken…' },
 		allLabel: { type: String, default: 'Alles' },
 		kindFilterLabel: { type: String, default: 'Soort resultaat' },
-		partialLabel: { type: String, default: 'Een deel van de website kon nu niet doorzocht worden. Probeer het later opnieuw.' },
+		partialLabel: {
+			type: String,
+			default:
+				'Een deel van de website kon nu niet doorzocht worden. Probeer het later opnieuw.',
+		},
 		emptyTitle: { type: String, default: 'Niets gevonden' },
-		emptyText: { type: String, default: 'Wij hebben niets gevonden voor uw zoekterm. Probeer een ander woord, of neem contact met ons op.' },
+		emptyText: {
+			type: String,
+			default:
+				'Wij hebben niets gevonden voor uw zoekterm. Probeer een ander woord, of neem contact met ons op.',
+		},
 		contactLabel: { type: String, default: 'Neem contact met ons op' },
 		/** A fixed answer for a picker miniature: no read is made. */
 		sampleAnswer: { type: Object, default: null },
@@ -234,7 +265,11 @@ export default {
 		 * @spec openspec/changes/site-wide-search/specs/site-search/spec.md#requirement-the-header-search-must-search-the-whole-site
 		 */
 		hrefOf(route) {
-			return addressOfRoute(route, window.location.href, runtimeConfig()).toString()
+			return addressOfRoute(
+				route,
+				window.location.href,
+				runtimeConfig(),
+			).toString()
 		},
 
 		/**
@@ -282,7 +317,8 @@ export default {
 			// A new search, an empty one included, supersedes one in flight.
 			const mine = ++this.sequence
 			this.loading = this.term !== ''
-			const answers = this.term === '' ? { byName: {}, failed: [] } : await this.readAll()
+			const answers =
+				this.term === '' ? { byName: {}, failed: [] } : await this.readAll()
 			if (mine === this.sequence) {
 				this.show(answers)
 			}
@@ -314,12 +350,22 @@ export default {
 				publications: this.publicationsEndpoint,
 			}
 			const urls = Object.entries(sources)
-				.map(([name, endpoint]) => [name, sourceUrl({ endpoint, term: this.term })])
+				.map(([name, endpoint]) => [
+					name,
+					sourceUrl({ endpoint, term: this.term }),
+				])
 				.filter(([, url]) => url !== '')
 			const answers = await Promise.all(urls.map(([, url]) => this.read(url)))
-			const byName = Object.fromEntries(urls.map(([name], index) => [name, answers[index]]))
+			const byName = Object.fromEntries(
+				urls.map(([name], index) => [name, answers[index]]),
+			)
 
-			return { byName, failed: urls.filter((entry, index) => answers[index] === undefined).map(([name]) => name) }
+			return {
+				byName,
+				failed: urls
+					.filter((entry, index) => answers[index] === undefined)
+					.map(([name]) => name),
+			}
 		},
 
 		/**
@@ -331,7 +377,9 @@ export default {
 		 */
 		async read(url) {
 			try {
-				const response = await fetch(url, { headers: { Accept: 'application/json' } })
+				const response = await fetch(url, {
+					headers: { Accept: 'application/json' },
+				})
 				return response.ok ? await response.json() : undefined
 			} catch {
 				return undefined

@@ -607,7 +607,12 @@ async function sourcedRowAction(api, { collection, rowId, action, answers }) {
 	if (action.sensitive === true && result.ok) {
 		const revealed = revealedFields(result.body)
 		if (revealed.length > 0) {
-			return { redirect: null, messageKey: '', revealed, ...revealContext(result.body) }
+			return {
+				redirect: null,
+				messageKey: '',
+				revealed,
+				...revealContext(result.body),
+			}
 		}
 	}
 	return rowActionOutcome(result)

@@ -64,8 +64,7 @@ export const metaOf = {
 		{
 			name: 'notes',
 			kind: 'json',
-			label:
-				'Noot onder een regel (storage, users: note, notes, warning, warnings, figure, figures)',
+			label: 'Noot onder een regel (storage, users: note, notes, warning, warnings, figure, figures)',
 		},
 		{
 			name: 'display',

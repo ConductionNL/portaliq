@@ -610,10 +610,7 @@ export default {
 		 */
 		openAccountLink() {
 			this.accountMenuOpen = false
-			this.$emit(
-				'navigate',
-				this.accountEntryRoute || this.accountLink.route,
-			)
+			this.$emit('navigate', this.accountEntryRoute || this.accountLink.route)
 		},
 
 		/**

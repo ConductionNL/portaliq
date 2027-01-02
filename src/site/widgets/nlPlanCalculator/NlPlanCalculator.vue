@@ -36,7 +36,10 @@
 					min="1"
 					data-testid="nl-plan-calculator-users" />
 			</label>
-			<fieldset v-if="yearly" class="pq-plan-calculator__field" data-testid="nl-plan-calculator-term">
+			<fieldset
+				v-if="yearly"
+				class="pq-plan-calculator__field"
+				data-testid="nl-plan-calculator-term">
 				<legend>{{ w('term') }}</legend>
 				<label>
 					<input v-model="term" type="radio" value="month" />
@@ -67,9 +70,12 @@
 					</li>
 				</ul>
 				<p class="utrecht-paragraph" data-testid="nl-plan-calculator-sum">
-					{{ term === 'year' ? w('sumYear') : w('sum') }}: {{ money(quote.totalCents) }}
+					{{ term === 'year' ? w('sumYear') : w('sum') }}:
+					{{ money(quote.totalCents) }}
 				</p>
-				<p class="utrecht-paragraph" data-testid="nl-plan-calculator-per-user">
+				<p
+					class="utrecht-paragraph"
+					data-testid="nl-plan-calculator-per-user">
 					{{ w('perUser') }}: {{ money(quote.perUserCents) }}
 				</p>
 			</template>
@@ -80,7 +86,14 @@
 <script>
 import { fetchCatalogue } from '../../lib/publicCatalogue.js'
 import { sourceQuery } from '../nlCatalogue/catalogue.js'
-import { catalogueOf, euros, hasPrices, hasYearly, quoteOf, word } from './calculator.js'
+import {
+	catalogueOf,
+	euros,
+	hasPrices,
+	hasYearly,
+	quoteOf,
+	word,
+} from './calculator.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -172,7 +185,10 @@ export default {
 			const query = sourceQuery(this.source)
 			if (query !== null) {
 				try {
-					const page = await fetchCatalogue(this.portal, { ...query, limit: 50 })
+					const page = await fetchCatalogue(this.portal, {
+						...query,
+						limit: 50,
+					})
 					this.catalogue = catalogueOf(page.items)
 				} catch {
 					this.catalogue = { plans: {}, options: {} }

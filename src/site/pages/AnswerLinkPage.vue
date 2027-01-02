@@ -4,7 +4,10 @@
   -->
 
 <template>
-	<section class="container pq-answer" data-testid="answer-link-page" :aria-busy="phase === 'loading' ? 'true' : 'false'">
+	<section
+		class="container pq-answer"
+		data-testid="answer-link-page"
+		:aria-busy="phase === 'loading' ? 'true' : 'false'">
 		<h1 class="utrecht-heading-1">
 			{{ heading }}
 		</h1>
@@ -14,20 +17,32 @@
 		</p>
 
 		<template v-else>
-			<dl v-if="state.rows.length > 0" class="pq-answer__rows" data-testid="answer-rows">
+			<dl
+				v-if="state.rows.length > 0"
+				class="pq-answer__rows"
+				data-testid="answer-rows">
 				<div v-for="row in state.rows" :key="row.field">
 					<dt>{{ t(row.label) }}</dt>
 					<dd>{{ row.value }}</dd>
 				</div>
 			</dl>
 
-			<p v-if="state.kind === 'refused'" role="alert" data-testid="answer-refused">
+			<p
+				v-if="state.kind === 'refused'"
+				role="alert"
+				data-testid="answer-refused">
 				{{ t('This link is not yours, so you cannot answer with it.') }}
 			</p>
-			<p v-else-if="state.kind === 'failed'" role="alert" data-testid="answer-failed">
+			<p
+				v-else-if="state.kind === 'failed'"
+				role="alert"
+				data-testid="answer-failed">
 				{{ t('The answer page could not be loaded. Try again later.') }}
 			</p>
-			<p v-else-if="state.kind === 'closed'" role="status" data-testid="answer-closed">
+			<p
+				v-else-if="state.kind === 'closed'"
+				role="status"
+				data-testid="answer-closed">
 				{{ t('This round has closed, so it takes no more answers.') }}
 			</p>
 
@@ -35,7 +50,10 @@
 				{{ t('Your answer: {answer}', { answer: givenLabel }) }}
 			</p>
 
-			<div v-if="state.options.length > 0 && !given" role="group" data-testid="answer-options">
+			<div
+				v-if="state.options.length > 0 && !given"
+				role="group"
+				data-testid="answer-options">
 				<button
 					v-for="option in state.options"
 					:key="option.value"
@@ -77,7 +95,13 @@ export default {
 		/** The session bearer. */
 		token: { type: String, default: '' },
 		/** The site's translate function. */
-		t: { type: Function, default: (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m)) },
+		t: {
+			type: Function,
+			default: (text, vars) =>
+				String(text).replace(/\{(\w+)\}/g, (m, k) =>
+					vars && vars[k] !== undefined ? vars[k] : m,
+				),
+		},
 	},
 
 	data() {
@@ -104,7 +128,9 @@ export default {
 		 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
 		 */
 		givenLabel() {
-			const option = this.state.options.find((candidate) => candidate.value === this.given)
+			const option = this.state.options.find(
+				(candidate) => candidate.value === this.given,
+			)
 			return this.t(option ? option.label : this.given)
 		},
 	},
@@ -115,7 +141,10 @@ export default {
 	 * @spec openspec/changes/portal-written-decision-answer/specs/portal-answer-link/spec.md
 	 */
 	async mounted() {
-		this.state = answerLinkState(await this.call(this.link.readAction), this.link.action)
+		this.state = answerLinkState(
+			await this.call(this.link.readAction),
+			this.link.action,
+		)
 		this.given = this.state.body.myAnswer ? String(this.state.body.myAnswer) : ''
 		this.phase = 'ready'
 	},
@@ -157,14 +186,19 @@ export default {
 		async answer(option) {
 			this.busy = true
 			this.problem = ''
-			const sent = await this.call(this.link.action, { [this.state.valueField]: option })
+			const sent = await this.call(this.link.action, {
+				[this.state.valueField]: option,
+			})
 			if (sent.status === 403 || sent.status === 401) {
 				this.state = answerLinkState(sent, this.link.action)
 			} else if (sent.status >= 300) {
 				this.problem = this.t('Your answer was not saved. Try again.')
 			} else {
 				this.given = option
-				this.state = answerLinkState(await this.call(this.link.readAction), this.link.action)
+				this.state = answerLinkState(
+					await this.call(this.link.readAction),
+					this.link.action,
+				)
 			}
 			this.busy = false
 		},

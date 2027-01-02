@@ -136,7 +136,7 @@ class NormalisedRowReadsTest extends TestCase {
 	public function testOnlyRowsThatNormaliseAreKept(): void {
 		$host = $this->host(
 			pages: [['name' => 'a'], ['other' => 1], ['name' => 'b']],
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: [['name' => 'a'], ['name' => 'b']], actual: $host->all(schema: 'thing'));
@@ -148,7 +148,7 @@ class NormalisedRowReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoObjectServiceGivesNoRows(): void {
-		$host = $this->host(pages: [['name' => 'a']], logger: $this->createMock(originalClassName: LoggerInterface::class), hasService: false);
+		$host = $this->host(pages: [['name' => 'a']], logger: $this->createMock(LoggerInterface::class), hasService: false);
 
 		$this->assertSame(expected: [], actual: $host->all(schema: 'thing'));
 	}//end testNoObjectServiceGivesNoRows()
@@ -159,7 +159,7 @@ class NormalisedRowReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableResultGivesNoRows(): void {
-		$host = $this->host(pages: null, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$host = $this->host(pages: null, logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: [], actual: $host->all(schema: 'thing'));
 	}//end testAnUnreadableResultGivesNoRows()
@@ -170,7 +170,7 @@ class NormalisedRowReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsLoggedAndGivesNoRows(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(...['read failed', ['schema' => 'thing', 'reason' => 'boom']]);
@@ -186,7 +186,7 @@ class NormalisedRowReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRowIdPrefersIdThenUuidThenTheEnvelope(): void {
-		$host = $this->host(pages: [], logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$host = $this->host(pages: [], logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: '7', actual: $host->idOf(row: ['id' => 7, 'uuid' => 'u']));
 		$this->assertSame(expected: 'u', actual: $host->idOf(row: ['uuid' => 'u']));
