@@ -9,7 +9,7 @@
 			v-for="(option, index) in options"
 			:key="String(option.value)"
 			class="pq-choice-pill"
-			:class="{ 'pq-choice-pill--checked': isChecked(option) }">
+			:class="{ 'pq-choice-pill--checked': isChecked(option), 'pq-choice-pill--disabled': option.disabled === true }">
 			<input
 				:id="index === 0 ? id : `${id}-${index}`"
 				:data-testid="`${id}-pill-${option.value}`"
@@ -77,7 +77,7 @@ export default {
 				name: this.id,
 				value: String(option.value),
 				checked: this.isChecked(option),
-				disabled: this.disabled,
+				disabled: this.disabled || option.disabled === true,
 				'aria-required': this.required ? 'true' : undefined,
 				'aria-invalid': this.invalid ? 'true' : undefined,
 			}
@@ -121,6 +121,11 @@ export default {
 	background: var(--utrecht-focus-outline-color, currentColor);
 	border-color: var(--utrecht-focus-outline-color, currentColor);
 	color: var(--utrecht-button-primary-action-color, Canvas);
+}
+
+.pq-choice-pill--disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
 }
 
 .pq-choice-pill:focus-within {
