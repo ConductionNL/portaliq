@@ -35,7 +35,7 @@ class PartnerAskRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunKeepsHandlerAndPartnerAndStartsWithAnEmptyAsk(): void {
-		$user    = $this->createMock(originalClassName: IUser::class);
+		$user    = $this->createMock(IUser::class);
 		$partner = ['kvk' => '12345678', 'email' => 'info@example.org', 'name' => 'Example BV'];
 		$run     = new PartnerAskRun(user: $user, partner: $partner);
 
@@ -50,7 +50,7 @@ class PartnerAskRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAskIsFilledInLater(): void {
-		$run      = new PartnerAskRun(user: $this->createMock(originalClassName: IUser::class), partner: ['subjectRef' => 'p1']);
+		$run      = new PartnerAskRun(user: $this->createMock(IUser::class), partner: ['subjectRef' => 'p1']);
 		$run->ask = ['title' => 'Send the deed'];
 
 		$this->assertSame(expected: ['title' => 'Send the deed'], actual: $run->ask);

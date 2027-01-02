@@ -54,14 +54,48 @@ class PlanActionFields {
 	public function clean(array $data, array $members, bool $requireTitle): ?array {
 		$clean = [];
 		if (array_key_exists('title', $data) === true || $requireTitle === true) {
-			$title = $this->text(value: ($data['title'] ?? null));
-			if ($title === '' || mb_strlen($title) > 200) {
+			$title = $this->title(value: ($data['title'] ?? null));
+			if ($title === null) {
 				return null;
 			}
 
 			$clean['title'] = $title;
 		}
 
+		$fields = $this->fields(data: $data, members: $members);
+		if ($fields === null) {
+			return null;
+		}
+
+		return ($clean + $fields);
+	}//end clean()
+
+	/**
+	 * The title, trimmed, between 1 and 200 characters, else null.
+	 *
+	 * @param mixed $value What was sent.
+	 *
+	 * @return string|null
+	 */
+	private function title(mixed $value): ?string {
+		$title = $this->text(value: $value);
+		if ($title === '' || mb_strlen($title) > 200) {
+			return null;
+		}
+
+		return $title;
+	}//end title()
+
+	/**
+	 * The kept values of the fields that were sent, or null when one is wrong.
+	 *
+	 * @param array<string, mixed> $data    What was sent.
+	 * @param array<int, string>   $members Who may be assigned.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function fields(array $data, array $members): ?array {
+		$kept = [];
 		foreach (self::FIELDS as $field) {
 			if (array_key_exists($field, $data) === false) {
 				continue;
@@ -72,11 +106,11 @@ class PlanActionFields {
 				return null;
 			}
 
-			$clean[$field] = $value;
+			$kept[$field] = $value;
 		}
 
-		return $clean;
-	}//end clean()
+		return $kept;
+	}//end fields()
 
 	/**
 	 * The kept value of one field, or null when it is wrong.

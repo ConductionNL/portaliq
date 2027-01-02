@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
-use OCA\Portaliq\Auth\PortalAuthConfig;
+use OCA\Portaliq\Auth\PortalModeOffer;
 use OCA\Portaliq\BackgroundJob\PasswordResetRequestJob;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
@@ -82,7 +82,7 @@ class PasswordResetController extends Controller {
 	#[UserRateLimit(limit: 10, period: 3600)]
 	public function request(string $email = ''): JSONResponse {
 		$site = $this->portals->resolve(request: $this->request, portalSlug: $this->requestedPortal->slug(request: $this->request));
-		if ($site === null || PortalAuthConfig::fromPortal(portal: $site)->offers(mode: 'nextcloud') === false) {
+		if ($site === null || PortalModeOffer::offers(portal: $site, mode: 'nextcloud') === false) {
 			return new JSONResponse(['error' => 'mode_not_offered'], Http::STATUS_NOT_FOUND);
 		}
 

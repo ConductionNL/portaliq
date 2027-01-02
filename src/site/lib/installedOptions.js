@@ -90,8 +90,16 @@ export function withInstalledDisabled(action, source) {
 		return action
 	}
 	const marked = options.map((option) =>
-		installed.has(String(option && option.value).toLowerCase()) ? { ...option, disabled: true } : option,
+		installed.has(String(option && option.value).toLowerCase())
+			? { ...option, disabled: true }
+			: option,
 	)
 	const provider = action.optionsProviders[field]
-	return { ...action, optionsProviders: { ...action.optionsProviders, [field]: { ...provider, options: marked } } }
+	return {
+		...action,
+		optionsProviders: {
+			...action.optionsProviders,
+			[field]: { ...provider, options: marked },
+		},
+	}
 }

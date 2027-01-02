@@ -98,12 +98,8 @@ class PortalJourneyRunController extends Controller {
 
 		return self::answered(
 			outcome: $this->runs->answer(
-				journeyId: $journeyId,
-				subjectRef: $this->subjectRef(),
-				stepId: $this->stringParam(name: 'step'),
-				answers: $this->answersParam(),
-				draftId: $this->draftParam(),
-				idempotencyKey: $key
+				run: ['journeyId' => $journeyId, 'subjectRef' => $this->subjectRef(), 'draftId' => $this->draftParam()],
+				step: ['stepId' => $this->stringParam(name: 'step'), 'answers' => $this->answersParam(), 'idempotencyKey' => $key]
 			)
 		);
 	}//end answer()

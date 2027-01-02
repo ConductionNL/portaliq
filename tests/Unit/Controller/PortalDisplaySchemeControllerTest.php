@@ -50,14 +50,14 @@ class PortalDisplaySchemeControllerTest extends TestCase {
 	 * @return PortalDisplaySchemeController
 	 */
 	private function controller(?array $subject, ?PortalObjectWriter $writer = null): PortalDisplaySchemeController {
-		$session = $this->createMock(originalClassName: BearerSessionResolverInterface::class);
+		$session = $this->createMock(BearerSessionResolverInterface::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
-		$lookup = $this->createMock(originalClassName: PortalAccountLookup::class);
+		$lookup = $this->createMock(PortalAccountLookup::class);
 		$lookup->method('bySubjectRef')->willReturnMap([['bsn-1', ['id' => 'a1', 'displayScheme' => 'light']], ['bsn-2', null]]);
-		$rows = new OwnAccountRows(accounts: $lookup, writer: ($writer ?? $this->createMock(originalClassName: PortalObjectWriter::class)));
+		$rows = new OwnAccountRows(accounts: $lookup, writer: ($writer ?? $this->createMock(PortalObjectWriter::class)));
 
 		return new PortalDisplaySchemeController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			session: $session,
 			schemes: new OwnDisplayScheme(rows: $rows)
 		);
@@ -83,7 +83,7 @@ class PortalDisplaySchemeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBearerStoresTheirOwnScheme(): void {
-		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->expects($this->once())->method('updateObject')
 			->with('portaliq', 'portalAccount', '', '', '', 'a1', ['displayScheme' => 'dark'])
 			->willReturn(['id' => 'a1']);
@@ -99,7 +99,7 @@ class PortalDisplaySchemeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownSchemeOrNoSessionIsRefused(): void {
-		$never = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$never = $this->createMock(PortalObjectWriter::class);
 		$never->expects($this->never())->method('updateObject');
 
 		$unknown = $this->controller(subject: ['subjectRef' => 'bsn-1'], writer: $never)->update(displayScheme: 'sepia');

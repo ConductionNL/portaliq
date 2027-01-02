@@ -358,7 +358,9 @@
 				<a
 					class="utrecht-link"
 					data-testid="publication-woo-search-link"
-					:href="wooSearchHref">{{ searchLinkLabel }}</a>
+					:href="wooSearchHref"
+					>{{ searchLinkLabel }}</a
+				>
 			</p>
 		</article>
 	</section>
@@ -608,12 +610,17 @@ export default {
 			if (this.searchLink === '' || typeof window === 'undefined') {
 				return ''
 			}
-			const term = new URLSearchParams(window.location.search).get('_search') || ''
+			const term =
+				new URLSearchParams(window.location.search).get('_search') || ''
 			if (term.trim() === '') {
 				return ''
 			}
 
-			return addressOfRoute(wooSearchLink(this.searchLink, term), window.location.href, runtimeConfig()).toString()
+			return addressOfRoute(
+				wooSearchLink(this.searchLink, term),
+				window.location.href,
+				runtimeConfig(),
+			).toString()
 		},
 
 		/**

@@ -263,7 +263,10 @@ export function usageLines(environment, contracted, tr, locale = 'nl') {
 			},
 			tr,
 		),
-		users && { ...users, words: { ...users.words, ...activeTodayWords(environment, locale) } },
+		users && {
+			...users,
+			words: { ...users.words, ...activeTodayWords(environment, locale) },
+		},
 	].filter((item) => item !== null)
 }
 

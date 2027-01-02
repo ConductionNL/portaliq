@@ -398,16 +398,33 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		return $this->accept(
 			form: ['site' => $site, 'binding' => $binding, 'render' => $render, 'route' => $route],
-			sent: [
-				'subject'        => $subject,
-				'desk'           => $desk,
-				'answers'        => $answers,
-				'statements'     => $statements,
-				'verifiedEmails' => $verifiedEmails,
-				'proof'          => ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature],
-			]
+			sent: $this->sentBy(
+				who: ['subject' => $subject, 'desk' => $desk],
+				content: ['answers' => $answers, 'statements' => $statements, 'verifiedEmails' => $verifiedEmails],
+				proof: ['nonce' => $nonce, 'solution' => $solution, 'expiresAt' => $expiresAt, 'signature' => $signature]
+			)
 		);
 	}//end submit()
+
+	/**
+	 * What one submission sent, in the shape accept() reads.
+	 *
+	 * @param array<string, mixed> $who     The admitted `subject` and the `desk`.
+	 * @param array<string, mixed> $content The `answers`, `statements` and `verifiedEmails`.
+	 * @param array<string, mixed> $proof   The anti-abuse `nonce`, `solution`, `expiresAt` and `signature`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sentBy(array $who, array $content, array $proof): array {
+		return [
+			'subject'        => $who['subject'],
+			'desk'           => $who['desk'],
+			'answers'        => $content['answers'],
+			'statements'     => $content['statements'],
+			'verifiedEmails' => $content['verifiedEmails'],
+			'proof'          => $proof,
+		];
+	}//end sentBy()
 
 	/**
 	 * Check the challenge and the answers of an admitted submission and deliver it.
@@ -462,15 +479,9 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return JSONResponse The reference or a refusal.
 	 */
 	private function deliver(array $form, array $sent): JSONResponse {
-		return $this->delivery->deliver(
-			binding: $form['binding'],
-			render: $form['render'],
-			prepared: $sent['prepared'],
-			subject: $sent['subject'],
-			site: $form['site'],
-			extra: $sent['desk'],
-			request: ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')]
-		);
+		$request = ['origin' => (string)$this->request->getHeader('Origin'), 'idempotencyKey' => (string)$this->request->getHeader('Idempotency-Key')];
+
+		return $this->delivery->deliver(form: $form, sent: ($sent + ['request' => $request]));
 	}//end deliver()
 
 	/**

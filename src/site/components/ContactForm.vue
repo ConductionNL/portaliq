@@ -270,7 +270,8 @@ export default {
 		 * @spec openspec/changes/credential-rotate-page/specs/portal-contribution-contract/spec.md
 		 */
 		sentValues() {
-			const search = typeof window === 'undefined' ? '' : window.location.search
+			const search =
+				typeof window === 'undefined' ? '' : window.location.search
 			return { ...valuesFromQuery(search, this.fromQuery), ...this.preset }
 		},
 
@@ -346,7 +347,9 @@ export default {
 		translate() {
 			const base = withBundles(formStrings, null, this.locale)
 			const own =
-				(typeof this.sitePortalWords === 'function' && this.sitePortalWords()) || {}
+				(typeof this.sitePortalWords === 'function'
+					&& this.sitePortalWords())
+				|| {}
 			if (Object.keys(own).length === 0) {
 				return base
 			}
@@ -356,7 +359,8 @@ export default {
 					return base(key, vars)
 				}
 				return Object.entries(vars || {}).reduce(
-					(text, [name, value]) => text.split(`{${name}}`).join(String(value)),
+					(text, [name, value]) =>
+						text.split(`{${name}}`).join(String(value)),
 					own[key],
 				)
 			}
@@ -482,7 +486,10 @@ export default {
 			if (!this.resolved || !source || !this.mijn || !source.option) {
 				return
 			}
-			const rows = await ownRows(this.mijn, ownCollection(this.mijn, source.app, source.collection))
+			const rows = await ownRows(
+				this.mijn,
+				ownCollection(this.mijn, source.app, source.collection),
+			)
 			this.resolved = withInstalledDisabled(this.resolved, {
 				field: source.option,
 				installed: installedValues(rows, source.field),

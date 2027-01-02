@@ -71,18 +71,16 @@ interface ActivitySignupServiceInterface {
 	 * Sign one of the guardian's own children up.
 	 *
 	 * @param string $subjectRef The guardian's own subjectRef.
-	 * @param string $activityId The activity id or slug.
-	 * @param string $childRef The child.
-	 * @param string $note An optional note for the supervisor.
-	 * @param string $acceptedStatement The consent text the guardian agreed to; must equal the
-	 *                                  activity's current text when it needs consent.
+	 * @param array{activityId: string, childRef: string, note?: string, acceptedStatement?: string} $signup The activity id or slug, the child,
+	 *        an optional note for the supervisor and the consent text the guardian agreed to (must equal the
+	 *        activity's current text when it needs consent).
 	 *
 	 * @return array{status?: string, position?: int|null, error?: string}
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-guardian-must-be-able-to-sign-up-one-of-their-own-children-with-a-waiting-list-when-full
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-activity-must-be-able-to-require-a-guardians-consent-recorded-on-the-sign-up
 	 */
-	public function signUp(string $subjectRef, string $activityId, string $childRef, string $note = '', string $acceptedStatement = ''): array;
+	public function signUp(string $subjectRef, array $signup): array;
 
 	/**
 	 * Withdraw a child's sign-up; a freed place goes to the waiting list.

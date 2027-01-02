@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
-use OCA\Portaliq\Auth\PortalAuthConfig;
+use OCA\Portaliq\Auth\PortalModeOffer;
 use OCA\Portaliq\Kernel\Contracts\NextcloudRegistrationDoorInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
@@ -115,7 +115,7 @@ class NextcloudSignIn {
 			return new JSONResponse(['error' => 'portal_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if (PortalAuthConfig::fromPortal(portal: $site)->offers(mode: 'nextcloud') === false) {
+		if (PortalModeOffer::offers(portal: $site, mode: 'nextcloud') === false) {
 			// Refused with the same shape as an unknown portal: which modes a
 			// portal offers is not something an anonymous prober should be able
 			// to enumerate one 403 at a time.

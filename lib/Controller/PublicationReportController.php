@@ -105,17 +105,21 @@ class PublicationReportController extends Controller {
 			return $this->notFound();
 		}
 
-		$result = $this->reports->submit(
-			portal: $record,
-			input: [
-				'publication'  => $publication,
-				'description'  => $description,
-				'document'     => $document,
-				'contactEmail' => $contactEmail,
-			]
-		);
+		$input  = compact('publication', 'description', 'document', 'contactEmail');
+		$result = $this->reports->submit(portal: $record, input: $input);
 
-		return match ($result['outcome']) {
+		return $this->createAnswer(outcome: $result['outcome']);
+	}//end create()
+
+	/**
+	 * The answer for the outcome of a submitted report.
+	 *
+	 * @param string $outcome One of the PublicationReportService outcomes.
+	 *
+	 * @return JSONResponse 201, 400, 413, 429, 502, or 404 for any other outcome.
+	 */
+	private function createAnswer(string $outcome): JSONResponse {
+		return match ($outcome) {
 			PublicationReportService::OK => new JSONResponse(
 				['message' => $this->l10n->t('Thank you. Your report was sent to the people who publish this.')],
 				Http::STATUS_CREATED
@@ -126,7 +130,7 @@ class PublicationReportController extends Controller {
 			PublicationReportService::FAILED => new JSONResponse(['error' => 'not_stored'], Http::STATUS_BAD_GATEWAY),
 			default => $this->notFound(),
 		};
-	}//end create()
+	}//end createAnswer()
 
 	/**
 	 * Close one report as `handled` or `not-applicable`. Only the portal's

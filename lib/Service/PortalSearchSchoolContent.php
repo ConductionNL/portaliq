@@ -133,30 +133,42 @@ class PortalSearchSchoolContent {
 				continue;
 			}
 
-			$result = [
-				'id'      => $id,
-				'kind'    => self::KIND_NEWS,
-				'title'   => $title,
-				'summary' => $intro,
-				'route'   => self::NEWS_ROUTE.'/'.rawurlencode($id),
-			];
-
-			$date = (string)($item['publishedAt'] ?? '');
-			if (preg_match('/^(\d{4})-\d{2}-\d{2}/', $date, $match) === 1) {
-				$result['date']             = $date;
-				$result[self::YEAR_FIELD]   = $match[1];
-			}
-
-			$audience = trim((string)($item['audienceLabel'] ?? ''));
-			if ($audience !== '') {
-				$result[self::AUDIENCE_FIELD] = $audience;
-			}
-
-			$results[] = $result;
+			$results[] = $this->newsResult(item: $item, fields: ['id' => $id, 'title' => $title, 'intro' => $intro]);
 		}
 
 		return $results;
 	}//end newsResults()
+
+	/**
+	 * The search result of one news item, with its year and audience when it has them.
+	 *
+	 * @param array<string, mixed>  $item   The news item.
+	 * @param array<string, string> $fields Its trimmed `id`, `title` and `intro`.
+	 *
+	 * @return array<string, string>
+	 */
+	private function newsResult(array $item, array $fields): array {
+		$result = [
+			'id'      => $fields['id'],
+			'kind'    => self::KIND_NEWS,
+			'title'   => $fields['title'],
+			'summary' => $fields['intro'],
+			'route'   => self::NEWS_ROUTE.'/'.rawurlencode($fields['id']),
+		];
+
+		$date = (string)($item['publishedAt'] ?? '');
+		if (preg_match('/^(\d{4})-\d{2}-\d{2}/', $date, $match) === 1) {
+			$result['date']           = $date;
+			$result[self::YEAR_FIELD] = $match[1];
+		}
+
+		$audience = trim((string)($item['audienceLabel'] ?? ''));
+		if ($audience !== '') {
+			$result[self::AUDIENCE_FIELD] = $audience;
+		}
+
+		return $result;
+	}//end newsResult()
 
 	/**
 	 * The portal's published documents that hold every word, by title.
@@ -169,15 +181,7 @@ class PortalSearchSchoolContent {
 	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function documentResults(string $portal, array $words): array {
-		$found = [];
-		foreach ($this->media->items(portal: $portal) as $item) {
-			$title = trim((string)($item['title'] ?? ''));
-			$alt   = trim((string)($item['alt'] ?? ''));
-			if ($title !== '' && $this->holds(text: $title.' '.$alt, words: $words) === true) {
-				$found[] = $item;
-			}
-		}
-
+		$found = $this->matchingDocuments(portal: $portal, words: $words);
 		if ($found === []) {
 			return [];
 		}
@@ -190,20 +194,53 @@ class PortalSearchSchoolContent {
 				continue;
 			}
 
-			$results[] = [
-				'id'      => $id,
-				'kind'    => self::KIND_DOCUMENT,
-				'title'   => trim((string)$item['title']),
-				'summary' => trim((string)($item['alt'] ?? '')),
-				'route'   => $routes[$id],
-				'type'    => (string)($item['kind'] ?? ''),
-			];
+			$results[] = $this->documentResult(item: $item, route: $routes[$id]);
 		}
 
 		usort($results, static fn (array $left, array $right): int => strcmp($left['title'], $right['title']));
 
 		return $results;
 	}//end documentResults()
+
+	/**
+	 * The portal's media items whose title or alt text holds every search word.
+	 *
+	 * @param string             $portal The portal slug.
+	 * @param array<int, string> $words  The search words.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function matchingDocuments(string $portal, array $words): array {
+		$found = [];
+		foreach ($this->media->items(portal: $portal) as $item) {
+			$title = trim((string)($item['title'] ?? ''));
+			$alt   = trim((string)($item['alt'] ?? ''));
+			if ($title !== '' && $this->holds(text: $title.' '.$alt, words: $words) === true) {
+				$found[] = $item;
+			}
+		}
+
+		return $found;
+	}//end matchingDocuments()
+
+	/**
+	 * The search result of one media item.
+	 *
+	 * @param array<string, mixed> $item  The media item.
+	 * @param string               $route The route of the page that shows it.
+	 *
+	 * @return array<string, string>
+	 */
+	private function documentResult(array $item, string $route): array {
+		return [
+			'id'      => (string)($item['id'] ?? ''),
+			'kind'    => self::KIND_DOCUMENT,
+			'title'   => trim((string)$item['title']),
+			'summary' => trim((string)($item['alt'] ?? '')),
+			'route'   => $route,
+			'type'    => (string)($item['kind'] ?? ''),
+		];
+	}//end documentResult()
 
 	/**
 	 * Whether a text holds every word, ignoring case.

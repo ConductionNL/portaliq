@@ -204,11 +204,13 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		// normal (unlinked-account) state, never an unscoped OR query.
 		$scopeValue = $this->scopeValueFor(
 			objectService: $objectService,
-			subjectRef: $subjectRef,
-			scopeClaim: $scopeClaim,
-			contributingApp: $contributingApp,
-			audience: $audience,
-			organisation: $organisation
+			who: [
+				'subjectRef'      => $subjectRef,
+				'scopeClaim'      => $scopeClaim,
+				'contributingApp' => $contributingApp,
+				'audience'        => $audience,
+				'organisation'    => $organisation,
+			]
 		);
 		if ($scopeValue === null) {
 			return [];
@@ -262,36 +264,19 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * unscoped read.
 	 *
 	 * @param object $objectService The acting OR object service.
-	 * @param string $subjectRef The server-derived subject reference.
-	 * @param string $scopeClaim Optional claim address.
-	 * @param string $contributingApp The app the contribution came from.
-	 * @param string $audience The subject's audience.
-	 * @param string $organisation The tenant to constrain to.
+	 * @param array<string, string> $who The server-derived subject reference, the optional claim address, the app the
+	 *        contribution came from, the subject's audience and the tenant to constrain to.
 	 *
 	 * @return string|null The scoping value, or null when the claim fails closed.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
 	 */
-	private function scopeValueFor(
-		object $objectService,
-		string $subjectRef,
-		string $scopeClaim,
-		string $contributingApp,
-		string $audience,
-		string $organisation,
-	): ?string {
-		if ($scopeClaim === '') {
-			return $subjectRef;
+	private function scopeValueFor(object $objectService, array $who): ?string {
+		if ($who['scopeClaim'] === '') {
+			return $who['subjectRef'];
 		}
 
-		return $this->resolveClaim(
-			objectService: $objectService,
-			scopeClaim: $scopeClaim,
-			contributingApp: $contributingApp,
-			subjectRef: $subjectRef,
-			audience: $audience,
-			organisation: $organisation
-		);
+		return $this->resolveClaim(objectService: $objectService, who: $who);
 	}//end scopeValueFor()
 
 	/**
@@ -453,41 +438,31 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * The declared `filter` narrows, a row of another tenant is dropped, and
 	 * the field whitelist shapes every row.
 	 *
-	 * @param string $register The register slug.
-	 * @param string $schema The schema slug.
-	 * @param string $organisation The tenant of the session (may be empty).
-	 * @param int $limit The most rows to read.
-	 * @param mixed $fields Optional projection whitelist; null = full row.
-	 * @param array<string, mixed> $filter The collection's declared narrowing filter.
+	 * @param array<string, string> $target The register and schema slugs, and `organisation`, the tenant of the
+	 *        session (optional, may be empty).
+	 * @param array<string, mixed>  $read   Optional `limit` (the most rows to read, default 200), `fields` (a
+	 *        projection whitelist; null or absent = full row) and `filter` (the collection's declared narrowing
+	 *        filter, default none).
 	 *
 	 * @return array<int, array<string, mixed>> The rows, or [] when OpenRegister is absent or the read failed.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-anonymous-collection-shows-what-the-public-may-read
 	 */
-	public function readPublicCollection(
-		string $register,
-		string $schema,
-		string $organisation = '',
-		int $limit = 200,
-		mixed $fields = null,
-		array $filter = [],
-	): array {
+	public function readPublicCollection(array $target, array $read = []): array {
+		$register     = $target['register'];
+		$schema       = $target['schema'];
+		$organisation = ($target['organisation'] ?? '');
+		$limit        = (int) ($read['limit'] ?? 200);
+		$fields       = ($read['fields'] ?? null);
+		$filter       = (array) ($read['filter'] ?? []);
+
 		$objectService = $this->objectService();
 		if ($objectService === null) {
 			return [];
 		}
 
-		try {
-			$objectService->setRegister(register: $register);
-			$objectService->setSchema(schema: $schema);
-			$filters = $this->rowRefs()->scopedFilters(filter: $filter, scopeField: '', scopeValue: '');
-			$rows    = $objectService->findAll(config: ['filters' => $filters, 'limit' => $limit, 'offset' => 0], _rbac: true, _multitenancy: true);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: OR public read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
-			return [];
-		}
-
-		if (is_array($rows) === false) {
+		$rows = $this->publicRows(objectService: $objectService, target: ['register' => $register, 'schema' => $schema], filter: $filter, limit: $limit);
+		if ($rows === null) {
 			return [];
 		}
 
@@ -495,6 +470,34 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		return $this->projector->projectRows(rows: $verified, fields: $fields);
 	}//end readPublicCollection()
+
+	/**
+	 * Read a collection without a scope field; null when the read fails or answers no list.
+	 *
+	 * @param object                                  $objectService The OpenRegister object service.
+	 * @param array{register: string, schema: string} $target        The register and schema.
+	 * @param array<string, mixed>                    $filter        The extra filter.
+	 * @param int                                     $limit         The most rows to read.
+	 *
+	 * @return array<int, mixed>|null
+	 */
+	private function publicRows(object $objectService, array $target, array $filter, int $limit): ?array {
+		try {
+			$objectService->setRegister(register: $target['register']);
+			$objectService->setSchema(schema: $target['schema']);
+			$filters = $this->rowRefs()->scopedFilters(filter: $filter, scopeField: '', scopeValue: '');
+			$rows    = $objectService->findAll(config: ['filters' => $filters, 'limit' => $limit, 'offset' => 0], _rbac: true, _multitenancy: true);
+		} catch (Throwable $e) {
+			$this->logger->warning('Portaliq: OR public read failed', ['schema' => $target['schema'], 'reason' => $e->getMessage()]);
+			return null;
+		}
+
+		if (is_array($rows) === false) {
+			return null;
+		}
+
+		return $rows;
+	}//end publicRows()
 
 	/**
 	 * The normalised rows that belong to the tenant.
@@ -684,11 +687,13 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		return $this->scopeValueFor(
 			objectService: $objectService,
-			subjectRef: $who['subjectRef'],
-			scopeClaim: $who['scopeClaim'],
-			contributingApp: $who['contributingApp'],
-			audience: $who['audience'],
-			organisation: $who['organisation']
+			who: [
+				'subjectRef'      => $who['subjectRef'],
+				'scopeClaim'      => $who['scopeClaim'],
+				'contributingApp' => $who['contributingApp'],
+				'audience'        => $who['audience'],
+				'organisation'    => $who['organisation'],
+			]
 		);
 	}//end scopeValueIn()
 
@@ -751,14 +756,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		}
 
 		if ($scope['via'] !== null) {
-			return $this->verifyViaObject(
-				objectService: $scope['objectService'],
-				scopeField: $scope['scopeField'],
-				via: $scope['via'],
-				scopeValue: $scope['scopeValue'],
-				organisation: $scope['organisation'],
-				row: $row
-			);
+			return $this->verifyViaObject(scope: $scope, row: $row);
 		}
 
 		return $this->firstVerified(scope: $scope, row: $row);
@@ -916,25 +914,22 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * null on an invalid/nested/malformed-`match` via, an empty scoping value,
 	 * an empty verified target set, or a non-member row.
 	 *
-	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $scopeField The collection's own scope field (reverse match).
-	 * @param mixed $via The raw via declaration (validated here).
-	 * @param string $scopeValue The subject's scoping value.
-	 * @param string $organisation The subject's tenant (may be empty).
-	 * @param array<string, mixed> $row The normalised fetched row.
+	 * @param array<string, mixed> $scope The read's objectService (OpenRegister's ObjectService), scopeField (the
+	 *        collection's own scope field, for a reverse match), via (the raw declaration, validated here),
+	 *        scopeValue (the subject's scoping value) and organisation (the subject's tenant, may be empty).
+	 * @param array<string, mixed> $row   The normalised fetched row.
 	 *
 	 * @return array<string, mixed>|null The verified row, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T1
 	 */
-	private function verifyViaObject(
-		object $objectService,
-		string $scopeField,
-		mixed $via,
-		string $scopeValue,
-		string $organisation,
-		array $row,
-	): ?array {
+	private function verifyViaObject(array $scope, array $row): ?array {
+		$objectService = $scope['objectService'];
+		$scopeField    = (string) $scope['scopeField'];
+		$via           = $scope['via'];
+		$scopeValue    = (string) $scope['scopeValue'];
+		$organisation  = (string) $scope['organisation'];
+
 		if ($this->viaObjectReadable(via: $via, row: $row, scopeValue: $scopeValue) === false) {
 			return null;
 		}
@@ -1043,11 +1038,13 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		return $this->resolveClaim(
 			objectService: $objectService,
-			scopeClaim: $scopeClaim,
-			contributingApp: $contributingApp,
-			subjectRef: $subjectRef,
-			audience: (string)($subject['audience'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? '')
+			who: [
+				'subjectRef'      => $subjectRef,
+				'scopeClaim'      => $scopeClaim,
+				'contributingApp' => $contributingApp,
+				'audience'        => (string)($subject['audience'] ?? ''),
+				'organisation'    => (string)($subject['organisation'] ?? ''),
+			]
 		);
 	}//end resolveScopeValue()
 
@@ -1062,25 +1059,23 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * ever read here, server-side — never from client input.
 	 *
 	 * @param object $objectService OpenRegister's ObjectService.
-	 * @param string $scopeClaim The declared claim address.
-	 * @param string $contributingApp Namespace for the bare form.
-	 * @param string $subjectRef The subject's own reference.
-	 * @param string $audience The subject's audience.
-	 * @param string $organisation The subject's tenant (may be empty).
+	 * @param array<string, string> $who The subject's own reference, the declared claim address, the namespace for the bare
+	 *        form, the subject's audience and the subject's tenant (may be empty).
 	 *
 	 * @return string|null The claim value, or null when absent/malformed.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
 	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
-	private function resolveClaim(
-		object $objectService,
-		string $scopeClaim,
-		string $contributingApp,
-		string $subjectRef,
-		string $audience,
-		string $organisation,
-	): ?string {
+	private function resolveClaim(object $objectService, array $who): ?string {
+		[
+			'scopeClaim'      => $scopeClaim,
+			'contributingApp' => $contributingApp,
+			'subjectRef'      => $subjectRef,
+			'audience'        => $audience,
+			'organisation'    => $organisation,
+		] = $who;
+
 		// A session claim is the admitted session's own value, never a stored
 		// account claim; a subject this request did not admit gets nothing
 		// (scope-by-the-session-company D1, D2).
@@ -1257,6 +1252,35 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @return array<string, mixed>|null
 	 */
 	private function fetchOwnAccount(object $objectService, string $subjectRef, string $audience, string $organisation): ?array {
+		$rows = $this->accountRows(objectService: $objectService, subjectRef: $subjectRef, audience: $audience);
+		if ($rows === null) {
+			return null;
+		}
+
+		$accounts = $this->verifyScope(
+			rows: $rows,
+			scopeField: 'subjectRef',
+			subjectRef: $subjectRef,
+			organisation: $organisation,
+			schema: 'portalAccount'
+		);
+		if (count($accounts) === 0) {
+			return null;
+		}
+
+		return $accounts[0];
+	}//end fetchOwnAccount()
+
+	/**
+	 * Read at most two portal account rows of a subject; null when the read fails or answers no list.
+	 *
+	 * @param object $objectService The OpenRegister object service.
+	 * @param string $subjectRef    The subject's reference.
+	 * @param string $audience      The subject's audience.
+	 *
+	 * @return array<int, mixed>|null
+	 */
+	private function accountRows(object $objectService, string $subjectRef, string $audience): ?array {
 		try {
 			$objectService->setRegister(register: 'portaliq');
 			$objectService->setSchema(schema: 'portalAccount');
@@ -1281,19 +1305,8 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 			return null;
 		}
 
-		$accounts = $this->verifyScope(
-			rows: $rows,
-			scopeField: 'subjectRef',
-			subjectRef: $subjectRef,
-			organisation: $organisation,
-			schema: 'portalAccount'
-		);
-		if (count($accounts) === 0) {
-			return null;
-		}
-
-		return $accounts[0];
-	}//end fetchOwnAccount()
+		return $rows;
+	}//end accountRows()
 
 	/**
 	 * Read a collection through its one-hop `via` join (contract v2, A5;

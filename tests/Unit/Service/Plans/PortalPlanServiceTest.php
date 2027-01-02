@@ -191,7 +191,7 @@ class PortalPlanServiceTest extends TestCase {
 	 */
 	private function startedPlan(PortalPlanService $service): string {
 		$this->seedTemplate();
-		$result = $service->start(subject: $this->as('sanne'), portal: 'zuid', templateId: 't1', title: '', contactIds: ['c-mark'], today: '2026-09-01');
+		$result = $service->start(subject: $this->as('sanne'), request: ['portal' => 'zuid', 'templateId' => 't1', 'title' => '', 'contactIds' => ['c-mark'], 'today' => '2026-09-01']);
 		$this->assertSame('ok', $result['status']);
 
 		return $result['id'];
@@ -242,13 +242,13 @@ class PortalPlanServiceTest extends TestCase {
 	public function testStartingEmptyAndRefusals(): void {
 		$service = $this->service();
 		$this->seedTemplate();
-		$empty = $service->start(subject: $this->as('sanne'), portal: 'zuid', templateId: '', title: ' Mijn plan ', contactIds: [], today: '2026-09-01');
+		$empty = $service->start(subject: $this->as('sanne'), request: ['portal' => 'zuid', 'templateId' => '', 'title' => ' Mijn plan ', 'contactIds' => [], 'today' => '2026-09-01']);
 		$this->assertSame('ok', $empty['status']);
 		$this->assertSame('Mijn plan', $service->detail(subject: $this->as('sanne'), id: $empty['id'], today: '2026-09-01')['title']);
-		$this->assertSame('invalid', $service->start(subject: $this->as('sanne'), portal: 'zuid', templateId: '', title: '', contactIds: [], today: '2026-09-01')['status'], 'no name');
-		$this->assertSame('invalid', $service->start(subject: $this->as('sanne'), portal: 'zuid', templateId: 't2', title: '', contactIds: [], today: '2026-09-01')['status'], 'unpublished');
-		$this->assertSame('invalid', $service->start(subject: $this->as('sanne'), portal: 'zuid', templateId: 't3', title: '', contactIds: [], today: '2026-09-01')['status'], 'another portal');
-		$this->assertSame('invalid', $service->start(subject: $this->as('sanne'), portal: 'zuid', templateId: '', title: str_repeat('x', 201), contactIds: [], today: '2026-09-01')['status']);
+		$this->assertSame('invalid', $service->start(subject: $this->as('sanne'), request: ['portal' => 'zuid', 'templateId' => '', 'title' => '', 'contactIds' => [], 'today' => '2026-09-01'])['status'], 'no name');
+		$this->assertSame('invalid', $service->start(subject: $this->as('sanne'), request: ['portal' => 'zuid', 'templateId' => 't2', 'title' => '', 'contactIds' => [], 'today' => '2026-09-01'])['status'], 'unpublished');
+		$this->assertSame('invalid', $service->start(subject: $this->as('sanne'), request: ['portal' => 'zuid', 'templateId' => 't3', 'title' => '', 'contactIds' => [], 'today' => '2026-09-01'])['status'], 'another portal');
+		$this->assertSame('invalid', $service->start(subject: $this->as('sanne'), request: ['portal' => 'zuid', 'templateId' => '', 'title' => str_repeat('x', 201), 'contactIds' => [], 'today' => '2026-09-01'])['status']);
 	}//end testStartingEmptyAndRefusals()
 
 	/**
@@ -259,8 +259,8 @@ class PortalPlanServiceTest extends TestCase {
 	public function testNotAContact(): void {
 		$service = $this->service();
 		$this->seedTemplate();
-		$this->assertSame('forbidden', $service->start(subject: $this->as('sanne'), portal: 'zuid', templateId: '', title: 'P', contactIds: ['c-stranger'], today: '2026-09-01')['status']);
-		$this->assertSame('forbidden', $service->start(subject: $this->as('lars'), portal: 'zuid', templateId: '', title: 'P', contactIds: ['c-mark'], today: '2026-09-01')['status'], 'another resident\'s contact');
+		$this->assertSame('forbidden', $service->start(subject: $this->as('sanne'), request: ['portal' => 'zuid', 'templateId' => '', 'title' => 'P', 'contactIds' => ['c-stranger'], 'today' => '2026-09-01'])['status']);
+		$this->assertSame('forbidden', $service->start(subject: $this->as('lars'), request: ['portal' => 'zuid', 'templateId' => '', 'title' => 'P', 'contactIds' => ['c-mark'], 'today' => '2026-09-01'])['status'], 'another resident\'s contact');
 		$this->assertSame([], $this->rows['portalPlan'], 'nothing was created');
 		$id = $this->startedPlan($service);
 		$this->assertSame('forbidden', $service->addParticipants(subject: $this->as('sanne'), id: $id, contactIds: ['c-stranger']));

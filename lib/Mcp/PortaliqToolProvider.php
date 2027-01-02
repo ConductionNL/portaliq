@@ -336,13 +336,9 @@ class PortaliqToolProvider implements IMcpToolProvider {
 		$schema = self::text(arguments: $arguments, key: 'schema');
 		$id     = self::text(arguments: $arguments, key: 'id');
 		$fields = ($arguments['fields'] ?? null);
-		if (isset(self::CONTENT_FIELDS[$schema]) === false || $id === '' || is_array($fields) === false || $fields === []) {
-			return self::error(code: 'invalid_argument', message: 'schema (page, menu or glossaryTerm), id and a non-empty fields object are required.');
-		}
-
-		$refused = array_values(array_diff(array_keys($fields), self::CONTENT_FIELDS[$schema]));
-		if ($refused !== []) {
-			return self::error(code: 'invalid_argument', message: 'These fields cannot be changed with this tool: ' . implode(', ', $refused) . '.');
+		$refusal = $this->contentRefusal(schema: $schema, id: $id, fields: $fields);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		return ['schema' => $schema, 'id' => $id, 'fields' => $fields];
@@ -368,6 +364,32 @@ class PortaliqToolProvider implements IMcpToolProvider {
 
 		return ['result' => ['id' => $id, 'schema' => $schema, 'updated' => array_keys($fields)], 'audit' => ['schema' => $schema, 'id' => $id]];
 	}//end saveContent()
+
+	/**
+	 * The error answer when the content update's arguments are refused, or null when they are fine.
+	 *
+	 * @param string $schema The schema name.
+	 * @param string $id     The object id.
+	 * @param mixed  $fields The fields to change.
+	 *
+	 * @return array<string, mixed>|null The error answer, or null.
+	 */
+	private function contentRefusal(string $schema, string $id, mixed $fields): ?array {
+		$valid = (isset(self::CONTENT_FIELDS[$schema]) === true && $id !== '' && is_array($fields) === true && $fields !== []);
+		if ($valid === false) {
+			return self::error(
+				code: 'invalid_argument',
+				message: 'schema (page, menu or glossaryTerm), id and a non-empty fields object are required.'
+			);
+		}
+
+		$refused = array_values(array_diff(array_keys($fields), self::CONTENT_FIELDS[$schema]));
+		if ($refused !== []) {
+			return self::error(code: 'invalid_argument', message: 'These fields cannot be changed with this tool: ' . implode(', ', $refused) . '.');
+		}
+
+		return null;
+	}//end contentRefusal()
 
 	/**
 	 * Set a portal's region composition: known regions only, in render order.

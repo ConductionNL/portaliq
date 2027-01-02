@@ -71,11 +71,13 @@ class PortalIntakeConfirmation implements PortalIntakeConfirmationInterface {
 
 		$sent = $this->confirmationMail->send(
 			email: $email,
-			site: $site,
-			reference: $reference,
-			formName: (string)($render['formName'] ?? ''),
-			summary: (new FormConfirmationSummary())->build(fields: $fields, answers: $answers),
-			moments: $moments
+			submission: [
+				'site' => $site,
+				'reference' => $reference,
+				'formName' => (string)($render['formName'] ?? ''),
+				'summary' => (new FormConfirmationSummary())->build(fields: $fields, answers: $answers),
+				'moments' => $moments,
+			]
 		);
 		if ($sent === true) {
 			return $email;

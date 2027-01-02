@@ -166,8 +166,8 @@ class TrafficPathServiceTest extends TestCase {
 	public function testAnUnknownPortalOrSegmentIsRefusedWithoutARead(): void {
 		$service = $this->service(days: []);
 
-		$this->assertSame(['error' => 'unknown-portal'], $service->explore('open-breda', '2026-09-20', '2026-09-23', '', 'start', '', 3, []));
-		$this->assertSame(['error' => 'unknown-segment'], $service->explore('open-tilburg', '2026-09-20', '2026-09-23', 'mobile', 'start', '', 3, []));
+		$this->assertSame(['error' => 'unknown-portal'], $service->explore('open-breda', ['from' => '2026-09-20', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 3, 'trail' => []]));
+		$this->assertSame(['error' => 'unknown-segment'], $service->explore('open-tilburg', ['from' => '2026-09-20', 'to' => '2026-09-23', 'segment' => 'mobile', 'mode' => 'start', 'anchor' => '', 'steps' => 3, 'trail' => []]));
 		$this->assertSame([], $this->asked);
 	}//end testAnUnknownPortalOrSegmentIsRefusedWithoutARead()
 
@@ -188,7 +188,7 @@ class TrafficPathServiceTest extends TestCase {
 			]
 		);
 
-		$result = $service->explore('open-tilburg', '2026-09-21', '2026-09-23', '', 'start', '', 2, []);
+		$result = $service->explore('open-tilburg', ['from' => '2026-09-21', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 2, 'trail' => []]);
 
 		$this->assertSame([['2026-09-23', 1000], ['2026-09-22', 999], ['2026-09-21', 994]], $this->asked);
 		$this->assertSame(3, $result['sessions']);
@@ -211,7 +211,7 @@ class TrafficPathServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPeriodBeyondRetentionNamesTheDaysCovered(): void {
-		$result = $this->service(days: [], traffic: ['retentionDays' => 30])->explore('open-tilburg', '2026-03-28', '2026-09-23', '', 'start', '', 3, []);
+		$result = $this->service(days: [], traffic: ['retentionDays' => 30])->explore('open-tilburg', ['from' => '2026-03-28', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 3, 'trail' => []]);
 
 		$this->assertCount(30, $this->asked);
 		$this->assertSame('2026-08-25', $this->asked[29][0]);
@@ -228,7 +228,7 @@ class TrafficPathServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPeriodWhollyBeforeRetentionCoversNothing(): void {
-		$result = $this->service(days: [])->explore('open-tilburg', '2026-01-01', '2026-02-01', '', 'start', '', 3, []);
+		$result = $this->service(days: [])->explore('open-tilburg', ['from' => '2026-01-01', 'to' => '2026-02-01', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 3, 'trail' => []]);
 
 		$this->assertSame([], $this->asked);
 		$this->assertNull($result['coverage']['from']);
@@ -256,7 +256,7 @@ class TrafficPathServiceTest extends TestCase {
 			maxEvents: 5
 		);
 
-		$result = $service->explore('open-tilburg', '2026-09-20', '2026-09-23', '', 'start', '', 1, []);
+		$result = $service->explore('open-tilburg', ['from' => '2026-09-20', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 1, 'trail' => []]);
 
 		$this->assertSame([['2026-09-23', 5], ['2026-09-22', 2]], $this->asked, '2026-09-21 is never read');
 		$this->assertTrue($result['truncated']);
@@ -283,7 +283,7 @@ class TrafficPathServiceTest extends TestCase {
 			maxEvents: 2
 		);
 
-		$result = $service->explore('open-tilburg', '2026-09-20', '2026-09-23', '', 'start', '', 1, []);
+		$result = $service->explore('open-tilburg', ['from' => '2026-09-20', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 1, 'trail' => []]);
 
 		$this->assertSame([['2026-09-23', 2]], $this->asked);
 		$this->assertTrue($result['truncated']);
@@ -309,7 +309,7 @@ class TrafficPathServiceTest extends TestCase {
 			traffic: ['segments' => [['id' => 'mobile', 'name' => 'Mobile', 'conditions' => [['dimension' => 'deviceType', 'operator' => 'is', 'value' => 'mobile']]]]]
 		);
 
-		$result = $service->explore('open-tilburg', '2026-09-23', '2026-09-23', 'mobile', 'start', '', 1, []);
+		$result = $service->explore('open-tilburg', ['from' => '2026-09-23', 'to' => '2026-09-23', 'segment' => 'mobile', 'mode' => 'start', 'anchor' => '', 'steps' => 1, 'trail' => []]);
 
 		$this->assertSame(['/home' => 1], $this->step(result: $result, step: 0));
 		$this->assertSame(1, $result['sessionsRead']);
@@ -327,8 +327,8 @@ class TrafficPathServiceTest extends TestCase {
 	public function testTheSameReadIsAnsweredFromTheCache(): void {
 		$service = $this->service(days: ['2026-09-23' => $this->visit(day: '2026-09-23', id: 'a', paths: ['0', '/b'])]);
 
-		$first = $service->explore('open-tilburg', '2026-09-23', '2026-09-23', '', 'start', '', 1, []);
-		$second = $service->explore('open-tilburg', '2026-09-23', '2026-09-23', '', 'end', '', 1, []);
+		$first = $service->explore('open-tilburg', ['from' => '2026-09-23', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 1, 'trail' => []]);
+		$second = $service->explore('open-tilburg', ['from' => '2026-09-23', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'end', 'anchor' => '', 'steps' => 1, 'trail' => []]);
 
 		$this->assertCount(1, $this->asked, 'the events are read once');
 		$this->assertSame(['0' => 1], $this->step(result: $first, step: 0));
@@ -344,10 +344,10 @@ class TrafficPathServiceTest extends TestCase {
 	 */
 	public function testACorruptCacheEntryIsReadAgain(): void {
 		$service = $this->service(days: ['2026-09-23' => $this->visit(day: '2026-09-23', id: 'a', paths: ['/a', '/b'])]);
-		$service->explore('open-tilburg', '2026-09-23', '2026-09-23', '', 'start', '', 1, []);
+		$service->explore('open-tilburg', ['from' => '2026-09-23', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 1, 'trail' => []]);
 		$this->cached = array_map(static fn (): string => '{"folded":"broken"}', $this->cached);
 
-		$again = $service->explore('open-tilburg', '2026-09-23', '2026-09-23', '', 'start', '', 1, []);
+		$again = $service->explore('open-tilburg', ['from' => '2026-09-23', 'to' => '2026-09-23', 'segment' => '', 'mode' => 'start', 'anchor' => '', 'steps' => 1, 'trail' => []]);
 
 		$this->assertCount(2, $this->asked, 'the events are read twice');
 		$this->assertSame(['/a' => 1], $this->step(result: $again, step: 0));

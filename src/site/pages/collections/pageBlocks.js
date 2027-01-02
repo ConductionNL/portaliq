@@ -370,7 +370,9 @@ function tableOf(spot, found) {
 export function cardActionOf(found) {
 	const card = found?.collection?.detailAction
 	const rowActions = found?.rowActions || []
-	const action = isCardDeclaration(card) ? endpointActionNamed(rowActions, card.action) : null
+	const action = isCardDeclaration(card)
+		? endpointActionNamed(rowActions, card.action)
+		: null
 	if (!action) {
 		return null
 	}
@@ -394,11 +396,17 @@ export function cardActionOf(found) {
  * @spec openspec/changes/contract-sign-action/specs/portal-contribution-contract/spec.md#requirement-a-records-action-card-may-offer-a-second-action-req-csa-003
  */
 function secondaryOf(declared, rowActions) {
-	if (!declared || typeof declared.action !== 'string' || typeof declared.button !== 'string') {
+	if (
+		!declared
+		|| typeof declared.action !== 'string'
+		|| typeof declared.button !== 'string'
+	) {
 		return null
 	}
 	const action = endpointActionNamed(rowActions, declared.action)
-	return action ? { action, label: stringOrEmpty(declared.label), button: declared.button } : null
+	return action
+		? { action, label: stringOrEmpty(declared.label), button: declared.button }
+		: null
 }
 
 /**

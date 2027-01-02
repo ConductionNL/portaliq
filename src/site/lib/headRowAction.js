@@ -18,10 +18,19 @@ import { firstRowFor } from '../components/mijn/blockNotes.js'
  */
 export function headRowActionTarget(page, button) {
 	const name = rowActionName(button)
-	const targets = name === ''
-		? []
-		: tableItems(page?.parts).map((item) =>
-			targetIn(item, { name, matchingRow: () => firstRowFor({ fromRow: button.fromRow }, page.rowsOf(item)) }))
+	const targets =
+		name === ''
+			? []
+			: tableItems(page?.parts).map((item) =>
+					targetIn(item, {
+						name,
+						matchingRow: () =>
+							firstRowFor(
+								{ fromRow: button.fromRow },
+								page.rowsOf(item),
+							),
+					}),
+				)
 	return targets.find(Boolean) || null
 }
 
@@ -55,7 +64,9 @@ function tableItems(parts) {
  * @return {{item: object, action: object, row: object}|null} The target.
  */
 function targetIn(item, wanted) {
-	const action = (item.tableActions || []).find((one) => String(one?.id || '') === wanted.name)
+	const action = (item.tableActions || []).find(
+		(one) => String(one?.id || '') === wanted.name,
+	)
 	const row = action ? wanted.matchingRow() : null
 	return row ? { item, action, row } : null
 }

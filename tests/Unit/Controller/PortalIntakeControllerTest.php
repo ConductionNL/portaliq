@@ -940,11 +940,8 @@ class PortalIntakeControllerTest extends TestCase {
 			$mailer->method('addressIn')->willReturn('sanne@example.nl');
 			$mailer->expects($this->once())->method('send')->with(
 				'sanne@example.nl',
-				$this->anything(),
-				'2026-0042',
-				$this->anything(),
-				$this->anything(),
-				['identifier' => '2026-0042', 'receivedAt' => '2026-10-11T09:00:00+00:00', 'termStartsAt' => '2026-10-13T09:00:00+02:00', 'deadline' => '2026-11-24']
+				$this->callback(static fn (array $submission): bool => $submission['reference'] === '2026-0042'
+					&& $submission['moments'] === ['identifier' => '2026-0042', 'receivedAt' => '2026-10-11T09:00:00+00:00', 'termStartsAt' => '2026-10-13T09:00:00+02:00', 'deadline' => '2026-11-24'])
 			)->willReturn($sent);
 			$controller = $this->controller(render: $render, mailer: $mailer);
 

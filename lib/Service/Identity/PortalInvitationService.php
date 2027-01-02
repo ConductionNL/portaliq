@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\Portaliq\Kernel\Contracts\PortalInvitationServiceInterface;
@@ -377,13 +378,13 @@ class PortalInvitationService implements PortalInvitationServiceInterface {
 	 * @return array{subjectRef: string, isNew: bool, status: string}|null
 	 */
 	private function provisionFor(array $row): array|null {
-		return $this->accounts->provision(
+		return $this->accounts->provision(run: new AccountProvisionRun(
 			audience: (string)($row['audience'] ?? 'client'),
 			organisation: (string)($row['organisation'] ?? ''),
 			email: (string)($row['email'] ?? ''),
 			verifiedEmail: true,
 			provisionedBy: (string)($row['invitedBy'] ?? '')
-		);
+		));
 	}//end provisionFor()
 
 	/**

@@ -50,7 +50,9 @@ function withTabCountRows(words, head) {
  */
 function tabLabel(one, lang) {
 	const labels = isObject(one.labels) ? one.labels : {}
-	return String(labels[lang] || labels[lang.split('-')[0]] || one.label || '').trim()
+	return String(
+		labels[lang] || labels[lang.split('-')[0]] || one.label || '',
+	).trim()
 }
 
 /**
@@ -615,7 +617,9 @@ export function headTabs(tabs, locale, entry) {
 			const tab = {
 				route,
 				label: tabLabel(one, lang),
-				current: (route !== '' && route === here) || isCurrentOn(one.currentOn, entry),
+				current:
+					(route !== '' && route === here)
+					|| isCurrentOn(one.currentOn, entry),
 			}
 			return withTabCount(tab, one.count)
 		})

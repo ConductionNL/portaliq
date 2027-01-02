@@ -44,7 +44,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
-use OCA\Portaliq\Auth\PortalAuthConfig;
+use OCA\Portaliq\Auth\PortalModeOffer;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\NextcloudRegistrationDoorInterface;
 use OCA\Portaliq\Service\PublishedPortals;
@@ -350,7 +350,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
 	 */
 	private function namedGroup(array $portal, string $key): string {
-		if (PortalAuthConfig::fromPortal(portal: $portal)->offers(mode: self::MODE) === false) {
+		if (PortalModeOffer::offers(portal: $portal, mode: self::MODE) === false) {
 			return '';
 		}
 

@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Tasks;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Kernel\Contracts\PartnerAskServiceInterface;
 use OCA\Portaliq\Service\PortalAccountService;
 use OCA\Portaliq\Service\PortalTaskGateway;
@@ -273,7 +274,7 @@ class PartnerAskService implements PartnerAskServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function provision(array $contact, array $handler): ?array {
-		return $this->accounts->provision(
+		return $this->accounts->provision(run: new AccountProvisionRun(
 			audience: self::AUDIENCE,
 			organisation: (string)($handler['organisation'] ?? ''),
 			identityType: $this->identityTypeOf(kvk: $contact['kvk']),
@@ -284,7 +285,7 @@ class PartnerAskService implements PartnerAskServiceInterface {
 			verifiedEmail: false,
 			provisionedBy: (string)($handler['uid'] ?? $handler['subjectRef'] ?? ''),
 			displayName: $contact['name']
-		);
+		));
 	}//end provision()
 
 	/**

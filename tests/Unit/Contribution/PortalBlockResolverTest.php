@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Contribution;
 
+use OCA\Portaliq\Contribution\BlockResolveRun;
 use OCA\Portaliq\Contribution\PortalBlockResolver;
 use OCA\Portaliq\Contribution\PortalManifestNormaliser;
 use PHPUnit\Framework\TestCase;
@@ -496,7 +497,7 @@ class PortalBlockResolverTest extends TestCase {
 	 */
 	public function testATextBlockMayBeATemplate(): void {
 		// The page helper leaves text blocks out, so this asks the resolver itself.
-		$resolve = static fn (array $block): array => (new PortalBlockResolver())->normaliseBlocks(blocks: [$block], collectionIds: [], actionIds: []);
+		$resolve = static fn (array $block): array => (new PortalBlockResolver())->normaliseBlocks(blocks: [$block], run: new BlockResolveRun(collectionIds: [], actionIds: [], collections: [], pageIds: []));
 
 		$this->assertSame(
 			[['type' => 'richText', 'template' => 'U heeft toegang tot {expiresAt}.', 'whenEmpty' => ['expiresAt' => 'U heeft toegang zonder einddatum.']]],

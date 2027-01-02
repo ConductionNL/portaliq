@@ -628,7 +628,9 @@ function nextcloudExtras(mode, site) {
 	return {
 		// Nextcloud's own reset, reached from the account route's card
 		// (password-reset-from-the-sign-in-page REQ-PWR-001).
-		...(site?.lostPasswordUrl ? { lostPasswordUrl: String(site.lostPasswordUrl) } : {}),
+		...(site?.lostPasswordUrl
+			? { lostPasswordUrl: String(site.lostPasswordUrl) }
+			: {}),
 		// Nextcloud's own registration form, served by the site config only
 		// when the portal names a resident group the registration app fills
 		// (nextcloud-account-registration REQ-NCL-005). Also on a demo: the

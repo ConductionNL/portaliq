@@ -82,6 +82,34 @@ class SessionControllerTest extends TestCase {
 
 	}//end testIndexCarriesWhenTheSessionEndsForASignedInResident()
 
+	/**
+	 * The signed-in answer is built from three parts (identity, profile, session
+	 * times); joined with array union, the keys must keep their order and none
+	 * may be dropped.
+	 */
+	public function testIndexAnswersEverySignedInKeyInItsOrder(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT + ['branch' => 'b-7', 'branchRestricted' => true]);
+		$session->method('sessionTimes')->willReturn(['expiresAt' => 1000900, 'hardExpiresAt' => 1028800, 'idleTimeout' => 900]);
+
+		$data = $this->controller(session: $session)->index()->getData();
+
+		$this->assertSame(
+			[
+				'authenticated', 'subjectRef', 'displayName', 'audience', 'organisation', 'trust',
+				'branch', 'branchRestricted',
+				'contactPrompt', 'email', 'organisationName', 'organisationFacts',
+				'previousLoginAt', 'salutation', 'salutations',
+				'expiresAt', 'hardExpiresAt', 'idleTimeout',
+			],
+			array_keys($data)
+		);
+		$this->assertSame('b-7', $data['branch']);
+		$this->assertTrue($data['branchRestricted']);
+		$this->assertSame('', $data['email']);
+
+	}//end testIndexAnswersEverySignedInKeyInItsOrder()
+
 	public function testIndexReturns401ForAnInvalidBearer(): void {
 		$session = $this->createMock(PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(null);
@@ -1193,7 +1221,7 @@ class SessionControllerTest extends TestCase {
 		// subjectRefOverride MUST be null (the claim mapper said "derive") —
 		// never a value that could have come from a request parameter.
 		$accounts->expects($this->once())->method('findOrCreate')
-			->with('eherkenning', 'kvk-1', 'gemeente-x', 'supplier', null)
+			->with(['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], ['audience' => 'supplier', 'subjectRefOverride' => null, 'verifiedEmail' => ''])
 			->willReturn(['subjectRef' => 'server-derived-subject', 'isNew' => true]);
 
 		$session = $this->createMock(PortalSessionService::class);
@@ -1354,7 +1382,7 @@ class SessionControllerTest extends TestCase {
 
 		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->expects($this->once())->method('findOrCreate')
-			->with('eherkenning', 'kvk-1', 'gemeente-x', 'supplier', null, 'a@example.org')
+			->with(['identityType' => 'eherkenning', 'identityRef' => 'kvk-1', 'organisation' => 'gemeente-x'], ['audience' => 'supplier', 'subjectRefOverride' => null, 'verifiedEmail' => 'a@example.org'])
 			->willReturn(['subjectRef' => 'sub-9', 'isNew' => false]);
 
 		$session = $this->createMock(PortalSessionService::class);

@@ -36,7 +36,7 @@ class SiteOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPortalWithoutASlugHasNoOrganisation(): void {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->expects($this->never())->method(constraint: 'resolve');
 
 		$this->assertNull(actual: (new SiteOrganisation(organisations: $organisations))->forPortal(portal: ['organisation' => '']));
@@ -49,7 +49,7 @@ class SiteOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testASlugThatNamesNoOrganisationGivesNull(): void {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->method('resolve')->willReturn(['organisationId' => '']);
 
 		$this->assertNull(actual: (new SiteOrganisation(organisations: $organisations))->forPortal(portal: ['organisation' => 'gone']));
@@ -61,7 +61,7 @@ class SiteOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheResolvedOrganisationIsReturnedByIdAndName(): void {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->expects($this->once())->method(constraint: 'resolve')->with('tilburg')
 			->willReturn(['organisationId' => 'org-1', 'organisationName' => 'Tilburg']);
 
@@ -77,7 +77,7 @@ class SiteOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOrganisationWithoutANameHasAnEmptyName(): void {
-		$organisations = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$organisations = $this->createMock(PortalOrganisationConfigService::class);
 		$organisations->method('resolve')->willReturn(['organisationId' => 'org-2']);
 
 		$this->assertSame(

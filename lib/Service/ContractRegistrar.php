@@ -121,6 +121,7 @@ use OCA\Portaliq\Kernel\Contracts\OnBehalfFillingInterface;
 use OCA\Portaliq\Kernel\Contracts\OrganisationLoginConfigInterface;
 use OCA\Portaliq\Kernel\Contracts\OrganisationTypeOptionsInterface;
 use OCA\Portaliq\Kernel\Contracts\OwnSessionsInterface;
+use OCA\Portaliq\Kernel\Contracts\PageEditAccessInterface;
 use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PageHistoryInterface;
 use OCA\Portaliq\Kernel\Contracts\PartnerAskServiceInterface;
@@ -717,6 +718,7 @@ final class ContractRegistrar {
 		$context->registerServiceAlias(OidcStateStoreServiceInterface::class, OidcStateStoreService::class);
 		$context->registerServiceAlias(OrganisationLoginConfigInterface::class, OrganisationLoginConfig::class);
 		$context->registerServiceAlias(PageEditorServiceInterface::class, PageEditorService::class);
+		$context->registerServiceAlias(PageEditAccessInterface::class, PageEditorService::class);
 		$context->registerServiceAlias(PageHistoryInterface::class, PageHistory::class);
 		$context->registerServiceAlias(PartnerAskServiceInterface::class, PartnerAskService::class);
 		$context->registerServiceAlias(PendingPushServiceInterface::class, PendingPushService::class);

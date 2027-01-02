@@ -25,12 +25,8 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Intake;
 
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Service\Mail\MailTemplateRenderer;
 use OCP\IL10N;
-use OCP\L10N\IFactory;
 use OCP\Mail\IEMailTemplate;
-use OCP\Mail\IMailer;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -38,22 +34,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
-class FormEmailCodeMailer {
-	/**
-	 * Constructor.
-	 *
-	 * @param IMailer $mailer Sends the mail.
-	 * @param IFactory $l10nFactory Gives the portal's language.
-	 * @param LoggerInterface $logger Logs a mail that was not sent.
-	 * @param MailTemplateRenderer|null $renderer Swaps in a portal's own text.
-	 */
-	public function __construct(
-		private readonly IMailer $mailer,
-		private readonly IFactory $l10nFactory,
-		private readonly LoggerInterface $logger,
-		private readonly ?MailTemplateRenderer $renderer=null,
-	) {
-	}//end __construct()
+class FormEmailCodeMailer extends FormMailer {
 
 	/**
 	 * Send the code.
@@ -69,7 +50,7 @@ class FormEmailCodeMailer {
 	public function send(string $email, string $code, array $site): bool {
 		try {
 			$l10n     = $this->l10nFor(site: $site);
-			$template = $this->template(l10n: $l10n, text: $this->text(l10n: $l10n, code: $code, site: $site));
+			$template = $this->template(l10n: $l10n, text: $this->text(l10n: $l10n, ask: ['code' => $code, 'site' => $site]));
 
 			$message = $this->mailer->createMessage();
 			$message->setTo([$email]);
@@ -88,29 +69,34 @@ class FormEmailCodeMailer {
 	 * The mail's subject and body: the portal's own wording when it has one,
 	 * else the default.
 	 *
-	 * @param IL10N                $l10n The words in the portal's language.
-	 * @param string               $code The code.
-	 * @param array<string, mixed> $site The portal.
+	 * @param IL10N                                          $l10n The words in the portal's language.
+	 * @param array{code: string, site: array<string, mixed>} $ask  The code and the portal.
 	 *
 	 * @return array{subject: string, body: string}
 	 */
-	private function text(IL10N $l10n, string $code, array $site): array {
-		$text = [
+	private function text(IL10N $l10n, array $ask): array {
+		return $this->portalText(
+			site: $ask['site'],
+			key: 'form-email-code',
+			values: ['portal' => trim((string)($ask['site']['title'] ?? '')), 'code' => $ask['code']],
+			default: $this->defaultText(l10n: $l10n, code: $ask['code'])
+		);
+	}//end text()
+
+	/**
+	 * The default subject and body.
+	 *
+	 * @param IL10N  $l10n The words in the portal's language.
+	 * @param string $code The code.
+	 *
+	 * @return array{subject: string, body: string}
+	 */
+	private function defaultText(IL10N $l10n, string $code): array {
+		return [
 			'subject' => $l10n->t('Your code to check your e-mail address'),
 			'body'    => $l10n->t('Your code is %1$s. It works for 15 minutes.', [$code]),
 		];
-		if ($this->renderer === null) {
-			return $text;
-		}
-
-		return $this->renderer->render(
-			portal: trim((string)($site['slug'] ?? '')),
-			key: 'form-email-code',
-			values: ['portal' => trim((string)($site['title'] ?? '')), 'code' => $code],
-			subject: $text['subject'],
-			body: $text['body']
-		);
-	}//end text()
+	}//end defaultText()
 
 	/**
 	 * The mail template around the subject and body.
@@ -132,14 +118,4 @@ class FormEmailCodeMailer {
 		return $mail;
 	}//end template()
 
-	/**
-	 * The portal's language.
-	 *
-	 * @param array<string, mixed> $site The portal.
-	 *
-	 * @return IL10N
-	 */
-	private function l10nFor(array $site): IL10N {
-		return (new FormSiteLanguage(l10nFactory: $this->l10nFactory))->l10n(site: $site);
-	}//end l10nFor()
 }//end class

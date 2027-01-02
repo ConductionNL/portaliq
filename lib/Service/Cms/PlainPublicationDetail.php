@@ -90,22 +90,22 @@ class PlainPublicationDetail {
 			return $block + $this->unavailable();
 		}
 
-		return $block + $this->found(read: $read, props: $props, locale: $locale);
+		return $block + $this->found(read: $read, view: ['props' => $props, 'locale' => $locale]);
 	}//end build()
 
 	/**
 	 * The block of a publication that was read: title, summary, facts and
 	 * documents.
 	 *
-	 * @param array<string, mixed> $read   The reader's answer, `state` `ok`.
-	 * @param array<string, mixed> $props  The widget's props.
-	 * @param string               $locale The document language.
+	 * @param array<string, mixed>                              $read The reader's answer, `state` `ok`.
+	 * @param array{props: array<string, mixed>, locale: string} $view The widget's props and the document language.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function found(array $read, array $props, string $locale): array {
+	private function found(array $read, array $view): array {
 		$publication = (array)($read['publication'] ?? []);
-		$themesEndpoint = $this->string(value: $props['themesEndpoint'] ?? null, fallback: self::DEFAULT_THEMES_ENDPOINT);
+		$locale = $view['locale'];
+		$themesEndpoint = $this->string(value: $view['props']['themesEndpoint'] ?? null, fallback: self::DEFAULT_THEMES_ENDPOINT);
 
 		return [
 			'state' => 'ok',

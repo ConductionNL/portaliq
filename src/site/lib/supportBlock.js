@@ -51,8 +51,15 @@ function outageOf(line) {
  * @spec openspec/changes/commonground-tickets-english/specs/portal-contribution-contract/spec.md
  */
 export function supportInLanguage(support, locale) {
-	const words = objectOr(objectOr(objectOr(support).translations)[String(locale).slice(0, 2).toLowerCase()])
-	const outage = { ...objectOr(objectOr(support).outage), ...objectOr(words.outage) }
+	const words = objectOr(
+		objectOr(objectOr(support).translations)[
+			String(locale).slice(0, 2).toLowerCase()
+		],
+	)
+	const outage = {
+		...objectOr(objectOr(support).outage),
+		...objectOr(words.outage),
+	}
 	return { ...objectOr(support), ...words, outage }
 }
 

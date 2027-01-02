@@ -57,11 +57,13 @@ class PortalIntakeConfirmationTest extends TestCase {
 		$mailer->expects($this->once())->method('addressIn')->with(self::RENDER['fields'], self::ANSWERS)->willReturn('a@example.org');
 		$mailer->expects($this->once())->method('send')->with(
 			'a@example.org',
-			['slug' => 'mijn'],
-			'M-2026-1',
-			'Melding openbare ruimte',
-			[['label' => 'E-mail', 'value' => 'a@example.org'], ['label' => 'Wat', 'value' => 'Losse stoeptegel']],
-			['submitted' => '2026-11-14']
+			[
+				'site' => ['slug' => 'mijn'],
+				'reference' => 'M-2026-1',
+				'formName' => 'Melding openbare ruimte',
+				'summary' => [['label' => 'E-mail', 'value' => 'a@example.org'], ['label' => 'Wat', 'value' => 'Losse stoeptegel']],
+				'moments' => ['submitted' => '2026-11-14'],
+			]
 		)->willReturn(true);
 		$sent = (new PortalIntakeConfirmation(confirmationMail: $mailer))->send(
 			site: ['slug' => 'mijn'],

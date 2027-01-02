@@ -67,7 +67,7 @@ export default {
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its address.
-		* @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+		 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 		 */
 		hrefOf(route) {
 			return siteHref(route)
@@ -76,7 +76,7 @@ export default {
 		/**
 		 * @param {string} route The route picked.
 		 * @return {void}
-		* @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+		 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 		 */
 		pick(route) {
 			this.open = false
@@ -85,7 +85,7 @@ export default {
 
 		/**
 		 * @return {void}
-		* @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
+		 * @spec openspec/changes/ticket-page-matches-board/specs/portal-contribution-contract/spec.md
 		 */
 		close() {
 			this.open = false

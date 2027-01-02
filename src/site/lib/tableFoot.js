@@ -84,10 +84,10 @@ export function footMonths(foot, { all, locale }) {
 	return cents.size === 0
 		? null
 		: {
-			label: foot.monthsLabel.split('{year}').join(year),
-			year,
-			months: monthsOf(cents, { year, locale }),
-		}
+				label: foot.monthsLabel.split('{year}').join(year),
+				year,
+				months: monthsOf(cents, { year, locale }),
+			}
 }
 
 /**
@@ -121,7 +121,10 @@ function centsPerMonth(foot, { rows, year }) {
 		const value = row?.[foot.sumField]
 		if (match !== null && match[1] === year && addable(value)) {
 			const month = Number(match[2])
-			cents.set(month, (cents.get(month) ?? 0) + Math.round(Number(value) * 100))
+			cents.set(
+				month,
+				(cents.get(month) ?? 0) + Math.round(Number(value) * 100),
+			)
 		}
 	})
 	return cents
@@ -161,7 +164,10 @@ function monthsOf(cents, { year, locale }) {
  */
 function monthName(date, locale) {
 	try {
-		return new Intl.DateTimeFormat(locale || 'nl', { month: 'long', timeZone: 'UTC' }).format(date)
+		return new Intl.DateTimeFormat(locale || 'nl', {
+			month: 'long',
+			timeZone: 'UTC',
+		}).format(date)
 	} catch {
 		return String(date.getUTCMonth() + 1)
 	}

@@ -68,13 +68,13 @@ class IntakeDeliveryTest extends TestCase {
 	public function testTheResidentGetsTheReferenceAndTheMailAddress(): void {
 		$answer   = ['ok' => true, 'status' => 201, 'answer' => ['reference' => 'Z-1', 'id' => 'abc', 'receivedAt' => '2026-12-23', 'confirmation' => ['moments' => ['x']]]];
 		$response = $this->delivery($answer)->deliver(
-			binding: [],
-			render: ['settings' => ['confirmationText' => 'Thanks']],
-			prepared: $this->prepared(),
-			subject: ['subjectRef' => 'sub-1'],
-			site: ['slug' => 'zuid'],
-			extra: ['filledBy' => 'clerk'],
-			request: ['origin' => 'https://o.test', 'idempotencyKey' => 'k1']
+			form: ['binding' => [], 'render' => ['settings' => ['confirmationText' => 'Thanks']], 'site' => ['slug' => 'zuid']],
+			sent: [
+				'prepared' => $this->prepared(),
+				'subject' => ['subjectRef' => 'sub-1'],
+				'desk' => ['filledBy' => 'clerk'],
+				'request' => ['origin' => 'https://o.test', 'idempotencyKey' => 'k1'],
+			]
 		);
 		$data = $response->getData();
 
@@ -89,7 +89,7 @@ class IntakeDeliveryTest extends TestCase {
 
 	public function testTheDestinationHearsWhatTheServerKnows(): void {
 		$answer = ['ok' => true, 'status' => 201, 'answer' => ['reference' => 'Z-1']];
-		$this->delivery($answer)->deliver([], [], $this->prepared(), ['subjectRef' => 'sub-1'], ['slug' => 'zuid'], ['filledBy' => 'clerk'], ['origin' => 'https://o.test', 'idempotencyKey' => 'k1']);
+		$this->delivery($answer)->deliver(['binding' => [], 'render' => [], 'site' => ['slug' => 'zuid']], ['prepared' => $this->prepared(), 'subject' => ['subjectRef' => 'sub-1'], 'desk' => ['filledBy' => 'clerk'], 'request' => ['origin' => 'https://o.test', 'idempotencyKey' => 'k1']]);
 
 		$this->assertSame('sub-1', $this->received['subjectRef']);
 		$this->assertSame('k1', $this->received['key']);
@@ -101,7 +101,7 @@ class IntakeDeliveryTest extends TestCase {
 
 	public function testTheDestinationsRefusalIsPassedOn(): void {
 		$answer   = ['ok' => false, 'status' => 422, 'errors' => ['name' => 'required']];
-		$response = $this->delivery($answer)->deliver([], [], $this->prepared(), null, []);
+		$response = $this->delivery($answer)->deliver(['binding' => [], 'render' => [], 'site' => []], ['prepared' => $this->prepared(), 'subject' => null]);
 
 		$this->assertSame(422, $response->getStatus());
 		$this->assertSame('refused_by_destination', $response->getData()['error']);
@@ -109,14 +109,14 @@ class IntakeDeliveryTest extends TestCase {
 	}//end testTheDestinationsRefusalIsPassedOn()
 
 	public function testWithoutAnIntakeTheResidentIsToldToTryAgain(): void {
-		$response = $this->delivery(null)->deliver([], [], $this->prepared(), null, []);
+		$response = $this->delivery(null)->deliver(['binding' => [], 'render' => [], 'site' => []], ['prepared' => $this->prepared(), 'subject' => null]);
 
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame('try_again_later', $response->getData()['error']);
 	}//end testWithoutAnIntakeTheResidentIsToldToTryAgain()
 
 	public function testARequiredCosignerWithoutACosignStepRefusesTheSubmission(): void {
-		$response = $this->delivery(['ok' => true, 'status' => 201, 'answer' => []])->deliver(['cosign' => ['required' => true]], [], $this->prepared(), null, []);
+		$response = $this->delivery(['ok' => true, 'status' => 201, 'answer' => []])->deliver(['binding' => ['cosign' => ['required' => true]], 'render' => [], 'site' => []], ['prepared' => $this->prepared(), 'subject' => null]);
 
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame('cosign_unavailable', $response->getData()['error']);
@@ -126,7 +126,7 @@ class IntakeDeliveryTest extends TestCase {
 		$cosign = $this->createMock(CaseCosign::class);
 		$cosign->method('prepare')->willReturn(['errors' => ['cosigner' => 'missing']]);
 
-		$response = $this->delivery(['ok' => true, 'status' => 201, 'answer' => []], $cosign)->deliver(['cosign' => ['required' => true]], [], $this->prepared(), null, []);
+		$response = $this->delivery(['ok' => true, 'status' => 201, 'answer' => []], $cosign)->deliver(['binding' => ['cosign' => ['required' => true]], 'render' => [], 'site' => []], ['prepared' => $this->prepared(), 'subject' => null]);
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['cosigner' => 'missing'], $response->getData()['errors']);
@@ -138,7 +138,7 @@ class IntakeDeliveryTest extends TestCase {
 		$cosign->method('prepare')->willReturn(['server' => ['cosigner' => 'ben@example.test']]);
 		$cosign->method('invited')->willReturn([['a' => 1], ['cosignInvited' => true]]);
 
-		$response = $this->delivery(['ok' => true, 'status' => 201, 'answer' => ['reference' => 'R-9']], $cosign)->deliver(['cosign' => ['required' => true]], [], $this->prepared(), null, []);
+		$response = $this->delivery(['ok' => true, 'status' => 201, 'answer' => ['reference' => 'R-9']], $cosign)->deliver(['binding' => ['cosign' => ['required' => true]], 'render' => [], 'site' => []], ['prepared' => $this->prepared(), 'subject' => null]);
 
 		$this->assertSame('ben@example.test', $this->received['server']['cosigner']);
 		$this->assertSame('R-9', $response->getData()['reference']);

@@ -41,7 +41,6 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Auth\PortalAuthConfig;
 use OCA\Portaliq\Kernel\AppIdentity;
-use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingInterface;
 use OCA\Portaliq\Kernel\Contracts\NextcloudRegistrationDoorInterface;
 use OCA\Portaliq\Kernel\Contracts\OidcClaimMapperServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\OidcClientServiceInterface;
@@ -208,7 +207,6 @@ class SessionController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function index(): JSONResponse {
-		$facts         = new SessionAccountFacts();
 		$authorization = $this->request->getHeader('Authorization');
 
 		// ABSENCE IS NOT A FAILURE. Every anonymous visitor to a public portal
@@ -232,34 +230,70 @@ class SessionController extends Controller {
 			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
 		}
 
+		return new JSONResponse($this->signedIn(subject: $subject));
+	}//end index()
+
+	/**
+	 * The answer for a session that resolved: who the person is, what the header shows, and the session times.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 *
+	 * @return array<string, mixed> The answer body.
+	 */
+	private function signedIn(array $subject): array {
+		$facts   = new SessionAccountFacts();
 		$account = $this->accounts->findBySubjectRef(subjectRef: (string)$subject['subjectRef']);
 
-		return new JSONResponse(
-			[
-				'authenticated' => true,
-				'subjectRef' => $subject['subjectRef'],
-				// Change site-header-names-the-person: the header greets the person by name, never by reference.
-				'displayName' => $facts->displayName(account: $account, subjectRef: (string)$subject['subjectRef']),
-				'audience' => $subject['audience'],
-				'organisation' => $subject['organisation'],
-				'trust' => $subject['trust'],
-				// Change signin-eherkenning-branch: the header shows the branch in effect.
-				...$facts->branch(subject: $subject),
-				// Change identity-profile-page T06: ask for an e-mail address when none is in use.
-				'contactPrompt' => $this->contactAddressValues->needsContactPrompt(account: $account),
-				// Change mijn-conduction-one-phone-menu: the person's own address under their name in the phone menu (board conduction/PtChromePhone).
-				'email' => trim((string)($account['email'] ?? '')),
-				// Change the-account-names-the-audience-and-the-company: the company the person acts for.
-				'organisationName' => $facts->organisationName(account: $account),
-				// Change greeting-line-names-the-account: what the company's claims say, for a line the portal words.
-				'organisationFacts' => $facts->organisationFacts(account: $account),
-				// Board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...' and 'Welkom, mevrouw Van Dam'.
-				'previousLoginAt' => $facts->previousLogin(account: $account),
-				'salutation' => $facts->salutation(value: ($account['salutation'] ?? null)),
-				'salutations' => $facts->salutations(account: $account),
-			] + $this->session->sessionTimes(subject: $subject)
-		);
-	}//end index()
+		return $this->identityOf(facts: $facts, subject: $subject, account: $account) + $this->profileOf(facts: $facts, account: $account) + $this->session->sessionTimes(subject: $subject);
+	}//end signedIn()
+
+	/**
+	 * Who the person is: the reference, the name the header greets them by, the audience, the organisation, the trust and the branch.
+	 *
+	 * @param SessionAccountFacts       $facts   The account facts reader.
+	 * @param array<string, mixed>      $subject The resolved subject.
+	 * @param array<string, mixed>|null $account The portal account, or null.
+	 *
+	 * @return array<string, mixed> The identity part of the answer.
+	 */
+	private function identityOf(SessionAccountFacts $facts, array $subject, ?array $account): array {
+		return [
+			'authenticated' => true,
+			'subjectRef' => $subject['subjectRef'],
+			// Change site-header-names-the-person: the header greets the person by name, never by reference.
+			'displayName' => $facts->displayName(account: $account, subjectRef: (string)$subject['subjectRef']),
+			'audience' => $subject['audience'],
+			'organisation' => $subject['organisation'],
+			'trust' => $subject['trust'],
+			// Change signin-eherkenning-branch: the header shows the branch in effect.
+			...$facts->branch(subject: $subject),
+		];
+	}//end identityOf()
+
+	/**
+	 * What the account says about the person: the contact prompt, the address, the company, the last login and the salutation.
+	 *
+	 * @param SessionAccountFacts       $facts   The account facts reader.
+	 * @param array<string, mixed>|null $account The portal account, or null.
+	 *
+	 * @return array<string, mixed> The profile part of the answer.
+	 */
+	private function profileOf(SessionAccountFacts $facts, ?array $account): array {
+		return [
+			// Change identity-profile-page T06: ask for an e-mail address when none is in use.
+			'contactPrompt' => $this->contactAddressValues->needsContactPrompt(account: $account),
+			// Change mijn-conduction-one-phone-menu: the person's own address under their name in the phone menu (board conduction/PtChromePhone).
+			'email' => trim((string)($account['email'] ?? '')),
+			// Change the-account-names-the-audience-and-the-company: the company the person acts for.
+			'organisationName' => $facts->organisationName(account: $account),
+			// Change greeting-line-names-the-account: what the company's claims say, for a line the portal words.
+			'organisationFacts' => $facts->organisationFacts(account: $account),
+			// Board rijkshuisstijl/PtOverview: 'Laatst ingelogd op ...' and 'Welkom, mevrouw Van Dam'.
+			'previousLoginAt' => $facts->previousLogin(account: $account),
+			'salutation' => $facts->salutation(value: ($account['salutation'] ?? null)),
+			'salutations' => $facts->salutations(account: $account),
+		];
+	}//end profileOf()
 
 	/**
 	 * Mint a dev session (no real IdP). Gated — 404 unless dev-login is enabled.
@@ -682,12 +716,12 @@ class SessionController extends Controller {
 	 */
 	private function oidcLoginAccount(OidcLoginRun $run): ?array {
 		return $this->accounts->findOrCreate(
-			identityType: $run->mapped['identityType'],
-			identityRef: $run->mapped['identityRef'],
-			organisation: $run->pending['org'],
-			audience: $run->mapped['audience'],
-			subjectRefOverride: $run->mapped['subjectRef'],
-			verifiedEmail: $this->rules()->verifiedEmail(claims: $run->claims)
+			identity: ['identityType' => $run->mapped['identityType'], 'identityRef' => $run->mapped['identityRef'], 'organisation' => $run->pending['org']],
+			proposal: [
+				'audience' => $run->mapped['audience'],
+				'subjectRefOverride' => $run->mapped['subjectRef'],
+				'verifiedEmail' => $this->rules()->verifiedEmail(claims: $run->claims),
+			]
 		);
 	}//end oidcLoginAccount()
 

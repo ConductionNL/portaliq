@@ -73,6 +73,7 @@ test('load finds the create action of the named app and shows the form', async (
 		resolved: null,
 		api: { getContributions: async () => ({ contributions }) },
 		loadAttached: async () => {},
+		disableInstalled: async () => {},
 	})
 	const ready = vm([{ app: 'other', actions: [ACTION] }, { app: 'pipelinq', actions: [ACTION] }])
 	await screen.methods.load.call(ready)
@@ -255,7 +256,9 @@ test('both client portals order through pipelinq createRequest, filed under Sale
 			assert.ok(block, `${file} ${route} ${page.locale} has the form`)
 			assert.equal(block.props.app, 'pipelinq')
 			assert.equal(block.props.action, 'createRequest')
-			assert.deepEqual(block.props.preset, { category: 'Sales' })
+			// The request is filed under Sales as an 'aanvraag' (client-plan-order); the title preset is the page's own.
+			assert.equal(block.props.preset.category, 'Sales')
+			assert.equal(block.props.preset.requestType, 'aanvraag')
 			assert.equal(block.props.questionsRoute, '/mijn/pipelinq/organisationRequests')
 			const text = JSON.stringify(page)
 			assert.doesNotMatch(text, /€|\bEUR\b/, 'no price before the catalogue exists')

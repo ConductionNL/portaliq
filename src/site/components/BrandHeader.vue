@@ -617,7 +617,8 @@ export default {
 				search: (term) => this.$emit('search', term),
 				navigate: (target) => this.$emit('navigate', target),
 				signout: () => this.$emit('signout'),
-				chooseOrganisation: (organisation) => this.$emit('chooseOrganisation', organisation),
+				chooseOrganisation: (organisation) =>
+					this.$emit('chooseOrganisation', organisation),
 				toggleMenu: () => {
 					this.menuOpen = !this.menuOpen
 				},

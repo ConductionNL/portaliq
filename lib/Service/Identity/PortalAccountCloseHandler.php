@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Identity;
 
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
-use OCA\Portaliq\Kernel\StaffAction;
+use OCA\Portaliq\Kernel\ProvisionStaffAction;
 use OCA\Portaliq\Service\StaffClerk;
 use OCP\AppFramework\Http;
 
@@ -57,7 +57,7 @@ class PortalAccountCloseHandler {
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function refusal(): ?array {
-		$user = $this->clerk->holding(action: StaffAction::PROVISION);
+		$user = $this->clerk->holding(action: ProvisionStaffAction::PROVISION);
 		if (is_array($user) === true) {
 			return $user;
 		}
@@ -76,7 +76,7 @@ class PortalAccountCloseHandler {
 	 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-close-an-active-account-with-a-reason-req-isa-012
 	 */
 	public function close(string $subjectRef, string $reason): array {
-		$user = $this->clerk->holding(action: StaffAction::PROVISION);
+		$user = $this->clerk->holding(action: ProvisionStaffAction::PROVISION);
 		if (is_array($user) === true) {
 			return $user;
 		}

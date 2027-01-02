@@ -26,8 +26,8 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Contribution;
 
 /**
- * The references of one PortalBlockResolver::normaliseBlocks() call. Never
- * leaves that class.
+ * The references of one PortalBlockResolver::normaliseBlocks() call, and the
+ * position of the page they resolve for. Never leaves the Contribution namespace.
  *
  * @internal
  *
@@ -41,12 +41,15 @@ final class BlockResolveRun {
 	 * @param array<int, string>               $actionIds     The valid action ids.
 	 * @param array<int, array<string, mixed>> $collections   The sanitised collections.
 	 * @param array<int, string>               $pageIds       The contribution's page ids.
+	 * @param int                              $pageIndex     How many pages already survived (drives
+	 *                                                        the synthesised page id).
 	 */
 	public function __construct(
 		public readonly array $collectionIds,
 		public readonly array $actionIds,
 		public readonly array $collections,
 		public readonly array $pageIds,
+		public readonly int $pageIndex=0,
 	) {
 	}//end __construct()
 }//end class

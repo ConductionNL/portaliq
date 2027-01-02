@@ -120,7 +120,9 @@ function stepIn(raw, locale) {
 		return { ...head, review: true }
 	}
 	const fields = listOf(raw.fields).filter(isId)
-	return fields.length === 0 ? null : { ...head, ...noteOf(raw.note, locale), fields }
+	return fields.length === 0
+		? null
+		: { ...head, ...noteOf(raw.note, locale), fields }
 }
 
 /**
@@ -151,7 +153,10 @@ function noteOf(raw, locale) {
 function noteWordsIn(raw, locale) {
 	const own = langWords(isObj(raw.translations) ? raw.translations : {}, locale)
 	const words = isObj(own) ? { ...raw, ...own } : raw
-	const items = listOf(words.items).filter(filled).map((item) => item.trim()).slice(0, MAX_NOTE_ITEMS)
+	const items = listOf(words.items)
+		.filter(filled)
+		.map((item) => item.trim())
+		.slice(0, MAX_NOTE_ITEMS)
 	const note = { title: trimmed(words.title), text: trimmed(words.text) }
 	return items.length > 0 ? { ...note, items } : note
 }

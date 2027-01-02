@@ -36,6 +36,7 @@ use OCA\Portaliq\Kernel\Contracts\EmailLinkAddressInterface;
 use OCA\Portaliq\Kernel\Contracts\EmailLinkEligibilityInterface;
 use OCA\Portaliq\Kernel\Contracts\EmailLinkLimitsInterface;
 use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingInterface;
+use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingKeys;
 use OCA\Portaliq\Kernel\Contracts\EmailLinkTokensInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalIdentityMailerInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
@@ -291,7 +292,7 @@ class EmailLinkController extends Controller {
 			organisation: $organisation,
 			trust: 'low',
 			roles: [$audience . ':read'],
-			provider: EmailLinkSettingInterface::MODE,
+			provider: EmailLinkSettingKeys::MODE,
 			portal: $portal
 		);
 	}//end sessionFor()

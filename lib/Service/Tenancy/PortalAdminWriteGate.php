@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Tenancy;
 
-use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\PageEditAccessInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminWriteGateInterface;
 use OCP\IL10N;
 use OCP\IUserSession;
@@ -49,13 +49,13 @@ class PortalAdminWriteGate implements PortalAdminWriteGateInterface {
 	 *
 	 * @param IUserSession               $userSession The signed-in user.
 	 * @param PortalAdminScope           $scope       Who may administer which portal.
-	 * @param PageEditorServiceInterface $pageEditor  The instance-wide editor groups.
+	 * @param PageEditAccessInterface $pageEditor  The instance-wide editor groups.
 	 * @param IL10N                      $l10n        Words the refusal.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly PortalAdminScope $scope,
-		private readonly PageEditorServiceInterface $pageEditor,
+		private readonly PageEditAccessInterface $pageEditor,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
