@@ -154,11 +154,13 @@ class PortalPlansController extends Controller implements PortalProtected {
 
 		$result = $this->plans->start(
 			subject: $subject,
-			portal: $this->portalSlug(),
-			templateId: $templateId,
-			title: $title,
-			contactIds: array_values($contactIds),
-			today: $this->today()
+			request: [
+				'portal' => $this->portalSlug(),
+				'templateId' => $templateId,
+				'title' => $title,
+				'contactIds' => array_values($contactIds),
+				'today' => $this->today(),
+			]
 		);
 		return $this->created(result: $result);
 	}//end start()

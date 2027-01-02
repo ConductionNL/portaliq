@@ -206,17 +206,17 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 * Start a plan, empty or from a template, with some of the owner's approved contacts.
 	 *
 	 * @param array<string, mixed> $subject The session subject, who becomes the owner.
-	 * @param string $portal The portal's slug, for the templates.
-	 * @param string $templateId A published template, or '' for an empty plan.
-	 * @param string $title The name; the template's when empty.
-	 * @param array<int, string> $contactIds The rows of approved contacts to add.
-	 * @param string $today Today, `Y-m-d`.
+	 * @param array<string, mixed> $request What to start: portal (the portal's slug, for the templates),
+	 *                                      templateId (a published template, or '' for an empty plan),
+	 *                                      title (the name; the template's when empty), contactIds (the
+	 *                                      rows of approved contacts to add) and today (`Y-m-d`).
 	 *
 	 * @return array{status: string, id: string} FORBIDDEN names a participant who is no approved contact.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
-	public function start(array $subject, string $portal, string $templateId, string $title, array $contactIds, string $today): array {
+	public function start(array $subject, array $request): array {
+		['portal' => $portal, 'templateId' => $templateId, 'title' => $title, 'contactIds' => $contactIds, 'today' => $today] = $request;
 		$owner        = (string)($subject['subjectRef'] ?? '');
 		$organisation = (string)($subject['organisation'] ?? '');
 		$participants = $this->participantRefs(owner: $owner, organisation: $organisation, contactIds: $contactIds);
