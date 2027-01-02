@@ -88,6 +88,25 @@ class PageChoiceTest extends TestCase {
 		$this->assertSame('quotes', $out['contributions'][0]['pages'][1]['blocks'][0]['collection'], 'a page the choice restates nothing for keeps its blocks');
 	}
 
+	public function testOnlyTheFirstEntryWithAListOfBlocksRestatesAPage(): void {
+		$original = self::aggregate()['contributions'][0]['pages'][0]['blocks'][0]['collection'];
+
+		foreach ([[], 'text', ['a' => ['type' => 'collection', 'collection' => 'invoices']]] as $blocks) {
+			$out = (new PageChoice())->arrange(self::aggregate(), [['page' => 'pipelinq:cases', 'blocks' => $blocks]]);
+
+			$this->assertSame($original, $out['contributions'][0]['pages'][0]['blocks'][0]['collection'], 'an empty, non-list or missing list restates nothing');
+		}
+
+		$out = (new PageChoice())->arrange(self::aggregate(), [
+			'not an entry',
+			['page' => 5, 'blocks' => [['type' => 'collection', 'collection' => 'invoices']]],
+			['page' => 'pipelinq:cases', 'blocks' => [['type' => 'collection', 'collection' => 'invoices']]],
+			['page' => 'pipelinq:cases', 'blocks' => [['type' => 'collection', 'collection' => 'quotes']]],
+		]);
+
+		$this->assertSame('invoices', $out['contributions'][0]['pages'][0]['blocks'][0]['collection'], 'the first entry of a page wins and entries without a page name are skipped');
+	}
+
 	public function testRestatedBlocksThatDoNotResolveLeaveThePageAsItWas(): void {
 		$out = (new PageChoice())->arrange(self::aggregate(), [
 			['page' => 'pipelinq:cases', 'blocks' => [['type' => 'collection', 'collection' => 'nowhere']]],
