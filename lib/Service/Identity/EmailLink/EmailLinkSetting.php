@@ -30,6 +30,7 @@ namespace OCA\Portaliq\Service\Identity\EmailLink;
 use OCA\Portaliq\Auth\PortalModeOffer;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingInterface;
+use OCA\Portaliq\Kernel\Contracts\EmailLinkSettingKeys;
 use OCP\IAppConfig;
 
 /**
@@ -102,6 +103,6 @@ class EmailLinkSetting implements EmailLinkSettingInterface {
 
 		// Read against the closed set: a malformed block offers no way in
 		// (portal-scoping-and-auth Task 4).
-		return PortalModeOffer::offers(portal: $portal, mode: self::MODE);
+		return PortalModeOffer::offers(portal: $portal, mode: EmailLinkSettingKeys::MODE);
 	}//end offeredBy()
 }//end class

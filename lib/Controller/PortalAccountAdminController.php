@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
@@ -139,7 +140,7 @@ class PortalAccountAdminController extends Controller {
 	 * @return JSONResponse The account, or 400 when it was refused.
 	 */
 	private function provisionedFor(IUser $user, array $ask): JSONResponse {
-		$account = $this->accounts->provision(
+		$account = $this->accounts->provision(run: new AccountProvisionRun(
 			audience: $ask['audience'],
 			organisation: $ask['organisation'],
 			identityType: $ask['identityType'],
@@ -148,7 +149,7 @@ class PortalAccountAdminController extends Controller {
 			verifiedEmail: $ask['verifiedEmail'],
 			provisionedBy: $user->getUID(),
 			displayName: $ask['displayName']
-		);
+		));
 		if ($account === null) {
 			return new JSONResponse(['error' => 'refused'], Http::STATUS_BAD_REQUEST);
 		}

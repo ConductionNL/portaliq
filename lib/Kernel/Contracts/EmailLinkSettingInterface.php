@@ -38,16 +38,6 @@ namespace OCA\Portaliq\Kernel\Contracts;
 interface EmailLinkSettingInterface {
 
 	/**
-	 * The settings key the admin screen reads and writes.
-	 */
-	public const SETTINGS_KEY = 'email_link_signin_enabled';
-
-	/**
-	 * The sign-in mode a portal declares in `authentication.modes`.
-	 */
-	public const MODE = 'email-link';
-
-	/**
 	 * Whether an administrator turned the e-mail link sign-in on.
 	 *
 	 * Anything but the stored value `1` is off, so a missing or garbled

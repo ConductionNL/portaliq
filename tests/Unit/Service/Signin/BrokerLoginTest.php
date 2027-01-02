@@ -394,9 +394,9 @@ class BrokerLoginTest extends TestCase {
 		$this->assertSame('https://integriq.example/api/idp/envelope/exchange', $this->exchanged[0]['url']);
 		$this->assertSame('Bearer consumer-secret-1', $this->exchanged[0]['options']['headers']['Authorization']);
 		$this->assertSame(['code' => 'one-time-code', 'consumer' => 'portaliq-venray'], $this->exchanged[0]['options']['json']);
-		// identityType, identityRef, organisation, audience; no subject
-		// override and no verified e-mail (the broker supplies none).
-		$this->assertSame(['digid', 'pseudonym-3f2a', 'gemeente-x', 'client', null, ''], $this->accountCalls[0]);
+		// the identity and the proposed audience; no subject override and no
+		// verified e-mail (the broker supplies none).
+		$this->assertSame([['identityType' => 'digid', 'identityRef' => 'pseudonym-3f2a', 'organisation' => 'gemeente-x'], ['audience' => 'client']], $this->accountCalls[0]);
 		// subjectRef, audience, organisation, trust, roles, and no branch:
 		// integriq's envelope carries none yet (signin-eherkenning-branch),
 		// and no OIDC provider: integriq's route has no broker sign-out
@@ -448,7 +448,7 @@ class BrokerLoginTest extends TestCase {
 
 		$this->assertSame(['token' => 'bearer-1', 'returnTo' => '/apps/portaliq/portal'], $login->complete(state: $query['relayState'], code: 'one-time-code'));
 
-		$this->assertSame(['yivi', 'pseudonym-3f2a', 'gemeente-x', 'client', null, ''], $this->accountCalls[0]);
+		$this->assertSame([['identityType' => 'yivi', 'identityRef' => 'pseudonym-3f2a', 'organisation' => 'gemeente-x'], ['audience' => 'client']], $this->accountCalls[0]);
 		$this->assertSame(
 			['subject-9', 'client', 'gemeente-x', 'low', ['client:read'], ['pbdf.gemeente.personalData.fullname' => 'Sanne de Vries'], '', 'yivi'],
 			$this->sessionCalls[0]
@@ -469,7 +469,7 @@ class BrokerLoginTest extends TestCase {
 		$state = $this->queryOf((string)$login->start(org: 'gemeente-x', provider: 'eherkenning', returnTo: '/p', callbackUrl: 'https://p/cb'))['relayState'];
 
 		$this->assertSame('bearer-1', $login->complete(state: $state, code: 'one-time-code')['token']);
-		$this->assertSame(['eherkenning', 'kvk-12345678', 'gemeente-x', 'supplier', null, ''], $this->accountCalls[0]);
+		$this->assertSame([['identityType' => 'eherkenning', 'identityRef' => 'kvk-12345678', 'organisation' => 'gemeente-x'], ['audience' => 'supplier']], $this->accountCalls[0]);
 		$this->assertSame('supplier', $this->sessionCalls[0][1]);
 		$this->assertSame(['supplier:read'], $this->sessionCalls[0][4]);
 		// The way in reaches the session for the Beveiliging card; a broker
@@ -491,7 +491,7 @@ class BrokerLoginTest extends TestCase {
 		$state = $this->queryOf((string)$login->start(org: 'gemeente-x', provider: 'eidas', returnTo: '/p', callbackUrl: 'https://p/cb'))['relayState'];
 
 		$this->assertSame('bearer-1', $login->complete(state: $state, code: 'one-time-code')['token']);
-		$this->assertSame(['eidas', 'DE/NL/0123456789', 'gemeente-x', 'client', null, ''], $this->accountCalls[0]);
+		$this->assertSame([['identityType' => 'eidas', 'identityRef' => 'DE/NL/0123456789', 'organisation' => 'gemeente-x'], ['audience' => 'client']], $this->accountCalls[0]);
 		$this->assertSame('client', $this->sessionCalls[0][1]);
 		$this->assertSame('substantial', $this->sessionCalls[0][3]);
 	}//end testAnEidasEnvelopeMintsAClientSession()
@@ -510,7 +510,7 @@ class BrokerLoginTest extends TestCase {
 		$state = $this->queryOf((string)$login->start(org: 'gemeente-x', provider: 'eherkenning', returnTo: '/p', callbackUrl: 'https://p/cb'))['relayState'];
 
 		$this->assertSame('bearer-1', $login->complete(state: $state, code: 'one-time-code')['token']);
-		$this->assertSame('supplier', $this->accountCalls[0][3]);
+		$this->assertSame('supplier', $this->accountCalls[0][1]['audience']);
 		$this->assertSame('employer', $this->sessionCalls[0][1]);
 	}//end testAnEherkenningAccountThatNamesItsAudienceKeepsIt()
 
@@ -529,7 +529,7 @@ class BrokerLoginTest extends TestCase {
 		$state = $this->queryOf((string)$login->start(org: 'gemeente-x', provider: 'digid', returnTo: '/p', callbackUrl: 'https://p/cb'))['relayState'];
 
 		$this->assertSame('bearer-1', $login->complete(state: $state, code: 'one-time-code')['token']);
-		$this->assertSame('client', $this->accountCalls[0][3]);
+		$this->assertSame('client', $this->accountCalls[0][1]['audience']);
 		$this->assertSame('employer', $this->sessionCalls[0][1]);
 		$this->assertSame(['employer:read'], $this->sessionCalls[0][4]);
 	}//end testAnInvitedAccountKeepsItsAudience()

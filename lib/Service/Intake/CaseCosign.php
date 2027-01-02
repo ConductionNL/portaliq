@@ -157,7 +157,7 @@ class CaseCosign {
 		}
 
 		$code  = $this->code();
-		$entry = $this->entry(binding: $binding, invitee: $invitee, code: $code, now: $now);
+		$entry = $this->entry(binding: $binding, claim: ['invitee' => $invitee, 'code' => $code, 'now' => $now]);
 
 		return ['entry' => $entry, 'code' => $code, 'invitee' => $invitee, 'server' => [self::FIELD => [$entry]]];
 	}//end prepare()
@@ -166,30 +166,42 @@ class CaseCosign {
 	 * The co-sign entry the case carries while it waits: who co-signs, by
 	 * when, and the digest of the code that claims it.
 	 *
-	 * @param array<string, mixed>                              $binding The form binding.
-	 * @param array{email: string, field: string, name: string} $invitee The person who co-signs.
-	 * @param string                                            $code    The claim code.
-	 * @param DateTimeImmutable                                 $now     The moment of submission.
+	 * @param array<string, mixed>                                                                              $binding The form binding.
+	 * @param array{invitee: array{email: string, field: string, name: string}, code: string, now: DateTimeImmutable} $claim   The person who co-signs,
+	 *        the claim code and the moment of submission.
 	 *
 	 * @return array<string, string>
 	 */
-	private function entry(array $binding, array $invitee, string $code, DateTimeImmutable $now): array {
+	private function entry(array $binding, array $claim): array {
 		$cosign = (array)($binding['cosign'] ?? []);
 		$entry  = [
 			'kind' => self::kindOf(binding: $binding),
-			'holderName' => $invitee['name'],
-			'holderEmail' => $invitee['email'],
-			'dueAt' => $now->modify('+' . $this->deadlineDays(cosign: $cosign) . ' days')->format('Y-m-d'),
+			'holderName' => $claim['invitee']['name'],
+			'holderEmail' => $claim['invitee']['email'],
+			'dueAt' => $claim['now']->modify('+' . $this->deadlineDays(cosign: $cosign) . ' days')->format('Y-m-d'),
 			'state' => self::AWAITING,
-			'claimDigest' => hash('sha256', (string)preg_replace('/[^A-Z0-9]/', '', $code)),
+			'claimDigest' => hash('sha256', (string)preg_replace('/[^A-Z0-9]/', '', $claim['code'])),
 		];
-		$title  = trim((string)($cosign['title'] ?? ''));
+
+		return self::withTitle(entry: $entry, cosign: $cosign);
+	}//end entry()
+
+	/**
+	 * The entry with the binding's co-sign title, when it has one.
+	 *
+	 * @param array<string, string> $entry  The co-sign entry.
+	 * @param array<string, mixed>  $cosign The binding's co-sign settings.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function withTitle(array $entry, array $cosign): array {
+		$title = trim((string)($cosign['title'] ?? ''));
 		if ($title !== '') {
 			$entry['title'] = $title;
 		}
 
 		return $entry;
-	}//end entry()
+	}//end withTitle()
 
 	/**
 	 * The days the co-signer has: the binding's own, else the default.

@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use OCA\Portaliq\Service\AccountProvisionRun;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\CaseTypeReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAccountActivationServiceInterface;
@@ -517,7 +518,7 @@ class PortalIdentityController extends Controller {
 	 * @return array<string, mixed>|null
 	 */
 	private function selfRegisteredAccount(RegistrationRun $run): ?array {
-		return $this->accounts->provision(
+		return $this->accounts->provision(run: new AccountProvisionRun(
 			audience: 'client',
 			organisation: (string)($run->site['organisation'] ?? ''),
 			email: $run->email,
@@ -526,7 +527,7 @@ class PortalIdentityController extends Controller {
 			verifiedEmail: false,
 			provisionedBy: PortalAccountServiceInterface::SELF_REGISTRATION,
 			displayName: $run->displayName
-		);
+		));
 	}//end selfRegisteredAccount()
 
 	/**

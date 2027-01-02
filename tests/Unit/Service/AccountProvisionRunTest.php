@@ -97,4 +97,18 @@ class AccountProvisionRunTest extends TestCase {
 		$this->assertFalse(condition: $half->hasIdentity());
 		$this->assertSame(expected: [], actual: $half->identityFields());
 	}//end testIdentityFieldsNeedAWholeIdentity()
+
+	/**
+	 * The constructor carries every field of the provisioned row, and leaves the optional ones at their defaults.
+	 *
+	 * @return void
+	 */
+	public function testTheConstructorCarriesEveryField(): void {
+		$run = new AccountProvisionRun(audience: 'client', organisation: 'org-1', identityType: 'digid', identityRef: 'bsn-1', email: 'a@example.org', verifiedEmail: true, provisionedBy: 'clerk-anna', displayName: 'Anna');
+
+		$this->assertSame(expected: ['client', 'org-1', 'digid', 'bsn-1', 'a@example.org', true, 'clerk-anna', 'Anna'], actual: [$run->audience, $run->organisation, $run->identityType, $run->identityRef, $run->email, $run->verifiedEmail, $run->provisionedBy, $run->displayName]);
+
+		$bare = new AccountProvisionRun(audience: 'client', organisation: 'org-1');
+		$this->assertSame(expected: ['', '', '', false, '', ''], actual: [$bare->identityType, $bare->identityRef, $bare->email, $bare->verifiedEmail, $bare->provisionedBy, $bare->displayName]);
+	}//end testTheConstructorCarriesEveryField()
 }//end class

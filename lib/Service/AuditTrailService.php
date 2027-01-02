@@ -114,7 +114,26 @@ class AuditTrailService implements AuditTrailServiceInterface {
 	 * @spec openspec/specs/portal-identity-space/spec.md
 	 */
 	public function record(string $verb, array $fact): void {
-		$fact = [
+		$fact = $this->factOf(verb: $verb, fact: $fact);
+
+		try {
+			$this->append(fact: $fact, uuid: self::newUuid(), created: new DateTime());
+		} catch (Throwable $e) {
+			// The audited action already happened: log the gap, never propagate.
+			$this->logger->warning('Portaliq: audit record failed', ['verb' => $verb, 'reason' => $e->getMessage()]);
+		}
+	}//end record()
+
+	/**
+	 * The fact as stored: the caller's fields with their defaults and the verb.
+	 *
+	 * @param string               $verb The audited verb.
+	 * @param array<string, mixed> $fact The caller's fact.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function factOf(string $verb, array $fact): array {
+		return [
 			'detail' => $fact['detail'] ?? [],
 			'jti' => $fact['jti'] ?? '',
 			'subjectRef' => $fact['subjectRef'],
@@ -125,14 +144,7 @@ class AuditTrailService implements AuditTrailServiceInterface {
 			'schema' => $fact['schema'],
 			'targetId' => $fact['id'],
 		];
-
-		try {
-			$this->append(fact: $fact, uuid: self::newUuid(), created: new DateTime());
-		} catch (Throwable $e) {
-			// The audited action already happened: log the gap, never propagate.
-			$this->logger->warning('Portaliq: audit record failed', ['verb' => $verb, 'reason' => $e->getMessage()]);
-		}
-	}//end record()
+	}//end factOf()
 
 	/**
 	 * Write one fact as an audit-trail row with a given uuid and time. The

@@ -107,27 +107,29 @@ class TrafficPathController extends Controller {
 		string $steps = '',
 		string $trail = ''
 	): JSONResponse {
-		if ($mode === '') {
-			$mode = 'start';
-		}
+		$raw = compact('portal', 'from', 'to', 'segment', 'mode', 'anchor', 'steps', 'trail');
 
-		if ($steps === '') {
-			$steps = (string)self::DEFAULT_STEPS;
-		}
-
-		$query = new PathQuery(
-			portal: $portal,
-			from: $from,
-			to: $to,
-			segment: $segment,
-			mode: $mode,
-			anchor: $anchor,
-			steps: $steps,
-			trail: $this->trail(value: $trail, steps: (int)$steps)
-		);
-
-		return $this->explored(query: $query);
+		return $this->explored(query: $this->pathQuery(raw: $raw));
 	}//end paths()
+
+	/**
+	 * The query for the raw request values: the start mode and the default step count when none were given, and the trail decoded.
+	 *
+	 * @param array{portal: string, from: string, to: string, segment: string, mode: string, anchor: string, steps: string, trail: string} $raw The request values.
+	 *
+	 * @return PathQuery The query.
+	 */
+	private function pathQuery(array $raw): PathQuery {
+		if ($raw['mode'] === '') {
+			$raw['mode'] = 'start';
+		}
+
+		if ($raw['steps'] === '') {
+			$raw['steps'] = (string)self::DEFAULT_STEPS;
+		}
+
+		return new PathQuery(...[...$raw, 'trail' => $this->trail(value: $raw['trail'], steps: (int)$raw['steps'])]);
+	}//end pathQuery()
 
 
 	/**
