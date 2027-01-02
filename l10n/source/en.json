@@ -1,5 +1,9 @@
 {
     "translations": {
+        "Nothing found for this search term.": "Nothing found for this search term.",
+        "Part of the website could not be searched right now. Try again later.": "Part of the website could not be searched right now. Try again later.",
+        "The website cannot be searched here right now.": "The website cannot be searched here right now.",
+        "Product": "Product",
         "From row": "From row",
         "Shows the distinct names the row's `field` holds over the counted rows (a text or a list of texts), joined as a list in the page language (\"Anna, Bram en Cor\"), '–' when there are none (board commonground/PtCredentials \"Wie mag bekijken\").": "Shows the distinct names the row's `field` holds over the counted rows (a text or a list of texts), joined as a list in the page language (\"Anna, Bram en Cor\"), '–' when there are none (board commonground/PtCredentials \"Wie mag bekijken\").",
         "The row field whose value picks the row, such as `status`.": "The row field whose value picks the row, such as `status`.",

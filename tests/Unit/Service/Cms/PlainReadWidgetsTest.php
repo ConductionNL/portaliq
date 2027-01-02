@@ -26,6 +26,7 @@ use OCA\Portaliq\Service\Cms\PlainPublicationDetail;
 use OCA\Portaliq\Service\Cms\PlainPublicationSearch;
 use OCA\Portaliq\Service\Cms\PlainPublicRecords;
 use OCA\Portaliq\Service\Cms\PlainQuery;
+use OCA\Portaliq\Service\Cms\PlainSiteSearch;
 use OCA\Portaliq\Service\Cms\PlainReadWidgets;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +63,13 @@ class PlainReadWidgetsTest extends TestCase {
 	private PlainPublicRecords $records;
 
 	/**
+	 * The site search double.
+	 *
+	 * @var PlainSiteSearch&MockObject
+	 */
+	private PlainSiteSearch $site;
+
+	/**
 	 * The widgets over mocked builders.
 	 *
 	 * @return PlainReadWidgets
@@ -70,8 +78,9 @@ class PlainReadWidgetsTest extends TestCase {
 		$this->search  = $this->createMock(PlainPublicationSearch::class);
 		$this->detail  = $this->createMock(PlainPublicationDetail::class);
 		$this->records = $this->createMock(PlainPublicRecords::class);
+		$this->site    = $this->createMock(PlainSiteSearch::class);
 
-		return new PlainReadWidgets(search: $this->search, detail: $this->detail, records: $this->records);
+		return new PlainReadWidgets(search: $this->search, detail: $this->detail, records: $this->records, site: $this->site);
 	}//end widgets()
 
 	/**
@@ -98,6 +107,20 @@ class PlainReadWidgetsTest extends TestCase {
 			->willReturn(['kind' => 'search']);
 		$this->assertSame(['kind' => 'search'], $widgets->block('federatedSearch', ['size' => 5], $context));
 	}//end testSearchIsBuiltFromTheContext()
+
+	/**
+	 * The site search gets the props, route, term and addresses.
+	 *
+	 * @return void
+	 */
+	public function testSiteSearchIsBuiltFromTheContext(): void {
+		$widgets = $this->widgets();
+		$context = self::context();
+		$this->site->expects($this->once())->method('build')
+			->with(['heading' => 'Zoek'], '/zoeken', 'afval', $context->address)
+			->willReturn(['kind' => 'search']);
+		$this->assertSame(['kind' => 'search'], $widgets->block('nlSiteSearch', ['heading' => 'Zoek'], $context));
+	}//end testSiteSearchIsBuiltFromTheContext()
 
 	/**
 	 * Records get the props and context; an unknown key is null.
