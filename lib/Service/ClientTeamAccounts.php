@@ -92,7 +92,9 @@ class ClientTeamAccounts {
 	 * @spec openspec/changes/client-organisation-users/specs/client-organisation-users/spec.md#requirement-the-client-administrator-invites-a-colleague-req-cou-003
 	 */
 	public function invite(string $email, string $organisation, string $clientOrganisation, string $role, string $invitedBy): ?string {
-		$provisioned = $this->accounts->provision(run: new AccountProvisionRun(audience: 'client', organisation: $organisation, email: $email, provisionedBy: 'portaliq'));
+		$provisioned = $this->accounts->provision(
+			run: new AccountProvisionRun(audience: 'client', organisation: $organisation, email: $email, provisionedBy: 'portaliq')
+		);
 		if ($provisioned === null || $provisioned['isNew'] === false) {
 			return null;
 		}
