@@ -237,6 +237,28 @@ class PortalBlockLayoutFormTest extends TestCase {
 	}//end testAFormKeepsTheWordsOfItsButtons()
 
 	/**
+	 * At most eight steps and thirty field names per step are kept; a step without a title or that is not a list is left out.
+	 *
+	 * @return void
+	 */
+	public function testStepsAreCappedAndAStepWithoutATitleIsLeftOut(): void {
+		$names = array_map(static fn (int $i): string => 'field' . $i, range(1, 35));
+		$steps = [
+			'not a step',
+			['id' => 'untitled', 'fields' => ['title']],
+		];
+		foreach (range(1, 9) as $i) {
+			$steps[] = ['id' => 'step' . $i, 'title' => 'Stap ' . $i, 'fields' => $names];
+		}
+
+		$out = (new PortalBlockLayoutForm())->forEntry(entry: ['form' => ['steps' => $steps]]);
+
+		$kept = $out['form']['steps'];
+		$this->assertSame(expected: ['step1', 'step2', 'step3', 'step4', 'step5', 'step6'], actual: array_column($kept, 'id'));
+		$this->assertSame(expected: array_slice($names, 0, 30), actual: $kept[0]['fields']);
+	}//end testStepsAreCappedAndAStepWithoutATitleIsLeftOut()
+
+	/**
 	 * A form without steps, fields or button words keeps nothing.
 	 *
 	 * @return void
