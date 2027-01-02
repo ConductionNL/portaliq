@@ -143,7 +143,8 @@
 			<option
 				v-for="option in options"
 				:key="option.value"
-				:value="String(option.value)">
+				:value="String(option.value)"
+				:disabled="option.disabled === true">
 				{{ option.label }}
 			</option>
 		</select>

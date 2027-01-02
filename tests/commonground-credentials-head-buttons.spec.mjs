@@ -3,7 +3,8 @@
 //
 // The access details page of mijn-commonground carries the two buttons of
 // board commonground/PtCredentials beside its title, in both languages, and
-// each opens a page of the site.
+// the rotation button opens keepiq's rotation form and the ready button opens a
+// page of the site.
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md
 
@@ -40,9 +41,10 @@ test('the same buttons read in English', () => {
 	)
 })
 
-test('each button opens a page of the site', () => {
-	for (const one of headActions(head.actions, 'nl')) {
-		assert.equal(one.action, '')
-		assert.match(one.route, /^\/mijn\/\w+\/\w+$/)
-	}
+test('the rotation button opens the rotation form and the ready button opens a page of the site', () => {
+	const [rotation, ready] = headActions(head.actions, 'nl')
+	assert.equal(rotation.action, 'rotateCredential')
+	assert.equal(rotation.route, undefined)
+	assert.equal(ready.action, '')
+	assert.match(ready.route, /^\/mijn\/\w+\/\w+$/)
 })
