@@ -84,7 +84,7 @@ class PortalObjectReaderFailClosedTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPublicReadWithoutOpenRegisterIsEmpty(): void {
-		$this->assertSame([], $this->absentReader()->readPublicCollection(register: 'portaliq', schema: 'faq'));
+		$this->assertSame([], $this->absentReader()->readPublicCollection(target: ['register' => 'portaliq', 'schema' => 'faq']));
 	}//end testAPublicReadWithoutOpenRegisterIsEmpty()
 
 	/**
@@ -97,7 +97,7 @@ class PortalObjectReaderFailClosedTest extends TestCase {
 		$container->method('get')->willReturn('not a service');
 		$reader = new PortalObjectReader($container, $this->createMock(LoggerInterface::class), $this->projector());
 
-		$this->assertSame([], $reader->readPublicCollection(register: 'portaliq', schema: 'faq'));
+		$this->assertSame([], $reader->readPublicCollection(target: ['register' => 'portaliq', 'schema' => 'faq']));
 		$this->assertNull($reader->readObjectAsUser(register: 'portaliq', schema: 'faq', id: 'f-1'));
 	}//end testAPublicReadWithANonObjectServiceIsEmpty()
 
@@ -114,7 +114,7 @@ class PortalObjectReaderFailClosedTest extends TestCase {
 
 		$reader = new PortalObjectReader($this->container(service: $store), $logger, $this->projector());
 
-		$this->assertSame([], $reader->readPublicCollection(register: 'portaliq', schema: 'faq'));
+		$this->assertSame([], $reader->readPublicCollection(target: ['register' => 'portaliq', 'schema' => 'faq']));
 	}//end testAFailingPublicReadIsLoggedAndEmpty()
 
 	/**
@@ -125,7 +125,7 @@ class PortalObjectReaderFailClosedTest extends TestCase {
 	public function testAPublicReadAnsweringNoListIsEmpty(): void {
 		$store = $this->store(rows: ['faq' => 'not rows']);
 
-		$this->assertSame([], $this->reader(store: $store)->readPublicCollection(register: 'portaliq', schema: 'faq'));
+		$this->assertSame([], $this->reader(store: $store)->readPublicCollection(target: ['register' => 'portaliq', 'schema' => 'faq']));
 	}//end testAPublicReadAnsweringNoListIsEmpty()
 
 	/**

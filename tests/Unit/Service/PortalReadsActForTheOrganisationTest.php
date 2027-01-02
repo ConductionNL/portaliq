@@ -161,7 +161,7 @@ class PortalReadsActForTheOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousCollectionIsReadAsBefore(): void {
-		$this->reader()->readPublicCollection('portaliq', 'portalMessage', 'gemeente-a');
+		$this->reader()->readPublicCollection(['register' => 'portaliq', 'schema' => 'portalMessage', 'organisation' => 'gemeente-a']);
 
 		$this->assertSame(expected: [null], actual: $this->objectService->actedFor(method: 'findAll'));
 	}//end testAnAnonymousCollectionIsReadAsBefore()
