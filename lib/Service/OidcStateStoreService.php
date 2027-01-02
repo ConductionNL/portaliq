@@ -198,7 +198,7 @@ class OidcStateStoreService implements OidcStateStoreServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T08
-	 * @spec openspec/specs/supplier-portal/spec.md#every-validation-failure-is-an-identical-generic-error
+	 * @spec openspec/specs/supplier-portal/spec.md#scenario-every-validation-failure-is-an-identical-generic-error
 	 */
 	public function consume(string $state): ?array {
 		$row = $this->unusedRow(state: $state);

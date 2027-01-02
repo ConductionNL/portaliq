@@ -53,7 +53,7 @@ interface OidcClaimMapperServiceInterface {
 	 * @return array{identityType: string, identityRef: string, subjectRef: string|null, audience: string, branch: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T05
-	 * @spec openspec/specs/supplier-portal/spec.md#the-subject-reference-is-server-derived-never-client-supplied
+	 * @spec openspec/specs/supplier-portal/spec.md#scenario-the-subject-reference-is-server-derived-never-client-supplied
 	 */
 	public function mapClaims(array $claims, array $config): ?array;
 

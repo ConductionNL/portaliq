@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/portal-oidc-broker-login/tasks.md#T05
  * @spec openspec/changes/portal-oidc-broker-login/tasks.md#T11
  * @spec openspec/specs/supplier-portal/spec.md#broker-loa-maps-to-portal-trust-under-privileging-on-ambiguity
- * @spec openspec/specs/supplier-portal/spec.md#the-subject-reference-is-server-derived-never-client-supplied
+ * @spec openspec/specs/supplier-portal/spec.md#scenario-the-subject-reference-is-server-derived-never-client-supplied
  */
 class OidcClaimMapperServiceTest extends TestCase {
 
