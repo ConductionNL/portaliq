@@ -262,23 +262,60 @@ class PageChoice implements PageChoiceInterface {
 		}
 
 		foreach ($navigation as $entry) {
-			$page = null;
-			if (is_array($entry) === true) {
-				$page = ($entry['page'] ?? null);
-			}
-
-			if (is_string($page) === false || isset($seen[$page]) === true) {
+			$page = $this->pageOf(entry: $entry);
+			if ($page === null || isset($seen[$page]) === true) {
 				continue;
 			}
 
 			$seen[$page] = true;
-			if (is_array($entry['blocks'] ?? null) === true && array_is_list($entry['blocks']) === true && $entry['blocks'] !== []) {
-				$out[$page] = $entry['blocks'];
+			$blocks      = $this->restatedBlocks(entry: $entry);
+			if ($blocks !== null) {
+				$out[$page] = $blocks;
 			}
 		}
 
 		return $out;
 	}//end restated()
+
+	/**
+	 * The page a navigation entry names, or null when it names none.
+	 *
+	 * @param mixed $entry One navigation entry.
+	 *
+	 * @return string|null
+	 */
+	private function pageOf(mixed $entry): ?string {
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$page = ($entry['page'] ?? null);
+		if (is_string($page) === true) {
+			return $page;
+		}
+
+		return null;
+	}//end pageOf()
+
+	/**
+	 * The blocks a navigation entry restates, or null when it restates none.
+	 *
+	 * @param mixed $entry One navigation entry that names a page.
+	 *
+	 * @return array<int, mixed>|null A non-empty list of blocks, or null.
+	 */
+	private function restatedBlocks(mixed $entry): ?array {
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$blocks = ($entry['blocks'] ?? null);
+		if (is_array($blocks) === true && array_is_list($blocks) === true && $blocks !== []) {
+			return $blocks;
+		}
+
+		return null;
+	}//end restatedBlocks()
 
 	/**
 	 * The pages a navigation lists, each with whether it is hidden; the first entry of a page wins.
