@@ -381,26 +381,24 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * Each field is one scoped read with its own per-row verification, so a
 	 * row returns only when the subject is in the field it was read by.
 	 *
-	 * @param string $register The OpenRegister register slug/id.
-	 * @param string $schema The schema slug.
-	 * @param array<int, string> $scopeFields The row fields, each a single value or a list.
-	 * @param string $subjectRef The server-derived subject reference.
-	 * @param string $organisation The tenant to constrain to (may be empty).
-	 * @param int $limit Maximum rows per field.
+	 * @param array<string, mixed> $target  The OpenRegister `register` slug/id, the `schema` slug, the
+	 *        `scopeFields` (the row fields, each a single value or a list) and an optional `limit` (maximum rows
+	 *        per field, default 200).
+	 * @param array<string, mixed> $subject The server-derived `subjectRef` and the `organisation` to constrain to
+	 *        (optional, may be empty).
 	 *
 	 * @return array<int, array<string, mixed>> The rows, in the order first read.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-personal-action-list/tasks.md#t02
 	 * @spec openspec/changes/archive/2026-11-25-personal-action-list/specs/resident-actions/spec.md#requirement-a-resident-keeps-a-list-of-own-actions-req-ral-001
 	 */
-	public function readCollectionByAnyScope(
-		string $register,
-		string $schema,
-		array $scopeFields,
-		string $subjectRef,
-		string $organisation = '',
-		int $limit = 200,
-	): array {
+	public function readCollectionByAnyScope(array $target, array $subject): array {
+		$subjectRef   = (string) ($subject['subjectRef'] ?? '');
+		$organisation = (string) ($subject['organisation'] ?? '');
+		$register     = (string) $target['register'];
+		$schema       = (string) $target['schema'];
+		$scopeFields  = (array) $target['scopeFields'];
+		$limit        = (int) ($target['limit'] ?? 200);
 		if ($subjectRef === '') {
 			return [];
 		}

@@ -68,10 +68,8 @@ class PortalObjectReaderFailClosedTest extends TestCase {
 		$store = $this->store(rows: ['portalAction' => [['id' => 'a1', 'owner' => 's1']]]);
 
 		$rows = $this->reader(store: $store)->readCollectionByAnyScope(
-			register: 'portaliq',
-			schema: 'portalAction',
-			scopeFields: ['', 7, 'owner'],
-			subjectRef: 's1'
+			target: ['register' => 'portaliq', 'schema' => 'portalAction', 'scopeFields' => ['', 7, 'owner']],
+			subject: ['subjectRef' => 's1']
 		);
 
 		$this->assertSame(['a1'], array_column($rows, 'id'));

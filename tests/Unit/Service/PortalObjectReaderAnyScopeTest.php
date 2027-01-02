@@ -60,7 +60,10 @@ class PortalObjectReaderAnyScopeTest extends TestCase {
 		};
 
 		$reader = new PortalObjectReader($this->container($objectService), $this->createMock(LoggerInterface::class), new PortalFieldProjector($this->createMock(LoggerInterface::class)));
-		$rows   = $reader->readCollectionByAnyScope('portaliq', 'portalAction', ['owner', 'assignee', 'owner'], 's1');
+		$rows   = $reader->readCollectionByAnyScope(
+			['register' => 'portaliq', 'schema' => 'portalAction', 'scopeFields' => ['owner', 'assignee', 'owner']],
+			['subjectRef' => 's1']
+		);
 
 		$this->assertSame(['a1', 'a2'], array_column($rows, 'id'));
 		$this->assertSame([['owner' => 's1'], ['assignee' => 's1']], $objectService->filters);
@@ -72,7 +75,10 @@ class PortalObjectReaderAnyScopeTest extends TestCase {
 
 		$reader = new PortalObjectReader($container, $this->createMock(LoggerInterface::class), new PortalFieldProjector($this->createMock(LoggerInterface::class)));
 
-		$this->assertSame([], $reader->readCollectionByAnyScope('portaliq', 'portalAction', ['owner', 'assignee'], ''));
+		$this->assertSame([], $reader->readCollectionByAnyScope(
+			['register' => 'portaliq', 'schema' => 'portalAction', 'scopeFields' => ['owner', 'assignee']],
+			['subjectRef' => '']
+		));
 	}
 
 	private function container(object $objectService): ContainerInterface {
