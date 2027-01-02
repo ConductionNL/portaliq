@@ -103,7 +103,13 @@ class EventRsvpService implements EventRsvpServiceInterface {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-event-is-authored-per-school-group-or-child-with-guardian-rsvp
 	 */
 	public function rsvp(string $subjectRef, string $eventId, string $childRef, string $response, ?int $seats = null): bool {
-		$reason = $this->attempt(subjectRef: $subjectRef, eventId: $eventId, childRef: $childRef, response: $response, seats: $seats);
+		$answer = new RsvpAnswer();
+		$answer->subjectRef = $subjectRef;
+		$answer->eventId = $eventId;
+		$answer->childRef = $childRef;
+		$answer->response = $response;
+		$answer->seats = $seats;
+		$reason = $this->attempt(answer: $answer);
 
 		return $reason === null;
 	}//end rsvp()
@@ -115,24 +121,24 @@ class EventRsvpService implements EventRsvpServiceInterface {
 	 * 1 to the event's maximum, and one that would pass the event's capacity
 	 * is refused. After the deadline every answer is refused.
 	 *
-	 * @param string      $subjectRef The answering person's own subjectRef.
-	 * @param string      $eventId    The event id.
-	 * @param string      $childRef   The child the answer is for.
-	 * @param string      $response   One of `yes`, `no`, `maybe`.
-	 * @param int|null    $seats      The seats asked, when the event asks for seats.
-	 * @param string|null $now        The moment, ISO 8601; defaults to the clock.
+	 * @param RsvpAnswer $answer The person, event, child, response, seats and moment.
 	 *
 	 * @return string|null Null when recorded, else one of the REASON_ constants.
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 	 */
-	public function attempt(string $subjectRef, string $eventId, string $childRef, string $response, ?int $seats = null, ?string $now = null): ?string {
-		$event = $this->eligibility->answerableEvent(subjectRef: $subjectRef, eventId: $eventId, childRef: $childRef, response: $response);
+	public function attempt(RsvpAnswer $answer): ?string {
+		$event = $this->eligibility->answerableEvent(
+			subjectRef: $answer->subjectRef,
+			eventId: $answer->eventId,
+			childRef: $answer->childRef,
+			response: $answer->response
+		);
 		if ($event === null) {
 			return self::REASON_NOT_FOUND;
 		}
 
-		if ($this->deadline->hasPassed(deadline: (string)($event['signupDeadline'] ?? ''), now: $now) === true) {
+		if ($this->deadline->hasPassed(deadline: (string)($event['signupDeadline'] ?? ''), now: $answer->now) === true) {
 			return self::REASON_CLOSED;
 		}
 
@@ -141,7 +147,13 @@ class EventRsvpService implements EventRsvpServiceInterface {
 			return self::REASON_NOT_FOUND;
 		}
 
-		$ask = ['subjectRef' => $subjectRef, 'eventId' => $eventId, 'childRef' => $childRef, 'response' => $response, 'seats' => $seats];
+		$ask = [
+			'subjectRef' => $answer->subjectRef,
+			'eventId'    => $answer->eventId,
+			'childRef'   => $answer->childRef,
+			'response'   => $answer->response,
+			'seats'      => $answer->seats,
+		];
 		return $this->record(objectService: $objectService, ask: ['event' => $event] + $ask);
 	}//end attempt()
 

@@ -34,6 +34,7 @@ use OCA\Portaliq\Kernel\Contracts\EventFeedReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\EventRsvpServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\EventSignupServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
+use OCA\Portaliq\Service\RsvpAnswer;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -107,13 +108,13 @@ class EventGuardianController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$reason = $this->rsvpService->attempt(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			eventId: $id,
-			childRef: $childRef,
-			response: $response,
-			seats: $seats
-		);
+		$answer = new RsvpAnswer();
+		$answer->subjectRef = (string)($subject['subjectRef'] ?? '');
+		$answer->eventId = $id;
+		$answer->childRef = $childRef;
+		$answer->response = $response;
+		$answer->seats = $seats;
+		$reason = $this->rsvpService->attempt(answer: $answer);
 		if ($reason === EventRsvpServiceInterface::REASON_NOT_FOUND) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
