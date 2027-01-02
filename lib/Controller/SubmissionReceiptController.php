@@ -28,6 +28,7 @@ use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Http\PdfDownloadResponse;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
+use OCA\Portaliq\Kernel\Contracts\ReceiptPdfStatus;
 use OCA\Portaliq\Kernel\Contracts\SubmissionReceiptServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -85,9 +86,9 @@ class SubmissionReceiptController extends Controller implements PortalProtected 
 		$name   = (string)($result['name'] ?? '');
 
 		return match ($result['status']) {
-			SubmissionReceiptServiceInterface::RECEIPT_PDF => new PdfDownloadResponse(bytes: $bytes, name: $name),
-			SubmissionReceiptServiceInterface::RECEIPT_PDF_UNAVAILABLE => new JSONResponse(['error' => 'pdf_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE),
-			SubmissionReceiptServiceInterface::RECEIPT_PDF_FAILED => new JSONResponse(['error' => 'pdf_failed'], Http::STATUS_BAD_GATEWAY),
+			ReceiptPdfStatus::PDF => new PdfDownloadResponse(bytes: $bytes, name: $name),
+			ReceiptPdfStatus::PDF_UNAVAILABLE => new JSONResponse(['error' => 'pdf_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE),
+			ReceiptPdfStatus::PDF_FAILED => new JSONResponse(['error' => 'pdf_failed'], Http::STATUS_BAD_GATEWAY),
 			default => new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND),
 		};
 	}//end pdf()
