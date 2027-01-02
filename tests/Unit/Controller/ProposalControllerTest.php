@@ -34,6 +34,13 @@ class ProposalControllerTest extends TestCase {
 	 */
 	private array $doubles = [];
 
+	/**
+	 * The request parameters the next proposal call reads.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $params = [];
+
 	public function testAPortalSubjectProposesAgainstTheContributionsAllowList(): void {
 		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x', 'audience' => 'client']);
 		$this->doubles['proposals']->expects($this->once())
@@ -45,22 +52,37 @@ class ProposalControllerTest extends TestCase {
 				&& $request->channel == 'portal'))
 			->willReturn(['proposal' => ['state' => 'queued']]);
 
-		$response = $controller->proposeFromPortal(
-			register: 'dossiq',
-			schema: 'zaak',
-			id: 'zaak-1',
-			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]
-		);
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1', 'changes' => [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]])->proposeFromPortal();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 
 	}//end testAPortalSubjectProposesAgainstTheContributionsAllowList()
 
+	/**
+	 * A body whose `changes` is not a list and whose `note` is not a string reaches
+	 * the queue as no changes and an empty note, as the old parameter defaults did.
+	 *
+	 * @return void
+	 */
+	public function testMalformedBodyFieldsReachTheQueueAsTheirDefaults(): void {
+		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x', 'audience' => 'client']);
+		$this->doubles['proposals']->expects($this->once())
+			->method('proposeChange')
+			->with($this->callback(static fn (ChangeProposalRequest $request): bool => $request->subject == ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1']
+				&& $request->changes === []
+				&& $request->note === ''))
+			->willReturn(['error' => 'no_changes']);
+
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1', 'changes' => 'applicantPhone', 'note' => ['not', 'a', 'string']])->proposeFromPortal();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}//end testMalformedBodyFieldsReachTheQueueAsTheirDefaults()
+
 	public function testACallerWithNoSessionProposesNothing(): void {
 		$controller = $this->controller(subject: null);
 		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1'])->proposeFromPortal()->getStatus());
 
 	}//end testACallerWithNoSessionProposesNothing()
 
@@ -71,7 +93,7 @@ class ProposalControllerTest extends TestCase {
 		);
 		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1'])->proposeFromPortal()->getStatus());
 
 	}//end testARecordWithNoProposeActionProposesNothing()
 
@@ -82,7 +104,7 @@ class ProposalControllerTest extends TestCase {
 		);
 		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1'])->proposeFromPortal()->getStatus());
 
 	}//end testAnEmptyAllowListIsNotPermission()
 
@@ -90,7 +112,7 @@ class ProposalControllerTest extends TestCase {
 		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x'], subjectRow: null);
 		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1'])->proposeFromPortal()->getStatus());
 
 	}//end testARecordThatIsNotTheSubjectsProposesNothing()
 
@@ -127,7 +149,7 @@ class ProposalControllerTest extends TestCase {
 		$controller = $this->controller(subject: ['subjectRef' => 'subject-1', 'organisation' => 'gemeente-x']);
 		$this->doubles['proposals']->method('proposeChange')->willReturn(['error' => 'property_not_proposable', 'property' => 'status']);
 
-		$response = $controller->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'zaak-1', changes: [['property' => 'status']]);
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1', 'changes' => [['property' => 'status']]])->proposeFromPortal();
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 
@@ -142,12 +164,7 @@ class ProposalControllerTest extends TestCase {
 				&& $request->channel == 'staff'))
 			->willReturn(['proposal' => ['state' => 'queued']]);
 
-		$response = $controller->proposeAsColleague(
-			register: 'dossiq',
-			schema: 'zaak',
-			id: 'zaak-1',
-			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]
-		);
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1', 'changes' => [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]])->proposeAsColleague();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 
@@ -170,12 +187,7 @@ class ProposalControllerTest extends TestCase {
 				&& $request->channel == 'staff'))
 			->willReturn(['proposal' => ['state' => 'queued']]);
 
-		$response = $controller->proposeAsColleague(
-			register: 'dossiq',
-			schema: 'zaak',
-			id: 'zaak-1',
-			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]
-		);
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1', 'changes' => [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]])->proposeAsColleague();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 
@@ -192,12 +204,7 @@ class ProposalControllerTest extends TestCase {
 		$controller = $this->controller(subject: null, user: $this->user('colleague-bob'), mayReview: false, mayRead: false);
 		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
-		$response = $controller->proposeAsColleague(
-			register: 'dossiq',
-			schema: 'zaak',
-			id: 'zaak-1',
-			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]
-		);
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1', 'changes' => [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]])->proposeAsColleague();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 
@@ -227,13 +234,7 @@ class ProposalControllerTest extends TestCase {
 		$names  = array_map(static fn (\ReflectionParameter $parameter): string => $parameter->getName(), $method->getParameters());
 		$this->assertNotContains('proposable', $names, 'the allow-list is not a request parameter');
 
-		$response = $controller->proposeAsColleague(
-			register: 'dossiq',
-			schema: 'zaak',
-			id: 'zaak-1',
-			changes: [['property' => 'status', 'proposedValue' => 'closed']],
-			note: 'Klopt niet'
-		);
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1', 'changes' => [['property' => 'status', 'proposedValue' => 'closed']], 'note' => 'Klopt niet'])->proposeAsColleague();
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		$this->assertSame(['error' => 'property_not_proposable', 'property' => 'status'], $response->getData());
@@ -254,12 +255,7 @@ class ProposalControllerTest extends TestCase {
 		);
 		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
-		$response = $controller->proposeAsColleague(
-			register: 'dossiq',
-			schema: 'zaak',
-			id: 'zaak-1',
-			changes: [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]
-		);
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1', 'changes' => [['property' => 'applicantPhone', 'proposedValue' => '0687654321']]])->proposeAsColleague();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame(['error' => 'not_proposable'], $response->getData());
@@ -566,7 +562,7 @@ class ProposalControllerTest extends TestCase {
 		$controller = $this->controller(subject: null, user: null);
 		$this->doubles['proposals']->expects($this->never())->method('proposeChange');
 
-		$response = $controller->proposeAsColleague(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
+		$response = $this->withParams(controller: $controller, params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'zaak-1'])->proposeAsColleague();
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'not_authenticated'], $response->getData());
@@ -594,6 +590,7 @@ class ProposalControllerTest extends TestCase {
 	): ProposalController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer token');
+		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default));
 
 		$proposals = $this->getMockBuilder(ProposalService::class)
 			->disableOriginalConstructor()
@@ -667,4 +664,17 @@ class ProposalControllerTest extends TestCase {
 		return $user;
 	}//end user()
 
+
+	/**
+	 * Give the next proposal call these request parameters, as the route's body would.
+	 *
+	 * @param ProposalController   $controller The controller to call.
+	 * @param array<string, mixed> $params     The body fields.
+	 *
+	 * @return ProposalController The same controller.
+	 */
+	private function withParams(ProposalController $controller, array $params): ProposalController {
+		$this->params = $params;
+		return $controller;
+	}//end withParams()
 }//end class

@@ -44,6 +44,13 @@ class ProposalPortalProposeGoldenTest extends TestCase {
 	private array $calls = [];
 
 	/**
+	 * The request parameters the next proposal call reads.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $params = [];
+
+	/**
 	 * A controller for one subject and one propose action.
 	 *
 	 * @param array<string, mixed>      $subject The session's subject.
@@ -56,6 +63,7 @@ class ProposalPortalProposeGoldenTest extends TestCase {
 		$this->calls = [];
 		$request     = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer token');
+		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default));
 		$session = $this->createMock(BearerSessionResolver::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
 		$registry = $this->createMock(PortalContributionRegistry::class);
@@ -93,8 +101,7 @@ class ProposalPortalProposeGoldenTest extends TestCase {
 	 */
 	public function testTheReadAndTheProposalAreAsRecorded(): void {
 		$action   = ['id' => 'p', 'type' => 'propose-change', 'register' => 'dossiq', 'schema' => 'zaak', 'scopeField' => 'applicant', 'scopeClaim' => 'kvk', 'proposable' => ['phone']];
-		$response = $this->controller(subject: ['subjectRef' => 's-1', 'organisation' => 'org', 'audience' => 'business'], action: $action, row: ['phone' => '1'])
-			->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'z-1', changes: [['property' => 'phone']], note: 'N');
+		$response = $this->withParams(controller: $this->controller(subject: ['subjectRef' => 's-1', 'organisation' => 'org', 'audience' => 'business'], action: $action, row: ['phone' => '1']), params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'z-1', 'changes' => [['property' => 'phone']], 'note' => 'N'])->proposeFromPortal();
 
 		$this->assertSame([200, ['proposal' => ['state' => 'queued']]], [$response->getStatus(), $response->getData()]);
 		$this->assertSame(
@@ -115,7 +122,7 @@ class ProposalPortalProposeGoldenTest extends TestCase {
 	 */
 	public function testTheDefaultsAndANotOwnedRecordAreAsRecorded(): void {
 		$action = ['id' => 'p', 'type' => 'propose-change', 'register' => 'dossiq', 'schema' => 'zaak', 'proposable' => ['phone']];
-		$this->controller(subject: ['subjectRef' => 's-1'], action: $action, row: ['phone' => '1'])->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'z-1');
+		$this->withParams(controller: $this->controller(subject: ['subjectRef' => 's-1'], action: $action, row: ['phone' => '1']), params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'z-1'])->proposeFromPortal();
 		$this->assertSame(
 			[
 				['readObject' => ['dossiq', 'zaak', 'subjectRef', 's-1', 'z-1', '', '', 'dossiq', null, '', null, []]],
@@ -124,8 +131,21 @@ class ProposalPortalProposeGoldenTest extends TestCase {
 			$this->calls
 		);
 
-		$refused = $this->controller(subject: ['subjectRef' => 's-1'], action: $action, row: null)->proposeFromPortal(register: 'dossiq', schema: 'zaak', id: 'z-1');
+		$refused = $this->withParams(controller: $this->controller(subject: ['subjectRef' => 's-1'], action: $action, row: null), params: ['register' => 'dossiq', 'schema' => 'zaak', 'id' => 'z-1'])->proposeFromPortal();
 		$this->assertSame([403, ['error' => 'not_yours']], [$refused->getStatus(), $refused->getData()]);
 		$this->assertSame(['readObject'], array_map(static fn (array $call): string => (string)array_key_first($call), $this->calls));
 	}//end testTheDefaultsAndANotOwnedRecordAreAsRecorded()
+
+	/**
+	 * Give the next proposal call these request parameters, as the route's body would.
+	 *
+	 * @param ProposalController   $controller The controller to call.
+	 * @param array<string, mixed> $params     The body fields.
+	 *
+	 * @return ProposalController The same controller.
+	 */
+	private function withParams(ProposalController $controller, array $params): ProposalController {
+		$this->params = $params;
+		return $controller;
+	}//end withParams()
 }//end class
