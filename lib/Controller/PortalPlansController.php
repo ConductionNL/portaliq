@@ -54,6 +54,7 @@ use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PortalPlansController extends Controller implements PortalProtected {
+	use BearerSubjectAccess;
 	use PlanOutcomeResponses;
 
 	/**
@@ -447,22 +448,4 @@ class PortalPlansController extends Controller implements PortalProtected {
 
 		return (string)($this->portals->resolve(request: $this->request, portalSlug: $slug)['slug'] ?? '');
 	}//end portalSlug()
-
-	/**
-	 * The 401 answer.
-	 *
-	 * @return JSONResponse
-	 */
-	private function unauthenticated(): JSONResponse {
-		return (new SignedInSubject())->unauthenticated();
-	}//end unauthenticated()
-
-	/**
-	 * The subject behind the bearer, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return (new SignedInSubject())->resolve(session: $this->session, request: $this->request);
-	}//end subject()
 }//end class

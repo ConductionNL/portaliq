@@ -47,6 +47,7 @@ use OCP\IRequest;
  * @spec openspec/changes/archive/2026-11-25-personal-action-list/specs/resident-actions/spec.md
  */
 class PortalActionsController extends Controller implements PortalProtected {
+	use BearerSubjectAccess;
 	use PlanOutcomeResponses;
 
 	/**
@@ -235,22 +236,4 @@ class PortalActionsController extends Controller implements PortalProtected {
 	private function sent(): array {
 		return array_intersect_key($this->request->getParams(), array_flip(self::FIELDS));
 	}//end sent()
-
-	/**
-	 * The 401 answer.
-	 *
-	 * @return JSONResponse
-	 */
-	private function unauthenticated(): JSONResponse {
-		return (new SignedInSubject())->unauthenticated();
-	}//end unauthenticated()
-
-	/**
-	 * The subject behind the bearer, or null.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function subject(): ?array {
-		return (new SignedInSubject())->resolve(session: $this->session, request: $this->request);
-	}//end subject()
 }//end class
