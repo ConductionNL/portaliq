@@ -67,12 +67,7 @@ class CollectionListKeys {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 	 */
 	public function collectionKeys(array $block, ?array $collection): array {
-		$out = [];
-
-		$limit = ($block['limit'] ?? null);
-		if (is_int($limit) === true && $limit >= 1 && $limit <= self::MAX_LIMIT) {
-			$out['limit'] = $limit;
-		}
+		$out = $this->limit(block: $block);
 
 		// The block's own heading ("Latest grades"), which wins over the
 		// collection's label (collection-block-label).
@@ -86,17 +81,47 @@ class CollectionListKeys {
 			$out['hideWhenEmpty'] = true;
 		}
 
-		$sort = ($block['sort'] ?? null);
-		if (is_array($sort) === true
-			&& $this->projects(collection: $collection, field: ($sort['field'] ?? null)) === true
-			&& in_array(($sort['direction'] ?? null), ['asc', 'desc'], true) === true
-		) {
-			$out['sort'] = ['field' => $sort['field'], 'direction' => $sort['direction']];
-		}
+		$out += $this->sort(block: $block, collection: $collection);
 
 		// The school displays (rows, bars, chips, richer cards), site-school-blocks.
 		return $out + $this->cards(block: $block, collection: $collection) + (new DisplayKeys())->keys(block: $block, collection: $collection);
 	}//end collectionKeys()
+
+	/**
+	 * The block's row limit: a whole number from 1 to the largest limit, else nothing.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, int> `['limit' => n]` or [].
+	 */
+	private function limit(array $block): array {
+		$limit = ($block['limit'] ?? null);
+		if (is_int($limit) === false || $limit < 1 || $limit > self::MAX_LIMIT) {
+			return [];
+		}
+
+		return ['limit' => $limit];
+	}//end limit()
+
+	/**
+	 * The block's sort: kept when its field is projected and its direction is asc or desc.
+	 *
+	 * @param array<string, mixed>      $block      The declared block.
+	 * @param array<string, mixed>|null $collection The collection it reads, or null when unknown.
+	 *
+	 * @return array<string, array<string, mixed>> `['sort' => {field, direction}]` or [].
+	 */
+	private function sort(array $block, ?array $collection): array {
+		$sort = ($block['sort'] ?? null);
+		if (is_array($sort) === false
+			|| $this->projects(collection: $collection, field: ($sort['field'] ?? null)) === false
+			|| in_array(($sort['direction'] ?? null), ['asc', 'desc'], true) === false
+		) {
+			return [];
+		}
+
+		return ['sort' => ['field' => $sort['field'], 'direction' => $sort['direction']]];
+	}//end sort()
 
 	/**
 	 * How many rows to leave out at the start, after the order and before
