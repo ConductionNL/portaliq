@@ -150,14 +150,16 @@ final class CaseWriteData {
 	 */
 	public function announceWrite(CaseWriteRun $write, array $fields): void {
 		$this->recorder->announce(
-			register: $write->register,
-			schema: $write->schema,
-			caseId: $write->id,
-			act: $write->act,
-			fields: $fields,
 			subject: $write->context['subject'],
-			action: $write->context['action'],
-			occurredAt: $write->occurredAt
+			fact: [
+				'register' => $write->register,
+				'schema' => $write->schema,
+				'caseId' => $write->id,
+				'act' => $write->act,
+				'fields' => $fields,
+				'action' => $write->context['action'],
+				'occurredAt' => $write->occurredAt,
+			]
 		);
 	}//end announceWrite()
 
@@ -173,14 +175,16 @@ final class CaseWriteData {
 	 */
 	public function announceWithdrawal(CaseWriteRun $write, CaseWithdrawal $withdrawal): void {
 		$this->recorder->announceWithdrawal(
-			register: $write->register,
-			schema: $write->schema,
-			caseId: $write->id,
-			status: $withdrawal->status,
-			reason: $withdrawal->reason,
 			subject: $write->context['subject'],
-			action: $write->context['action'],
-			occurredAt: $write->occurredAt
+			fact: [
+				'register' => $write->register,
+				'schema' => $write->schema,
+				'caseId' => $write->id,
+				'status' => $withdrawal->status,
+				'reason' => $withdrawal->reason,
+				'action' => $write->context['action'],
+				'occurredAt' => $write->occurredAt,
+			]
 		);
 	}//end announceWithdrawal()
 
