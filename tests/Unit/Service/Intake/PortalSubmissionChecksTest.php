@@ -52,7 +52,7 @@ class PortalSubmissionChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidAnswers(): void {
-		$result = (new PortalSubmissionChecks($this->validator(false)))->prepare([], [], '/r', ['a' => 1], null, [], []);
+		$result = (new PortalSubmissionChecks($this->validator(false)))->prepare(form: ['render' => [], 'site' => [], 'route' => '/r'], sent: ['answers' => ['a' => 1], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 
 		$this->assertInstanceOf(JSONResponse::class, $result);
 		$this->assertSame(400, $result->getStatus());
@@ -65,7 +65,7 @@ class PortalSubmissionChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlainFormPasses(): void {
-		$result = (new PortalSubmissionChecks($this->validator()))->prepare(['fields' => []], [], '/r', ['a' => 1], null, [], []);
+		$result = (new PortalSubmissionChecks($this->validator()))->prepare(form: ['render' => ['fields' => []], 'site' => [], 'route' => '/r'], sent: ['answers' => ['a' => 1], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 
 		$this->assertSame(['answers' => ['a' => 1], 'computed' => [], 'decisions' => [], 'statements' => [], 'verified' => []], $result);
 	}//end testPlainFormPasses()
@@ -80,14 +80,14 @@ class PortalSubmissionChecksTest extends TestCase {
 		$family = $this->createMock(PortalFamilyMembers::class);
 		$family->method('forged')->willReturnCallback(static fn (string $s, array $refs): array => array_diff($refs, ['good']));
 
-		$forged = (new PortalSubmissionChecks($this->validator(), $family))->prepare($render, [], '/r', ['kids' => ['good', 'evil']], ['subjectRef' => 's'], [], []);
+		$forged = (new PortalSubmissionChecks($this->validator(), $family))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['kids' => ['good', 'evil']], 'subject' => ['subjectRef' => 's'], 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertInstanceOf(JSONResponse::class, $forged);
 		$this->assertArrayHasKey('kids', $forged->getData()['errors']);
 
-		$ok = (new PortalSubmissionChecks($this->validator(), $family))->prepare($render, [], '/r', ['kids' => ['good']], ['subjectRef' => 's'], [], []);
+		$ok = (new PortalSubmissionChecks($this->validator(), $family))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['kids' => ['good']], 'subject' => ['subjectRef' => 's'], 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertIsArray($ok);
 
-		$noService = (new PortalSubmissionChecks($this->validator()))->prepare($render, [], '/r', ['kids' => ['good']], null, [], []);
+		$noService = (new PortalSubmissionChecks($this->validator()))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['kids' => ['good']], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertInstanceOf(JSONResponse::class, $noService);
 	}//end testFamilyRefs()
 
@@ -106,15 +106,7 @@ class PortalSubmissionChecksTest extends TestCase {
 			->with('sub-sanne', ['ref-henk', 'ref-noor', 'ref-daan'])
 			->willReturn([]);
 
-		$prepared = (new PortalSubmissionChecks($this->validator(), $family))->prepare(
-			$render,
-			[],
-			'/r',
-			['meeverhuizers' => ['ref-henk', 'ref-noor', 'ref-daan']],
-			['subjectRef' => 'sub-sanne'],
-			[],
-			[]
-		);
+		$prepared = (new PortalSubmissionChecks($this->validator(), $family))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['meeverhuizers' => ['ref-henk', 'ref-noor', 'ref-daan']], 'subject' => ['subjectRef' => 'sub-sanne'], 'statements' => [], 'verifiedEmails' => []]);
 
 		$this->assertIsArray($prepared);
 		$this->assertSame(['ref-henk', 'ref-noor', 'ref-daan'], $prepared['answers']['meeverhuizers']);
@@ -131,11 +123,11 @@ class PortalSubmissionChecksTest extends TestCase {
 		$verification->method('record')->willReturn(['mail' => 'at']);
 		$checks = new PortalSubmissionChecks($this->validator(), null, null, null, null, $verification);
 
-		$blocked = $checks->prepare([], ['slug' => 'z'], '/r', [], null, [], []);
+		$blocked = $checks->prepare(form: ['render' => [], 'site' => ['slug' => 'z'], 'route' => '/r'], sent: ['answers' => [], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(400, $blocked->getStatus());
 		$this->assertSame(['errors' => ['mail' => 'verify it']], $blocked->getData(), 'the refusal names the field');
 
-		$passed = $checks->prepare([], ['slug' => 'z'], '/r', [], null, [], []);
+		$passed = $checks->prepare(form: ['render' => [], 'site' => ['slug' => 'z'], 'route' => '/r'], sent: ['answers' => [], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(['mail' => 'at'], $passed['verified']);
 	}//end testEmailVerification()
 
@@ -152,7 +144,7 @@ class PortalSubmissionChecksTest extends TestCase {
 		$calc->method('apply')->willReturnCallback(static fn (array $f, array $a): array => ['answers' => $a + ['calc' => 1], 'computed' => ['calc']]);
 		$checks = new PortalSubmissionChecks($this->validator(), null, null, $calc, $decision);
 
-		$result = $checks->prepare($render, [], '/r', ['a' => 1], null, [], []);
+		$result = $checks->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['a' => 1], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 
 		$this->assertSame(['s1' => 'yes'], $result['decisions']);
 		$this->assertSame('yes', $result['answers']['eligible']);
@@ -168,12 +160,12 @@ class PortalSubmissionChecksTest extends TestCase {
 	public function testDecisionUnavailable(): void {
 		$render = ['steps' => [['id' => 's1', 'decision' => ['rule' => 'r']]]];
 
-		$missing = (new PortalSubmissionChecks($this->validator()))->prepare($render, [], '/r', [], null, [], []);
+		$missing = (new PortalSubmissionChecks($this->validator()))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => [], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(503, $missing->getStatus());
 
 		$decision = $this->createMock(PortalFormDecision::class);
 		$decision->method('decide')->willReturn(['status' => PortalFormDecision::UNAVAILABLE]);
-		$down = (new PortalSubmissionChecks($this->validator(), null, null, null, $decision))->prepare($render, [], '/r', [], null, [], []);
+		$down = (new PortalSubmissionChecks($this->validator(), null, null, null, $decision))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => [], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(503, $down->getStatus());
 		$this->assertSame(['error' => 'decision_unavailable'], $down->getData());
 	}//end testDecisionUnavailable()
@@ -209,7 +201,7 @@ class PortalSubmissionChecksTest extends TestCase {
 	public function testStatements(): void {
 		$render = ['settings' => ['statementsDeclared' => ['truth' => true, 'other' => true]]];
 
-		$noService = (new PortalSubmissionChecks($this->validator()))->prepare($render, [], '/r', [], null, [], []);
+		$noService = (new PortalSubmissionChecks($this->validator()))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => [], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(503, $noService->getStatus());
 		$this->assertSame([['key' => 'truth', 'required' => true, 'text' => '', 'version' => '']], (new PortalSubmissionChecks($this->validator()))->askedStatements($render, []));
 		$this->assertSame([], (new PortalSubmissionChecks($this->validator()))->askedStatements([], []));
@@ -219,10 +211,10 @@ class PortalSubmissionChecksTest extends TestCase {
 		$statements->method('check')->willReturnOnConsecutiveCalls(['errors' => ['truth' => 'Tick it'], 'record' => []], ['errors' => [], 'record' => [['key' => 'truth']]]);
 		$checks = new PortalSubmissionChecks($this->validator(), null, $statements);
 
-		$refused = $checks->prepare($render, [], '/r', [], null, [], []);
+		$refused = $checks->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => [], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(['errors' => ['statement-truth' => 'Tick it']], $refused->getData());
 
-		$accepted = $checks->prepare($render, [], '/r', [], null, ['truth'], []);
+		$accepted = $checks->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => [], 'subject' => null, 'statements' => ['truth'], 'verifiedEmails' => []]);
 		$this->assertSame([['key' => 'truth']], $accepted['statements']);
 	}//end testStatements()
 
@@ -254,10 +246,10 @@ class PortalSubmissionChecksTest extends TestCase {
 		$noOutcome = $this->createMock(PortalFormDecision::class);
 		$noOutcome->method('decide')->willReturn(['status' => PortalFormDecision::NO_OUTCOME]);
 
-		$quiet = (new PortalSubmissionChecks($this->validator(), null, null, $calc, $noOutcome))->prepare($render, [], '/r', ['a' => 1], null, [], []);
+		$quiet = (new PortalSubmissionChecks($this->validator(), null, null, $calc, $noOutcome))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['a' => 1], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(['answers' => ['a' => 1, 'calc' => 1], 'computed' => ['calc'], 'decisions' => [], 'statements' => [], 'verified' => []], $quiet);
 
-		$bare = (new PortalSubmissionChecks($this->validator(), null, null, null, $decision))->prepare($render, [], '/r', ['a' => 1], null, [], []);
+		$bare = (new PortalSubmissionChecks($this->validator(), null, null, null, $decision))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['a' => 1], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(['answers' => ['a' => 1, 'eligible' => 'no'], 'computed' => ['eligible'], 'decisions' => ['s2' => 'no'], 'statements' => [], 'verified' => []], $bare);
 	}//end testNoOutcomeAndNoCalculator()
 
@@ -272,10 +264,10 @@ class PortalSubmissionChecksTest extends TestCase {
 		$family = $this->createMock(PortalFamilyMembers::class);
 		$family->expects($this->never())->method('forged');
 
-		$refused = (new PortalSubmissionChecks($this->validator(), $family))->prepare($render, [], '/r', ['empty' => [], 'kids' => ['good']], null, [], []);
+		$refused = (new PortalSubmissionChecks($this->validator(), $family))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['empty' => [], 'kids' => ['good']], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertSame(['errors' => ['kids' => 'Choose the people from the list we found.']], $refused->getData());
 
-		$skipped = (new PortalSubmissionChecks($this->validator(), $family))->prepare($render, [], '/r', ['empty' => []], null, [], []);
+		$skipped = (new PortalSubmissionChecks($this->validator(), $family))->prepare(form: ['render' => $render, 'site' => [], 'route' => '/r'], sent: ['answers' => ['empty' => []], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertIsArray($skipped);
 	}//end testFamilyFieldsSkippedAndNoSubject()
 
@@ -352,23 +344,23 @@ class PortalSubmissionChecksTest extends TestCase {
 		$fetches = $this->fetches(static fn (ServiceFetchEventFake $e) => $e->setOutputs(['eigenaarNaam' => 'S. de Vries', 'isEigenaar' => true], 'now'));
 		$checks  = new PortalSubmissionChecks($this->validator(), null, null, null, null, null, $fetches);
 
-		$prepared = $checks->prepare($this->fetchForm(), [], '/r', ['postcode' => '3311AB', 'eigenaar' => 'Iemand anders', 'naam' => 'Sanne'], null, [], []);
+		$prepared = $checks->prepare(form: ['render' => $this->fetchForm(), 'site' => [], 'route' => '/r'], sent: ['answers' => ['postcode' => '3311AB', 'eigenaar' => 'Iemand anders', 'naam' => 'Sanne'], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertIsArray($prepared);
 		$this->assertSame('S. de Vries', $prepared['answers']['eigenaar']);
 		$this->assertSame('Sanne', $prepared['answers']['naam']);
 
 		$down    = new PortalSubmissionChecks($this->validator(), null, null, null, null, null, $this->fetches(null));
-		$refused = $down->prepare($this->fetchForm(), [], '/r', ['eigenaar' => 'x'], null, [], []);
+		$refused = $down->prepare(form: ['render' => $this->fetchForm(), 'site' => [], 'route' => '/r'], sent: ['answers' => ['eigenaar' => 'x'], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertInstanceOf(JSONResponse::class, $refused);
 		$this->assertSame(503, $refused->getStatus());
 
-		$noService = (new PortalSubmissionChecks($this->validator()))->prepare($this->fetchForm(), [], '/r', ['eigenaar' => 'x'], null, [], []);
+		$noService = (new PortalSubmissionChecks($this->validator()))->prepare(form: ['render' => $this->fetchForm(), 'site' => [], 'route' => '/r'], sent: ['answers' => ['eigenaar' => 'x'], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]);
 		$this->assertInstanceOf(JSONResponse::class, $noService, 'a form that fetches is not sent without the fetch service');
 
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->expects($this->never())->method('dispatchTyped');
 		$plain = new PortalSubmissionChecks($this->validator(), null, null, null, null, null, new PortalFormFetch($events, $this->createMock(LoggerInterface::class), ServiceFetchEventFake::class));
-		$this->assertIsArray($plain->prepare(['fields' => [['name' => 'naam']], 'steps' => [['id' => 'a', 'fields' => ['naam']]]], [], '/r', ['naam' => 'n'], null, [], []));
+		$this->assertIsArray($plain->prepare(form: ['render' => ['fields' => [['name' => 'naam']], 'steps' => [['id' => 'a', 'fields' => ['naam']]]], 'site' => [], 'route' => '/r'], sent: ['answers' => ['naam' => 'n'], 'subject' => null, 'statements' => [], 'verifiedEmails' => []]));
 	}//end testPrepareFetchesAgainAndRefusesWhenTheSourceIsDown()
 
 	/**
