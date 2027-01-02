@@ -331,7 +331,7 @@
 				],
 				"actions": [
 					{
-						"route": "/mijn/pipelinq/organisationRequests",
+						"action": "rotateCredential",
 						"label": "Vraag rotatie aan",
 						"labels": {
 							"en": "Ask for a rotation"
