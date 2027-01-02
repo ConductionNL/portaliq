@@ -326,26 +326,7 @@ class PortalOrganisationRestamp implements PortalOrganisationRestampInterface {
 	 */
 	private function restamp(array $row, string $uuid): string {
 		try {
-			$entity = $this->objectService()?->find(
-				id: $row['uuid'],
-				options: new ObjectFindOptions(
-					register: self::REGISTER,
-					schema: $row['schema'],
-					render: false,
-					audit: false
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-			if (is_object($entity) === false) {
-				throw new RuntimeException('the row was not found again');
-			}
-
-			$again = $this->facts(row: $entity);
-			if ($again['slug'] !== $row['slug'] || $this->movable(stored: $again['stored']) === false) {
-				throw new RuntimeException('the row changed after it was listed');
-			}
-
+			$entity = $this->listedAgain(row: $row);
 			$entity->setOrganisation($uuid);
 			$this->mapper()?->update(entity: $entity);
 		} catch (Throwable $e) {
@@ -358,6 +339,50 @@ class PortalOrganisationRestamp implements PortalOrganisationRestampInterface {
 
 		return RestampTally::RESTAMPED;
 	}//end restamp()
+
+	/**
+	 * The stored row, read again before it is restamped: it must still exist, still carry the slug it was listed with and still be movable.
+	 *
+	 * @param array<string, mixed> $row The listed row.
+	 *
+	 * @return object The stored entity.
+	 *
+	 * @throws RuntimeException When the row is gone or changed since it was listed.
+	 */
+	private function listedAgain(array $row): object {
+		$entity = $this->storedEntity(row: $row);
+		if (is_object($entity) === false) {
+			throw new RuntimeException('the row was not found again');
+		}
+
+		$again = $this->facts(row: $entity);
+		if ($again['slug'] !== $row['slug'] || $this->movable(stored: $again['stored']) === false) {
+			throw new RuntimeException('the row changed after it was listed');
+		}
+
+		return $entity;
+	}//end listedAgain()
+
+	/**
+	 * The stored entity of a listed row, read without rendering, audit or the caller's rights; null when it cannot be read.
+	 *
+	 * @param array<string, mixed> $row The listed row.
+	 *
+	 * @return mixed The entity.
+	 */
+	private function storedEntity(array $row): mixed {
+		return $this->objectService()?->find(
+			id: $row['uuid'],
+			options: new ObjectFindOptions(
+				register: self::REGISTER,
+				schema: $row['schema'],
+				render: false,
+				audit: false
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end storedEntity()
 
 	/**
 	 * Whether a row stored in this organisation may be restamped: only from
